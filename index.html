@@ -267,7 +267,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .hzsw{display:grid;grid-template-columns:repeat(12,1fr);gap:5px}.hzsw .sw{width:100%;height:auto;aspect-ratio:1;border-width:2px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)}
 .hzpre{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.hzpre::-webkit-scrollbar{display:none}
 .hzpre button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)}.hzpre button{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 6px 7px;width:72px}.hzpre img{width:52px;height:58px;object-fit:contain;image-rendering:pixelated}.hzpre span{font-size:12px;white-space:nowrap}
-.hzslots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.hzslot{display:flex;flex-direction:column;align-items:center;gap:5px;background:var(--surface-2);border-radius:12px;padding:8px 6px}
+.hzslots{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.hzslots::-webkit-scrollbar{display:none}.hzslots>.hzslot{flex:0 0 calc((100% - 24px)/3.4)}.hzslot{display:flex;flex-direction:column;align-items:center;gap:5px;background:var(--surface-2);border-radius:12px;padding:8px 6px}
 .hzslot img,.hzslot .hzempty{width:56px;height:62px;object-fit:contain;image-rendering:pixelated}.hzslot .hzempty{display:grid;place-items:center;color:var(--dim);font-size:13px}
 .hzslot button{width:100%;padding:7px 0;font-size:13px;background:var(--surface)}.hzslot button.warn{background:var(--bad);color:#fff}.hzslot .hzdel{background:none;color:var(--muted);padding:2px 0}
 .hzgrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hzgrow button{border:0;border-radius:10px;background:var(--surface-2);color:var(--fg);font-size:14px;font-weight:600;padding:10px 0}.hzgrow button.warn{background:var(--bad);color:#fff}
@@ -4588,7 +4588,8 @@ function hzLogo(g,id,lx,ly,ls){const t=kTeam(id);if(!t||!t.logo)return true;let 
   const W=g.canvas.width,H=g.canvas.height,s=W*(ls||HZ_LGW);g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.globalCompositeOperation='source-atop';g.drawImage(im,lx*W-s/2,ly*H-s/2,s,s);g.restore();return true}
 /* 편집 창: render() 밖에서 직접 그리는 가운데 뜨는 창 */
 let HZ=null;
-function hzSlots(){try{const a=JSON.parse(lsGet(HZ_SLOTS)||'[]');return[0,1,2].map(i=>a[i]&&typeof a[i].dz==='string'?a[i]:null)}catch(e){return[null,null,null]}}
+const HZ_SLOTN=6;// 보관함 칸 수(가로로 밀어 봄, 3칸 반이 보임)
+function hzSlots(){const e=()=>Array(HZ_SLOTN).fill(null);try{const a=JSON.parse(lsGet(HZ_SLOTS)||'[]');return e().map((_,i)=>a[i]&&typeof a[i].dz==='string'?a[i]:null)}catch(x){return e()}}
 function hzOpen(tgt){if(!tgt||!hzPrep()){toast('헬멧 그림을 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요.');return}
   const h=normHelmet(tgt.helmet),H=helmOf({...h,dzOff:0});
   HZ={tgt,h,base:H.base,grid:hzGrid(h.dz),col:HCOL.indexOf(H.sec)+1||1,tool:'pen',bs:1,undo:[],redo:[],ask:null,pat:null,mine:null,lg:h.lg||'',lx:h.lx??.5,ly:h.ly??.2,ls:h.ls??HZ_LGW,on:!!(h.dz&&!h.dzOff)};
@@ -4748,7 +4749,7 @@ const HZ_TOOLS=[['pen','붓'],['fill','채우기'],['erase','지우개']];
 const HZ_PRE=[['orig','기본 줄무늬'],['crown','크라운 띠'],['center','센터 줄'],['three','레이싱 3줄'],['chev','V자'],['check','체크 띠'],['bolt','번개'],['flame','불꽃'],['fade','도트 페이드'],['updown','위아래'],['star','별'],['stars','별 여러 개'],['two','반반'],['chin','턱 줄']];
 function hzUI(){const box=document.querySelector('#hzBg .hzbox');if(!box||!HZ)return;
   /* 다시 그려도 옆으로 넘긴 줄(무늬·로고) 위치는 그대로(v1.8.1-d7) */
-  const sx={};['.hzpre','.hzlogos'].forEach(s=>{const e=box.querySelector(s);if(e)sx[s]=e.scrollLeft});const sy=box.scrollTop;const Z=HZ,sl=hzSlots(),vis=Z.h.vis;
+  const sx={};['.hzpre','.hzlogos','.hzslots'].forEach(s=>{const e=box.querySelector(s);if(e)sx[s]=e.scrollLeft});const sy=box.scrollTop;const Z=HZ,sl=hzSlots(),vis=Z.h.vis;
   const sw=(k,sel)=>`<div class="hzsw">${HCOL.map((c,i)=>`<button class="sw" type="button" data-${k}="${i+1}" aria-label="${c}" aria-pressed="${sel===i+1}" style="background:${c}"></button>`).join('')}</div>`;
   box.innerHTML=`<div class="hzhead"><h3 class="h3">헬멧 커스텀</h3><div class="hzhr"><button type="button" class="hzsym" data-hz="sym" aria-pressed="${!!Z.sym}"><span>좌우 대칭</span><i class="tgl${Z.sym?' on':''}"></i></button><button class="iconbtn" type="button" data-hz="cancel" aria-label="닫기">✕</button></div></div>
     <div class="hzpad"><canvas class="hzimg" width="${HZP.w*HZ_HI}" height="${HZP.h*HZ_HI}"></canvas><canvas class="hzgrid" width="${HZN*20}" height="${Math.round(HZN*20*HZP.h/HZP.w)}"></canvas></div>
@@ -5679,7 +5680,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.8.22-d5',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.8.22-d6',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
