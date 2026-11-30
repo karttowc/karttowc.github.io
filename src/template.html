@@ -1417,7 +1417,7 @@ function finishSeason(){
   if(!p.limitSeen&&atLimit()){p.limitSeen=1;ev.push('성장이 더뎌지기 시작했어요. 큰 무대에서 증명하면 한계를 넘을 수 있어요.')}
   const deltas=STATS.map(k=>({k,v:p.stats[k],d:p.stats[k]-statsBefore[k]})).filter(x=>x.d!==0);
   const rec={...(p.dual&&p.series==='ALT'?{dual:p.dual.team}:{}),lk:lgKey(p),year:S.year,age:p.age,series:serName(p),sid:p.series,team:teamName,color:teamColor,role:p.role,tid:p.team&&p.team.id||null,
-    pos,field:fieldN,train:trName(),points:me.pts,wins:me.wins,podiums:me.pod,poles:me.poles,dnf:me.dnf,starts:me.starts,ovrBefore,ovrAfter,h2h,titled,crown,first:!!C.firstLeague,slump:slump||null};if(tie)rec.tie=tie;if(skipR)rec.skip=skipR;
+    pos,field:fieldN,train:trName(),points:me.pts,wins:me.wins,podiums:me.pod,poles:me.poles,dnf:me.dnf,starts:me.starts,ovrBefore,ovrAfter,h2h,titled,crown,first:!!C.firstLeague,slump:slump||null};if(tie)rec.tie=tie;if(skipR)rec.skip=skipR;if(titled){const cl=clinchLeft();if(cl)rec.clinch=cl}
   if(p.series==='ALT'&&ALT_DRV[p.alt]&&p.role==='race'){const sid=p.alt,A=S.altSum&&S.altSum[sid];if(me.no)rec.no=me.no;if(me.crew)rec.crew=me.crew;
     if(sid==='INDY'){let ld=0,mo=0,bo=0;Z.orders.forEach(o=>{if(o.bl&&o.bl.includes('me'))ld++;if(o.bm==='me')mo++;if(o.bp&&o.bp.me)bo+=o.bp.me});if(ld)rec.lead=ld;if(mo)rec.most=mo;if(bo)rec.bonus=bo;
       const io=Z.orders[ALT_CROWN.INDY.r],qi=io?io.q.indexOf('me'):-1;if(qi>=0&&qi<12)rec.f12=qi+1;if(A&&A.roy&&A.roy.me)rec.roy=1}
@@ -2629,6 +2629,7 @@ const PLAT=['커뮤니티','SNS','영상 댓글','팬카페'];
 const fanNick=()=>Math.random()<.3?`ㅇㅇ(${ri(1,223)}.${ri(1,255)})`:pick(NICKS);
 const FAN={
  wc:['월챔 ㅊㅊ {wins}승이면 아무도 토 못 단다','이게 되네 ㄹㅇ {name} 월챔','카트 때부터 본 사람으로서 좀 울컥함','시즌 중반까진 반신반의했는데 결국 해냄','차빨이라던 사람들 이제 뭐라 할지 궁금','{wins}승 {poles}폴. 할 말 없음','올해는 {name} 말고 챔피언 될 사람이 없었음','내년에도 이 차면 연패 각','{pts}점 월챔. 숫자가 다 말해 줌','월드 챔피언 {name}. 이 말 써 보고 싶었음','{team} 팬들 오늘 잠 못 잘 듯','결국 해냈네. 시즌 내내 흔들림이 없었음','월챔 확정되는 순간 소리 지름 ㅋㅋ','이제 커리어에 월챔 붙음. 아무도 못 뺏음','{pods}번 포디움이면 꾸준함으로 이긴 시즌','라이벌들도 인정할 수밖에 없는 시즌이었음'],
+ clinch:['{left}라운드 남기고 끝나버림 ㄷㄷ','남은 {left}경기는 그냥 축하 퍼레이드','시즌 중반에 이미 결판났네','{left}경기 남기고 확정이면 말 다 했지','나머지 팀들은 내년 준비나 하라는 거임'],
  champ:['시즌 내내 독주였음','챔피언은 챔피언인데 올해 상대들이 좀 약했던 듯','{pts}점으로 챔피언. 압도적이었음','{series} 챔피언 {name}. 이름 외워 둬야겠다','{wins}승 {pods}포디움. 숫자가 깔끔함','챔피언 먹는 날 {team} 차고 분위기 장난 아니었을 듯','시즌 초반부터 이럴 줄 알았음','막판에 좀 쫄렸는데 결국 챙김'],
  repeat:['{streak}연패면 이제 그냥 시대임','{streak}연패 ㄷㄷ 다른 팀들 뭐 함','솔직히 {streak}연패쯤 되니까 좀 지루함 ㅋㅋ','{streak}년째 같은 사람이 우승이라니','{streak}연패 하는 동안 라이벌이 몇 번 바뀌었냐','{streak}연패면 견제가 들어와도 이상할 게 없음','이 정도면 안티도 생길 때 됐음 ㅋㅋ','{streak}연패 중에 올해가 제일 힘들어 보였음'],
  youngChamp:['{age}살에 {series} 챔피언이면 말 다 했지','{age}살 ㄷㄷ 나는 그 나이에 뭐 했나','{age}살이 이걸 함? 재능은 타고나는 듯','{age}살 챔피언. 몇 년 뒤가 진짜 무서움','이 나이에 이 운영이면 나중에 어떻게 될지 모름'],
@@ -2761,6 +2762,8 @@ const REP_OF={wc:REP_GOOD,champ:REP_GOOD,win:REP_GOOD,repeat:REP_GOOD,bounce:REP
 const fanH=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33+t.charCodeAt(i))|0;return(h>>>0).toString(36)};
 function likes(){const v=Math.round(ri(4,40)*(1+S.p.fans/8));return v>=1000?Math.round(v/100)/10+'천':v}
 const likeF=v=>v>=1000?Math.round(v/100)/10+'천':v;
+/* 실제 F1 최단 확정: 2002 슈마허, 6경기 남기고(2023 페르스타펜도 같은 6경기로 보는 곳이 많음) */
+const F1_CLINCH=6;
 function buildReact(R,x){
   const p=S.p,H=p.history,prev=H.length>1?H[H.length-2]:null,E=[],C=[];
   const name=p.name,Y=R.why,expP=Y?Math.max(1,Y.r0-Y.drv-Y.car-Y.stam-(Y.adapt||0)):null,diff=expP&&R.pos?expP-R.pos:0;
@@ -2777,6 +2780,7 @@ function buildReact(R,x){
   else v=pick([`${R.pos}위, 가진 전력만큼 해낸 시즌이에요.`,`예상과 비슷한 ${R.pos}위. 제 몫을 했어요.`,`${R.field}명 중 ${R.pos}위, 계산대로 나온 시즌이에요.`]);
   if(R.titled&&R.lk==='WEC'&&R.crew)v=pick([`#${R.no} 크루 ${jo(R.crew,'과','와')} 함께 WEC 챔피언! 셋이 같이 든 타이틀이에요.`,`WEC 챔피언! 24시간을 나눠 달린 #${R.no} 크루 전원이 챔피언이에요.`])+(R.mk?` ${jo(R.team,'은','는')} 제조사 타이틀까지 가져갔어요.`:'');
   else if(R.mk&&R.pos)v+=` 팀은 제조사 타이틀을 따냈어요.`;
+  if(R.clinch)v+=` ${R.clinch}라운드를 남기고 일찍 타이틀을 확정했어요.`+(R.sid==='F1'&&R.clinch>F1_CLINCH?' F1 역대 최단 확정 기록이에요.':R.sid==='F1'&&R.clinch===F1_CLINCH?' F1 역대 최단 확정 기록과 타이예요.':'');
   if(R.king)v+=` ${R.kingK}연패 중이던 ${R.king}의 시대를 끝낸 우승이에요.`;
   if(R.roy)v+=` 루키 오브 더 이어도 받았어요.`;
   if(R.tc)v=`${TC_MSG.replace('!',',')} 축하합니다! 그레이엄 힐 이후 역사상 두 번째예요. `+v;
@@ -2859,6 +2863,7 @@ function buildReact(R,x){
     else tags.push('champ');
     let k=0;for(let i=H.length-1;i>=0&&H[i].lk===R.lk&&H[i].titled;i--)k++;
     if(k>=2){V.streak=k;tags.push('repeat')}
+    if(R.clinch>=2){V.left=R.clinch;tags.push('clinch')}
     const yg={F4:16,FRECA:17,F3:18,F2:19,F1:23}[R.sid];if(yg&&R.age<=yg&&!R.yr)tags.push('youngChamp')}
   if(R.titled&&R.lk==='WEC'&&R.crew){V.crew=R.crew;V.no=R.no;tags.push('crewChamp')}
   if(R.king){V.king=R.king;V.kk=R.kingK;tags.push('dethrone')}
@@ -3947,12 +3952,16 @@ function progressView(){
 }
 /* 한 라운드에서 한 명이 받을 수 있는 최대 포인트(폴·퀄리·인디 보너스 넉넉히) */
 const rMaxPts=o=>Math.round(ptsTab(o)[0]*(o.pm||1))+(o.pp?1:0)+(o.sf||o.dt?SF_QP[0]:0)+(o.fe?4:0)+(o.ip?15:0);
+/* 챔피언 조기 확정: r라운드 뒤 내가 1위이고 2위가 남은 경기를 다 가져가도(보너스 포함 최대) 못 따라오면 true */
+function clinchAt(st,r){const Z=S.season,me=st&&st[0];if(!me||me.key!=='me'||st.length<2||r>=Z.races-1)return false;
+  return me.pts-st[1].pts>Z.orders.slice(r+1).reduce((n,x)=>n+rMaxPts(x),0)}
+/* 시즌을 마쳤을 때 몇 라운드를 남기고 확정했는지(없으면 0) */
+function clinchLeft(){const Z=S.season;for(let r=0;r<Z.races-1;r++){const m=tally(r);if(m.me.starts&&clinchAt(standingsOf(Object.values(m)),r))return Z.races-1-r}return 0}
 function roundInfo(r){
   const Z=S.season,m=tally(r),me=m.me,o=Z.orders[r],ab=Z.meAbsent.includes(r);
   const st=me.starts>0?standingsOf(Object.values(m)):null,rank=st?st.findIndex(e=>e.key==='me')+1:null;
   const gap=!st||st.length<2?'':rank===1?`2위와 +${me.pts-st[1].pts}점`:`앞 선수와 -${st[rank-2].pts-me.pts}점${rank>2?` · 1위와 -${st[0].pts-me.pts}점`:''}`;
-  /* 챔피언 조기 확정: 2위가 남은 경기를 다 이겨도(보너스 포함 최대) 못 따라오면 */
-  const left=Z.orders.slice(r+1).reduce((n,x)=>n+rMaxPts(x),0),clinch=rank===1&&st.length>1&&r<Z.races-1&&me.pts-st[1].pts>left;
+  const clinch=rank===1&&clinchAt(st,r);
   const CR=ALT_CROWN[Z.ctx.sid],cr=CR&&CR.r===r;return{r,wet:o.wet,cr:cr?CR:null,tc:Z.ctx.f1&&r===7&&tcLast()==='MONACO'||cr&&tcLast()===CR.id,home:Z.ctx.f1&&isHome(r),absent:ab,fp:ab?null:me.fp[r]??null,pole:o.q[0]==='me',pts:me.pts,rank,gap,clinch,wins:me.wins};
 }
 function describe(t){
@@ -4149,7 +4158,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.8.22-d1',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.8.22-d2',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
@@ -4500,7 +4509,7 @@ function buildArticles(R,diff){
   if(R.role==='reserve'){t=R.starts?`${team} 리저브 ${n}, 대타로 ${R.starts}경기 출전`:`${team} 리저브 ${n}, 레이스 시트를 기다린다`;
     b=`${nN} 올해 ${team}의 리저브 드라이버로 ${R.starts?`대타 기회를 얻어 ${R.starts}경기에 나섰다.`:'금요일 연습 주행과 시뮬레이터 작업을 맡았다.'} 다음 시즌 레이스 시트를 노린다.`}
   else if(!R.pos){t=`${n}, 레이스 없이 보낸 한 해`;b=`${nN} 올 시즌 레이스에 나서지 못했다.`}
-  else if(R.titled){const g=ST[1]?ST[0].pts-ST[1].pts:0;t=pick([`${n}, ${R.year} ${R.series} 챔피언 등극`,`${n}, ${R.wins}승으로 ${R.series} 정상에`]);
+  else if(R.titled){const g=ST[1]?ST[0].pts-ST[1].pts:0;t=R.sid==='F1'&&R.clinch>=F1_CLINCH?`${n}, ${R.clinch}라운드 남기고 챔피언 확정… F1 역대 최단${R.clinch>F1_CLINCH?' 기록 경신':' 타이'}`:pick([`${n}, ${R.year} ${R.series} 챔피언 등극`,`${n}, ${R.wins}승으로 ${R.series} 정상에`]);
     b=`${team}의 ${nN} ${R.points}점으로 ${R.year} 시즌 챔피언에 올랐다.${ST[1]?g?` 2위 ${jo(ST[1].name,'과는','와는')} ${g}점 차다.`:` 2위 ${jo(ST[1].name,'과','와')} 포인트는 같았다.`:''}`}
   else if(R.crown&&R.crown.res==='우승'){t=`${n}, ${R.crown.n} 우승`;b=`${team}의 ${nN} ${R.crown.n}에서 정상에 올랐다. 시즌은 ${rec}로 마쳤다.`}
   else if(R.sid==='F1'&&R.wins&&p.tot.wins===R.wins){t=`${n}, 생애 첫 F1 우승`;b=`${team}의 ${nN} 올 시즌 첫 그랑프리 우승을 따냈다. 시즌 성적은 ${rec}.`}
