@@ -5390,11 +5390,15 @@ function progressView(){
     <div class="feed" id="pFeed"></div>
     <button class="btn ghost" type="button" id="skipProg">건너뛰기</button><div id="pInc"></div></section>`;
 }
+/* 한 라운드에서 한 명이 받을 수 있는 최대 포인트(폴·퀄리·인디 보너스 넉넉히) */
+const rMaxPts=o=>Math.round(ptsTab(o)[0]*(o.pm||1))+(o.pp?1:0)+(o.sf||o.dt?SF_QP[0]:0)+(o.fe?4:0)+(o.ip?15:0);
 function roundInfo(r){
   const Z=S.season,m=tally(r),me=m.me,o=Z.orders[r],ab=Z.meAbsent.includes(r);
   const st=me.starts>0?standingsOf(Object.values(m)):null,rank=st?st.findIndex(e=>e.key==='me')+1:null;
   const gap=!st||st.length<2?'':rank===1?`2위와 +${me.pts-st[1].pts}점`:`앞 선수와 -${st[rank-2].pts-me.pts}점${rank>2?` · 1위와 -${st[0].pts-me.pts}점`:''}`;
-  const CR=ALT_CROWN[Z.ctx.sid],cr=CR&&CR.r===r;return{r,wet:o.wet,cr:cr?CR:null,tc:Z.ctx.f1&&r===7&&tcLast()==='MONACO'||cr&&tcLast()===CR.id,home:Z.ctx.f1&&isHome(r),absent:ab,fp:ab?null:me.fp[r]??null,pole:o.q[0]==='me',pts:me.pts,rank,gap,wins:me.wins};
+  /* 챔피언 조기 확정: 2위가 남은 경기를 다 이겨도(보너스 포함 최대) 못 따라오면 */
+  const left=Z.orders.slice(r+1).reduce((n,x)=>n+rMaxPts(x),0),clinch=rank===1&&st.length>1&&r<Z.races-1&&me.pts-st[1].pts>left;
+  const CR=ALT_CROWN[Z.ctx.sid],cr=CR&&CR.r===r;return{r,wet:o.wet,cr:cr?CR:null,tc:Z.ctx.f1&&r===7&&tcLast()==='MONACO'||cr&&tcLast()===CR.id,home:Z.ctx.f1&&isHome(r),absent:ab,fp:ab?null:me.fp[r]??null,pole:o.q[0]==='me',pts:me.pts,rank,gap,clinch,wins:me.wins};
 }
 function describe(t){
   const C=S.season.ctx;
@@ -5428,11 +5432,12 @@ function stepProgress(){
   const t=roundInfo(progI),d=describe(t);
   (Z.evR||[]).filter(x=>x.r===progI).forEach(x=>feed.unshift({t:x.t,c:'blue'}));
   if(d.note){feed.unshift(d.note);paintFeed()}
+  if(t.clinch&&!Z.clinchR){Z.clinchR=t.r+1;feed.unshift({t:`${Z.races-1-t.r}라운드 남기고 챔피언 확정!`,c:'gold'});paintFeed()}
   const g=id=>document.getElementById(id);if(!g('pHead'))return;
   g('pHead').textContent=d.head;
   g('pBar').style.width=((progI+1)/Z.races*100)+'%';
   g('pRound').textContent=roundLine(t.r,Z.races);
-  if(t.rank){g('pRank').textContent=t.rank+'위';g('pPts').textContent=`/ ${Z.ents.length}명 · ${t.pts}점`;g('pGap').textContent=t.gap}
+  if(t.rank){g('pRank').textContent=t.rank+'위';g('pPts').textContent=`/ ${Z.ents.length}명 · ${t.pts}점`;g('pGap').textContent=(Z.clinchR?'챔피언 확정 · ':'')+t.gap}
   progI++;
   progTimer=setTimeout(stepProgress,clamp(4500/Z.races,180,550)+(d.hl?450:0));
 }
@@ -5589,7 +5594,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.8.21',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.8.22-d1',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
