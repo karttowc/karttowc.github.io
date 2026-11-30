@@ -1136,6 +1136,7 @@ const B = {
    "top_max_drop": 1,
    "tier_reshuffle_chance": 0.15,
    "champ_drop": [3, 4],
+   "era": {"fate": {"close": 0.2, "dyn": 0.15}, "dyn_next": [0.05, 0.02], "rumor_true": 0.65, "rumor_bump": 4, "rebound": 0.35, "chase": 0.2, "mix": 0.1},
    "cycle_range": [
     3,
     4
@@ -2598,7 +2599,8 @@ function newGame(o){
 /* ---------- machines ---------- */
 // big regulation resets come every 3 or 4 years (random), announced in advance
 function nextMajorYear(){const MR=B.machine.major_regulation;
-  if(!S.nextMajor){let y=MR.first_year;while(y<=S.year-1)y+=ri(...MR.cycle_range);S.nextMajor=y}
+  // first_year (2026) is the rules the game starts with, so the first change comes after it. A value left behind the current year (opened in 2026 before the fix: stuck, no rule changes ever) is moved on
+  if(!S.nextMajor||S.nextMajor<S.year){let y=S.nextMajor||MR.first_year;while(y<=S.year-(S.nextMajor?1:0)||y<=MR.first_year)y+=ri(...MR.cycle_range);S.nextMajor=y}
   return S.nextMajor}
 /* 지금 규정 시대가 시작된 해(대규정 해). 없으면 첫 규정 해 */
 function eraStart(y){const MR=B.machine.major_regulation;return(S.majors||[]).filter(x=>x<=y).at(-1)??MR.first_year}
@@ -2606,14 +2608,33 @@ function eraStart(y){const MR=B.machine.major_regulation;return(S.majors||[]).fi
 function eraChampTeam(from,to){const p=S.p;if(!p||p.retired)return null;
   const h=p.history.filter(x=>x.sid==='F1'&&x.titled&&x.year>=from&&x.year<to).at(-1);
   return h?h.tid||(K.teams.find(t=>t.name===h.team||t.short===h.team)||{}).id||null:null}
+/* ---------- F1 판도 케이스 (실제 대규정 사례 기반) ----------
+ 대규정 때 지난 시대 내 챔피언 팀: 시대 끝(end)·양강(close)·왕조 계속(dyn). 그 밖: 언더독(under)·새 시대(newera).
+ 시대 안: 새 규정 2년째 반등(rebound)·추격(chase)·혼전(mix). 그해 케이스는 S.f1cases[년], 총평 한 줄(caseLine)과 소식에 씀.
+ 대규정 1년 전 이적 시장엔 소문(S.rumor): 맞을 때가 많지만(rumor_true) 틀릴 때도 있음 */
+const rankT=()=>[...S.teams].sort((a,b)=>b.machine-a.machine);
+function swapT(a,b){[a.machine,b.machine]=[b.machine,a.machine];[a.tier,b.tier]=[b.tier,a.tier]}
+function putAt(t,k){const o=rankT()[k-1];if(o&&o!==t)swapT(t,o)}
+function eraFate(id){const E=B.machine.major_regulation.era,n=(S.dyn&&S.dyn[id])||0,dy=n?(E.dyn_next[n-1]??E.dyn_next.at(-1)):E.fate.dyn,x=Math.random();
+  return x<dy?'dyn':x<dy+E.fate.close?'close':'end'}
+function setCase(c){const C=S.f1cases??={};C[S.year]={y:S.year,...c};for(const k in C)if(+k<S.year-3)delete C[k]}
+function makeRumor(){const E=B.machine.major_regulation.era,y=S.year+1,tr=()=>Math.random()<E.rumor_true,eraId=eraChampTeam(eraStart(S.year),y),list=[],lines=[];
+  const pool=S.teams.filter(t=>t.id!==eraId).sort(()=>Math.random()-.5);
+  pool.slice(0,2).forEach(t=>{list.push({id:t.id,g:1,ok:tr()});lines.push(pick([`[루머] ${t.name}, 새 규정 준비가 순조롭다는 소문`,`[루머] ${t.name}, ${y} 새 규정 차 풍동 수치가 좋다는 소문`,`[루머] ${t.name}, 새 규정 대비해 핵심 엔지니어 대거 영입`,`[루머] ${t.name}, 일찌감치 ${y} 차 개발에 올인했다는 소문`]))});
+  pool.slice(2,3).forEach(t=>{list.push({id:t.id,g:0,ok:tr()});lines.push(pick([`[루머] ${t.name}, 새 규정 개발에 애먹는 중이라는 소문`,`[루머] ${t.name}, ${y} 차 개발 일정이 밀렸다는 소문`,`[루머] ${t.name}, 새 규정 해석을 두고 내부 갈등`]))});
+  let fate=null;if(eraId){const f=eraFate(eraId),FS=['end','close','dyn'],say=tr()?f:pick(FS.filter(x=>x!==f)),n=teamDef(eraId).name;fate={id:eraId,f};
+    lines.push({end:pick([`[루머] ${n}, 새 규정에선 지금 같은 우위가 어렵다는 평가`,`[루머] ${n}, 새 규정 차 개발이 경쟁 팀보다 늦다는 소문`]),close:pick([`[루머] ${n}, 새 규정에선 한 팀과 접전이 될 거란 전망`,`[루머] ${n}, 새 규정 차는 반반이라는 패독 평가`]),dyn:pick([`[루머] ${n}, 새 규정 차도 벌써 답을 찾았다는 소문`,`[루머] ${n}, ${y} 차 시뮬레이터 수치가 압도적이라는 소문`])}[say])}
+  return{y,list,fate,lines:lines.sort(()=>Math.random()-.5)}}
 function updateMachines(ev){
   const MR=B.machine.major_regulation,major=S.year===nextMajorYear(),eraT=major?eraChampTeam(eraStart(S.year-1),S.year):null;
   if(major){S.nextMajor=S.year+ri(...MR.cycle_range);(S.majors??=[]).push(S.year)}
-  const before={};S.teams.forEach(t=>before[t.id]=t.tier);
+  const before={};S.teams.forEach(t=>before[t.id]=t.tier);const pre=rankT().map(t=>t.id),E=MR.era;
   if(major){
     ev.push(`${S.year} 대규정 변경! 새 규정으로 머신 판도가 흔들렸어요.`);
     // top teams only wobble (top_swing); the full reshuffle (underdog story) is for mid/bottom teams
     S.teams.forEach(t=>{const tp=t.tier==='top'&&MR.top_swing!=null,w=tp?MR.top_swing:MR.swing;t.machine=!tp&&Math.random()<MR.tier_reshuffle_chance?rnd(72,92):t.machine+rnd(-w,w)});
+    // last year's rumors that turned out true
+    if(E&&S.rumor&&S.rumor.y===S.year)S.rumor.list.forEach(r=>{const t=S.teams.find(x=>x.id===r.id);if(t&&r.ok)t.machine+=r.g?E.rumor_bump:-E.rumor_bump});
   }else{const m=B.machine.minor_change_per_year,mt=B.machine.minor_change_top??m,HM=B.machine.home,HP=B.machine.home_pull||0;
     S.teams.forEach(t=>{const w=t.tier==='top'?mt:m;
       // every team has a home level (budget, staff): between big rule changes it drifts back toward it
@@ -2627,10 +2648,23 @@ function updateMachines(ev){
     const[a,b]=B.machine.tiers[tier],g=ts.slice(i,i+cnt),hi=g[0].machine,lo=g.at(-1).machine;
     g.forEach(t=>{t.tier=tier;t.machine=r1(hi!==lo?a+(t.machine-lo)/(hi-lo)*(b-a):(a+b)/2)});i+=cnt;
   }
-  // the era's champion team ends the new rules as a top team, but not the car to beat: 3rd or 4th of the top four
-  if(eraT){const T=S.teams.filter(t=>t.tier==='top').sort((a,b)=>b.machine-a.machine),me=S.teams.find(t=>t.id===eraT),k=T.indexOf(me),[lo,hi]=MR.champ_drop||[3,4];
-    if(me&&(k<0||k<lo-1)){const o=T[ri(lo,hi)-1];if(o&&o!==me){[me.machine,o.machine]=[o.machine,me.machine];[me.tier,o.tier]=[o.tier,me.tier]}}
-    if(me)ev.push(pick([`${me.name} 시대의 끝? 새 규정에서 선두를 내줬어요.`,`새 규정 첫해, ${jo(me.name,'이','가')} 더는 가장 빠른 차가 아니에요.`]))}
+  if(major&&E){const me=eraT&&S.teams.find(t=>t.id===eraT);
+    if(me){// the era's champion team: era over (still a top team, 3rd-4th), a two-team fight, or the dynasty goes on
+      const f=S.rumor&&S.rumor.y===S.year&&S.rumor.fate&&S.rumor.fate.id===eraT?S.rumor.fate.f:eraFate(eraT),n=me.name;(S.dyn??={})[eraT]=f==='dyn'?(S.dyn[eraT]||0)+1:0;
+      if(f==='end'){const T=rankT().filter(t=>t.tier==='top'),k=T.indexOf(me),[lo,hi]=MR.champ_drop||[3,4];if(k<0||k<lo-1)putAt(me,ri(lo,hi));setCase({type:'end',id:eraT});
+        ev.push(pick([`${n} 시대의 끝? 새 규정에서 선두를 내줬어요.`,`새 규정 첫해, ${jo(n,'이','가')} 더는 가장 빠른 차가 아니에요.`,`${n}, 새 규정에서 주춤… 한 시대가 저무나`]))}
+      else if(f==='close'){putAt(me,ri(1,2));const R=rankT(),o=R[0]===me?R[1]:R[0];R[1].machine=r1(R[0].machine-.2);setCase({type:'close',id:eraT,id2:o.id});
+        ev.push(pick([`새 규정 첫해, ${n}·${o.name} 양강 구도`,`${jo(n,'과','와')} ${o.name}, 새 규정에서 박빙 예고`]))}
+      else{putAt(me,1);setCase({type:'dyn',id:eraT,k:S.dyn[eraT]});ev.push(pick([`새 규정에서도 ${n} 독주 예상`,`규정이 바뀌어도 ${n}… 왕조는 계속된다`,`${n}, 새 규정 차도 가장 빠르다는 평가`]))}}
+    else{const R=rankT(),t=R[0];setCase({type:before[t.id]==='top'?'newera':'under',id:t.id});
+      if(before[t.id]!=='top')ev.push(pick([`대이변! ${jo(t.name,'이','가')} 새 규정에서 가장 빠른 차를 만들었어요.`,`${t.name}, 새 규정 최대 수혜… 단숨에 맨 앞으로`]))}}
+  else if(E){const R=rankT(),lm=(S.majors||[]).at(-1);
+    if(lm===S.year-1&&Math.random()<E.rebound){const c=R.slice(2,7).filter(t=>pre.indexOf(t.id)>=2);if(c.length){const t=pick(c);putAt(t,ri(1,2));setCase({type:'rebound',id:t.id});
+      ev.push(pick([`${t.name}, 새 규정 적응 끝… 대반등 예고`,`새 규정 첫해 헤매던 ${t.name}, 겨울 동안 확 달라졌어요.`]))}}
+    else if(Math.random()<E.chase&&pre[0]===R[0].id&&R[0].machine-R[1].machine>.3){const a=R[0],c=R[1];c.machine=r1(a.machine-.1);setCase({type:'chase',id:c.id,id2:a.id});
+      ev.push(pick([`${c.name}, 겨울 동안 대규모 업그레이드… ${a.name} 추격`,`${jo(c.name,'이','가')} ${jo(a.name,'을','를')} 바짝 따라붙었어요.`,`선두 ${a.name}, ${c.name}의 추격에 우위가 거의 사라져`]))}
+    else if(Math.random()<E.mix){const T=R.filter(t=>t.tier==='top'),mx=T[0].machine;T.forEach(t=>t.machine=r1(mx-(mx-t.machine)*.25));setCase({type:'mix'});
+      ev.push(pick(['상위 팀 격차가 거의 사라졌어요. 혼전 시즌 예고','올해는 누가 이길지 몰라요. 상위 팀 머신이 거의 같아요.']))}}
   // a top team falling or a team breaking into the top four is a headline; mid <-> bottom stays a plain line
   const moves=[];
   S.teams.forEach(t=>{if(t.tier!==before[t.id]){
@@ -3073,6 +3107,7 @@ function buildNews(tierLines,prevM){
   if(bad!==good)H.push({t:`[루머] ${bad.name} 신차, 공기역학 문제로 고전 중이라는 소문`,c:'blue'});
   offAll().filter(o=>o.kind==='f1').forEach(o=>H.push({t:`[루머] ${teamDef(o.teamId).name}, ${S.p.name} 영입 검토 중`,c:'blue'}));
   const left=nextMajorYear()-S.year;
+  if(left===1&&B.machine.major_regulation.era){if(!S.rumor||S.rumor.y!==S.year+1)S.rumor=makeRumor();S.rumor.lines.forEach(t=>H.push({t,c:'blue'}))}
   H.push({t:major?`${S.year} 신규 규정 시행! 모든 팀이 원점에서 다시 시작해요`:`다음 대규정 변경까지 ${left}년`});
   const delta={};S.teams.forEach(t=>delta[t.id]=r1(t.machine-prevM[t.id]));
   return{year:S.year,major,lines:tierLines,heads:H,cons:sum.cons,top:sum.top,prevYear:sum.year,delta};
@@ -4219,6 +4254,31 @@ const REP_OF={wc:REP_GOOD,champ:REP_GOOD,win:REP_GOOD,repeat:REP_GOOD,bounce:REP
 const fanH=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33+t.charCodeAt(i))|0;return(h>>>0).toString(36)};
 function likes(){const v=Math.round(ri(4,40)*(1+S.p.fans/8));return v>=1000?Math.round(v/100)/10+'천':v}
 const likeF=v=>v>=1000?Math.round(v/100)/10+'천':v;
+/* 그해 F1 판도 한 줄(총평 끝). 같은 문장이 자꾸 안 나오게 최근에 쓴 건 피함(S.caseSeen) */
+function pickFresh(a){const seen=S.caseSeen||[],f=a.filter(x=>!seen.includes(x)),t=pick(f.length?f:a);S.caseSeen=[...seen,t].slice(-40);return t}
+function caseLine(R){const c=S.f1cases&&S.f1cases[R.year];if(!c||R.sid!=='F1'||R.role!=='race'||!R.pos)return'';
+  const nm=id=>id?teamDef(id).name:'',t=nm(c.id),t2=nm(c.id2),mine=c.id===R.tid,mine2=c.id2===R.tid,J=(x,a,b)=>jo(x,a,b);let L;
+  // only when it touched my season: my team is in it, or I was fighting at the front (a backmarker doesn't need the title-fight story)
+  if(!mine&&!mine2&&R.pos>6)return'';
+  switch(c.type){
+  case'dyn':L=mine?[`규정이 통째로 바뀌었는데도 가장 빠른 차는 또 ${J(t,'이었어요','였어요')}. 왕조는 아직 끝나지 않았어요.`,`모두가 원점에서 출발했지만, 이번에도 ${J(t,'이','가')} 먼저 답을 찾았어요.`,`새 규정도 ${t}의 시대를 끝내지 못했어요.`,`다른 팀들이 새 규정에 모든 걸 걸었지만, ${t}의 독주는 계속됐어요.`,`대규정이 와도 ${J(t,'은','는')} ${J(t,'이었어요','였어요')}. 위닝카는 그대로였어요.`]
+      :[`새 규정에서도 ${t}의 시대가 이어진 시즌이었어요.`,`${t}의 독주를 대규정도 막지 못했어요.`,`규정이 바뀌어도 맨 앞은 ${J(t,'이었어요','였어요')}.`];break;
+  case'end':L=mine?[`새 규정과 함께 ${t}의 시대가 끝났어요. 상위권엔 남았지만 더는 기준이 되는 차가 아니었어요.`,`대규정이 판을 다시 짰고, ${J(t,'은','는')} 맨 앞자리를 내줬어요.`,`한 시대를 지배한 ${t}도 새 규정 앞에선 원점이었어요.`,`이번 시즌은 ${t} 시대의 마지막 장이 아니라, 다음 장을 준비하는 해였어요.`,`위닝카의 시대는 끝났어요. 이제 ${J(t,'이','가')} 다시 쫓는 쪽이에요.`]
+      :[`새 규정과 함께 ${t}의 시대가 저물었어요.`,`대규정으로 ${t}의 우위가 사라진 시즌이었어요.`,`${J(t,'이','가')} 지배하던 판이 새 규정으로 다시 짜였어요.`];break;
+  case'close':L=(mine||mine2)?[`새 규정 첫해는 ${J(t,'과','와')} ${t2}의 양강 구도였어요. 한 끗 차이 싸움이었어요.`,`${J(t,'과','와')} ${t2}, 두 팀이 시즌 내내 엎치락뒤치락했어요.`,`새 규정 첫해, 머신 차이는 거의 없었어요. ${t}·${t2} 싸움은 드라이버가 갈랐어요.`,`누가 더 빠른 차인지 끝까지 알 수 없던 시즌이었어요 (${t}·${t2}).`]
+      :[`새 규정 첫해는 ${J(t,'과','와')} ${t2}의 양강 구도였어요.`,`${t}·${t2} 두 팀이 판을 나눠 가진 시즌이었어요.`];break;
+  case'under':L=mine?[`새 규정의 주인공은 ${J(t,'이었어요','였어요')}. 중하위권 팀이 단숨에 맨 앞으로 올라왔어요.`,`아무도 예상 못 한 ${t}의 대반란, 그 차에 내가 타고 있었어요.`,`새 규정을 가장 잘 읽은 건 빅팀이 아니라 ${J(t,'이었어요','였어요')}.`,`언더독 ${t}의 기적 같은 시즌이었어요.`]
+      :[`새 규정 최대 수혜자는 ${J(t,'이었어요','였어요')}. 중하위권 팀이 판을 뒤집었어요.`,`${t}의 반란으로 판도가 통째로 바뀐 시즌이었어요.`,`빅팀들이 새 규정에 헤매는 사이 ${J(t,'이','가')} 치고 나갔어요.`];break;
+  case'newera':L=mine?[`새 규정 첫해, 가장 빠른 차는 ${t}의 몫이었어요. 새 시대의 출발점에 서 있어요.`,`${J(t,'이','가')} 새 규정을 가장 먼저 풀었어요. 이 차라면 한동안 앞에서 싸울 수 있어요.`,`새 시대의 위닝카는 ${J(t,'이었어요','였어요')}.`]
+      :[`새 규정 첫해, 가장 빠른 차는 ${J(t,'이었어요','였어요')}.`,`새 시대의 기준은 ${J(t,'이','가')} 세웠어요.`,`대규정 첫해 판도는 ${J(t,'이','가')} 이끌었어요.`];break;
+  case'rebound':L=mine?[`새 규정 첫해에 헤매던 ${J(t,'이','가')} 한 해 만에 선두권으로 돌아왔어요.`,`작년의 부진이 거짓말 같아요. ${t}의 대반등 시즌이었어요.`,`겨울 동안 ${t} 공장이 쉬지 않았어요. 차가 완전히 달라졌어요.`,`버틴 보람이 있었어요. ${J(t,'이','가')} 새 규정 2년째에 답을 찾았어요.`]
+      :[`새 규정 2년째, ${J(t,'이','가')} 대반등하며 판도가 바뀌었어요.`,`작년에 헤매던 ${J(t,'이','가')} 단숨에 선두권으로 올라온 시즌이었어요.`];break;
+  case'chase':L=mine2?[`${t}의 추격이 거셌어요. 위닝카 우위가 시즌 내내 거의 없었어요.`,`${J(t,'이','가')} 겨울 동안 따라붙으면서 쉬운 시즌이 아니게 됐어요.`,`위닝카라도 영원하진 않아요. ${J(t,'이','가')} 바로 뒤까지 쫓아왔어요.`,`올해는 지키는 시즌이었어요. ${t}의 추격이 그만큼 매서웠어요.`]
+      :mine?[`${J(t,'이','가')} ${J(t2,'을','를')} 바짝 따라잡은 추격의 시즌이었어요.`,`겨울 업그레이드가 통했어요. ${J(t2,'과','와')} 정면 승부가 가능해졌어요.`,`쫓는 쪽의 즐거움이 있었어요. ${J(t,'이','가')} ${t2}의 턱밑까지 왔어요.`]
+      :[`${J(t,'이','가')} ${J(t2,'을','를')} 바짝 쫓은 시즌이었어요.`,`${t2}의 독주에 ${J(t,'이','가')} 제동을 건 한 해였어요.`];break;
+  case'mix':L=[`상위 팀 차가 거의 같았던 혼전 시즌이었어요. 누구든 이길 수 있었어요.`,`올해는 위닝카가 없었어요. 매 경기 우승 후보가 바뀌었어요.`,`머신 차이가 사라진 해라, 드라이버 실력이 그대로 드러났어요.`,`춘추전국 시즌이었어요. 상위 팀 누구도 확실한 우위가 없었어요.`,`작은 실수 하나가 순위를 바꾸는 접전의 연속이었어요.`];break;
+  default:return''}
+  return pickFresh(L)}
 /* 실제 F1 최단 확정: 2002 슈마허, 6경기 남기고(2023 페르스타펜도 같은 6경기로 보는 곳이 많음) */
 const F1_CLINCH=6;
 function buildReact(R,x){
@@ -4238,6 +4298,7 @@ function buildReact(R,x){
   if(R.titled&&R.lk==='WEC'&&R.crew)v=pick([`#${R.no} 크루 ${jo(R.crew,'과','와')} 함께 WEC 챔피언! 셋이 같이 든 타이틀이에요.`,`WEC 챔피언! 24시간을 나눠 달린 #${R.no} 크루 전원이 챔피언이에요.`])+(R.mk?` ${jo(R.team,'은','는')} 제조사 타이틀까지 가져갔어요.`:'');
   else if(R.mk&&R.pos)v+=` 팀은 제조사 타이틀을 따냈어요.`;
   if(R.clinch)v+=` ${R.clinch}라운드를 남기고 일찍 타이틀을 확정했어요.`+(R.sid==='F1'&&R.clinch>F1_CLINCH?' F1 역대 최단 확정 기록이에요.':R.sid==='F1'&&R.clinch===F1_CLINCH?' F1 역대 최단 확정 기록과 타이예요.':'');
+  {const cl=caseLine(R);if(cl)v+=' '+cl}
   if(R.king)v+=` ${R.kingK}연패 중이던 ${R.king}의 시대를 끝낸 우승이에요.`;
   if(R.roy)v+=` 루키 오브 더 이어도 받았어요.`;
   if(R.tc)v=`${TC_MSG.replace('!',',')} 축하합니다! 그레이엄 힐 이후 역사상 두 번째예요. `+v;
@@ -5615,7 +5676,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.8.22-d3',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.8.22-d4',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};

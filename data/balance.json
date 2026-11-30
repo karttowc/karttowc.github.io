@@ -304,6 +304,7 @@
    "top_max_drop": 1,
    "tier_reshuffle_chance": 0.15,
    "champ_drop": [3, 4],
+   "era": {"fate": {"close": 0.2, "dyn": 0.15}, "dyn_next": [0.05, 0.02], "rumor_true": 0.65, "rumor_bump": 4, "rebound": 0.35, "chase": 0.2, "mix": 0.1},
    "cycle_range": [
     3,
     4
