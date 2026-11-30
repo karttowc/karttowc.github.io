@@ -1135,6 +1135,7 @@ const B = {
    "top_swing": 5,
    "top_max_drop": 1,
    "tier_reshuffle_chance": 0.15,
+   "champ_drop": [3, 4],
    "cycle_range": [
     3,
     4
@@ -1214,7 +1215,7 @@ const B = {
   "rookie_adapt": 3,
   "first_kart_easy": 5,
   "team_lead": {"from": 2, "base": 0.6, "per_year": 0.2, "max": 1.2},
-  "champ_hunt": {"cars": 2, "chance": 0.5, "dev": 2.25, "dev_max": 6.75, "window": 4, "legend_from": 8, "legend_dev": 1, "legend_max": 4},
+  "champ_hunt": {"cars": 2, "chance": 0.5, "dev": 2.25, "dev_max": 6.75, "era_dev": 0.5, "era_max": 1, "window": 4, "legend_from": 8, "legend_dev": 1, "legend_max": 4},
   "alt_hunt": {"dev": 1.5, "dev_max": 4, "window": 3, "legend_from": 4, "legend_dev": 2, "legend_max": 8}
  },
  "super_licence": {
@@ -2599,8 +2600,14 @@ function newGame(o){
 function nextMajorYear(){const MR=B.machine.major_regulation;
   if(!S.nextMajor){let y=MR.first_year;while(y<=S.year-1)y+=ri(...MR.cycle_range);S.nextMajor=y}
   return S.nextMajor}
+/* 지금 규정 시대가 시작된 해(대규정 해). 없으면 첫 규정 해 */
+function eraStart(y){const MR=B.machine.major_regulation;return(S.majors||[]).filter(x=>x<=y).at(-1)??MR.first_year}
+/* 한 시대를 지배한 팀: 지난 시대에 내가 F1 타이틀을 딴 팀(마지막 것). 대규정 때 상위권 3~4번째 차로 내려감 */
+function eraChampTeam(from,to){const p=S.p;if(!p||p.retired)return null;
+  const h=p.history.filter(x=>x.sid==='F1'&&x.titled&&x.year>=from&&x.year<to).at(-1);
+  return h?h.tid||(K.teams.find(t=>t.name===h.team||t.short===h.team)||{}).id||null:null}
 function updateMachines(ev){
-  const MR=B.machine.major_regulation,major=S.year===nextMajorYear();
+  const MR=B.machine.major_regulation,major=S.year===nextMajorYear(),eraT=major?eraChampTeam(eraStart(S.year-1),S.year):null;
   if(major){S.nextMajor=S.year+ri(...MR.cycle_range);(S.majors??=[]).push(S.year)}
   const before={};S.teams.forEach(t=>before[t.id]=t.tier);
   if(major){
@@ -2620,6 +2627,10 @@ function updateMachines(ev){
     const[a,b]=B.machine.tiers[tier],g=ts.slice(i,i+cnt),hi=g[0].machine,lo=g.at(-1).machine;
     g.forEach(t=>{t.tier=tier;t.machine=r1(hi!==lo?a+(t.machine-lo)/(hi-lo)*(b-a):(a+b)/2)});i+=cnt;
   }
+  // the era's champion team ends the new rules as a top team, but not the car to beat: 3rd or 4th of the top four
+  if(eraT){const T=S.teams.filter(t=>t.tier==='top').sort((a,b)=>b.machine-a.machine),me=S.teams.find(t=>t.id===eraT),k=T.indexOf(me),[lo,hi]=MR.champ_drop||[3,4];
+    if(me&&(k<0||k<lo-1)){const o=T[ri(lo,hi)-1];if(o&&o!==me){[me.machine,o.machine]=[o.machine,me.machine];[me.tier,o.tier]=[o.tier,me.tier]}}
+    if(me)ev.push(pick([`${me.name} 시대의 끝? 새 규정에서 선두를 내줬어요.`,`새 규정 첫해, ${jo(me.name,'이','가')} 더는 가장 빠른 차가 아니에요.`]))}
   // a top team falling or a team breaking into the top four is a headline; mid <-> bottom stays a plain line
   const moves=[];
   S.teams.forEach(t=>{if(t.tier!==before[t.id]){
@@ -3033,10 +3044,11 @@ function champHunt(fresh){const H=B.career.champ_hunt,p=S.p;if(!H)return;
     if(S.news&&S.news.heads)S.news.heads.unshift({t:`챔피언 ${p.name}${josa(p.name)} 잡아라! ${best.name}, ${teamDef(tid).name}${ro(teamDef(tid).name)} 이적`,c:''})}}
   }
   // rivals pour development into catching the champion: the car drops more with every F1 title in the last few seasons
-  if(H.dev){const n=p.history.slice(-(H.window||1)).filter(h=>h.sid==='F1'&&h.titled).length;
+  // within one rules era the winning car stays the winning car (era_dev, era_max); the era ends at the next big rule change (updateMachines)
+  if(H.dev){const e0=eraStart(S.year),n=p.history.slice(-(H.window||1)).filter(h=>h.sid==='F1'&&h.titled&&h.year>=e0).length;
     // legends draw extra fire: from legend_from career titles on, every further title adds to the hunt (only while still winning)
     const T=p.history.filter(h=>h.sid==='F1'&&h.titled).length,lg=n>0&&H.legend_from&&T>=H.legend_from?Math.min((T-H.legend_from+1)*H.legend_dev,H.legend_max):0;
-    const t=S.teams.find(x=>x.id===p.team.id),d=Math.min(H.dev*n,H.dev_max||99)+lg;
+    const t=S.teams.find(x=>x.id===p.team.id),d=(H.era_dev!=null?Math.min(H.era_dev*n,H.era_max??99):Math.min(H.dev*n,H.dev_max||99))+lg;
     if(t&&d>0){t.machine=r1(t.machine-d);S.huntF1={id:t.id,d:r1(d)};S.hunt={y:S.year,sid:'F1',d:r1(d)};if(S.news&&S.news.heads)S.news.heads.unshift({t:`라이벌 팀들, ${p.name} 타도에 개발 총력… ${t.name} 머신 우위 줄어`,c:''})}}}
 // WEC / IndyCar: a lighter version of the F1 hunt. The champion's car is held back (WEC: BoP) for every title in that league in the last few seasons
 function altHunt(){const H=B.career.alt_hunt,p=S.p;if(!H||p.series!=='ALT'||!ALT_DRV[p.alt]||!p.team)return;
@@ -5603,7 +5615,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.8.22-d2',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.8.22-d3',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
