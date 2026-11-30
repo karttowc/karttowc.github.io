@@ -80,6 +80,7 @@ python3 tools/build.py && node --check build/game.js && node tools/test_render.j
 
 - 시즌: `startSeason` → `simulate` → `finishSeason`. 첫 시즌 적응 핸디캡(`me.adapt`, 앞 35% 경기).
 - 순위 요인 분석: `rec.why` {drv, car, stam, adapt, luck, dnf}, `whyCard`.
+- 리타이어: 사고 `race.dnf.crash`(멘탈·일관성으로 최대 80% 감소) + 고장. 고장은 F1만 팀 체급별 `mech_tier`(상위 2%·중위 3.5%·하위 5%, 평균 3.5% 그대로, v1.8.22-d7), 나머지 `mechanical` 3.5%. 원인 `e.dc`→ 내 것 `orders[r].md`('m' 고장·'c' 사고·'i' 사건 선택), 진행 피드 '○○ 고장으로 리타이어', `rec.dnfM`/`dnfC`를 `whyCard` 리타이어 줄에. 시뮬(봇 real 6번): 1+ 27%, 5+ 8.7%, 10+ 0.44%, 최다 9~11, 기본 봇 데뷔 75%.
 - 제안/계약: `makeOffers`, `applyOffer`, `f1SeatThr`(F1 시트 기준), `isNewContract`, `contractShow`(계약 연출).
   - 연출: F1 = 계약서 → 차고 셔터 → BREAKING 화면(사인+SIGNED 도장+흔들림+플래시), 탭해야 닫힘.
     WEC/인디카 등 = 계약서 → 차고 화면. 하부리그/육성/리저브 = 계약서만. 재계약·유지·옵션·잔류는 연출 없음.

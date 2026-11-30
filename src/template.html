@@ -1230,6 +1230,8 @@ function updateMachines(ev){
 }
 
 /* ---------- race simulation ---------- */
+/* 머신 고장 확률: F1은 팀 체급별(좋은 팀 차가 더 튼튼, 평균은 그대로 mech_tier), 나머지는 같은 값 */
+function mechOf(e){const D=B.race.dnf,M=D.mech_tier,t=M&&e.teamId&&S.teams&&S.teams.find(x=>x.id===e.teamId);return t&&M[t.tier]!=null?M[t.tier]:D.mechanical}
 function entrant(o){return Object.assign({pts:0,wins:0,pod:0,poles:0,dnf:0,starts:0,qv:[],fp:[],absent:new Set()},o)}
 function fromStats(st){return{q:skill(st,'quali'),d:skill(st,'dry'),w:skill(st,'wet'),cons:st.consistency,mental:st.mental}}
 function simulate(ents,races,orders,cal){
@@ -1245,8 +1247,8 @@ function simulate(ents,races,orders,cal){
     const fin=[];
     for(const e of pr){e.starts++;
       const calm=clamp(((e.cons+e.mental)/2-50)/50,0,1);
-      const crash=B.race.dnf.crash*(1-B.race.dnf.crash_reduction_max*calm);
-      if(Math.random()<B.race.dnf.mechanical+crash){e.dnf++;e.fp[r]=99;continue}
+      const crash=B.race.dnf.crash*(1-B.race.dnf.crash_reduction_max*calm),mech=mechOf(e);
+      if(Math.random()<mech+crash){e.dnf++;e.fp[r]=99;e.dc=Math.random()*(mech+crash)<mech?'m':'c';continue}
       e.pv=dw*((isWet?e.w:e.d)-(e.adapt?e.adapt(r):0))+cw*e.car+gauss()*sd;if(T&&T.q)e.pv+=T.q*(e.qv[r]-e.pv);fin.push(e)}
     fin.sort((a,b)=>b.pv-a.pv);
     // gaps to the (up to 6) cars just ahead of me: a mid-season stat gain (휴식기 도전) passes exactly the ones it covers
@@ -1255,7 +1257,7 @@ function simulate(ents,races,orders,cal){
     if(T&&T.ip)pr.filter(e=>e.fp[r]===99).forEach((e,j)=>{const i=fin.length+j;if(i<PT.length)e.pts+=Math.round(PT[i]*pm)});
     const bp=T&&T.ip?indyBonus(pr,fin,best,r,T):null;
     let fl=null;if(T&&T.fe&&fin.length){fl=Math.random()<.35?fin[0]:pick(fin.slice(0,10));fl.pts++}
-    if(orders)orders.push({pm:pm>1?pm:undefined,ip:T&&T.ip?1:undefined,pp:T&&T.pp?1:undefined,sf:T&&T.sf?1:undefined,dt:T&&T.dt?1:undefined,fe:T&&T.fe?1:undefined,fl:fl?fl.key:undefined,bp:bp?bp.bp:undefined,bl:bp?bp.bl:undefined,bm:bp&&bp.bm||undefined,g:gp,tq:T&&T.q||undefined,wet:isWet,q:[...pr].sort((a,b)=>b.qv[r]-a.qv[r]).map(e=>e.key),fin:fin.map(e=>e.key),dnf:pr.filter(e=>e.fp[r]===99).map(e=>e.key)});
+    if(orders)orders.push({pm:pm>1?pm:undefined,ip:T&&T.ip?1:undefined,pp:T&&T.pp?1:undefined,sf:T&&T.sf?1:undefined,dt:T&&T.dt?1:undefined,fe:T&&T.fe?1:undefined,fl:fl?fl.key:undefined,bp:bp?bp.bp:undefined,bl:bp?bp.bl:undefined,bm:bp&&bp.bm||undefined,g:gp,tq:T&&T.q||undefined,wet:isWet,q:[...pr].sort((a,b)=>b.qv[r]-a.qv[r]).map(e=>e.key),md:(m=>m&&m.fp[r]===99?m.dc:undefined)(pr.find(e=>e.key==='me')),fin:fin.map(e=>e.key),dnf:pr.filter(e=>e.fp[r]===99).map(e=>e.key)});
   }
   return wet;
 }
@@ -1471,6 +1473,7 @@ function finishSeason(){
   if(C.why0&&pos&&me.starts>0){const fin=me.fp.filter(x=>x&&x<99).sort((a,b)=>a-b),med=fin.length?fin[Math.floor(fin.length/2)]:fieldN,P=ptsTab(Z.orders[0]);
     const extra=me.dnf*(P[med-1]||0),myPts=me.pts+extra,rND=1+st.filter(e=>e!==me&&e.pts>myPts).length,W=C.why0;
     const r3a=W.r3a??W.r3;rec.why={r0:W.r0,drv:W.r0-W.r1,car:W.r1-W.r2,stam:W.r2-W.r3,adapt:W.r3-r3a,luck:r3a-rND,dnf:rND-pos,pos}}
+  {const dm=Z.orders.filter(o=>o.md==='m').length,dcn=Z.orders.filter(o=>o.md==='c').length;if(dm)rec.dnfM=dm;if(dcn)rec.dnfC=dcn}
   rec.hl=Z.orders.map((o,r)=>({r,n:roundName(r),fp:me.fp[r]??null,pole:o.q[0]==='me',wet:!!o.wet})).filter(x=>(x.fp&&x.fp<=3)||x.pole);
   if(p.series==='F1'&&p.role==='race'&&me.pts>0&&S.f1sum&&S.f1sum.cons){const CS=S.f1sum.cons,ci=CS.findIndex(c=>c.id===p.team.id);
     if(ci>=Math.ceil(CS.length*.6)){const pv=S.news&&S.news.cons?S.news.cons.findIndex(c=>c.id===p.team.id):-1,b=Math.min(8,3+Math.round(me.pts*.4));
@@ -2297,7 +2300,7 @@ function applyIncident(inc,j){
     if(!ok&&c.dnf&&Math.random()<c.dnf*2)dnf=true;else delta=ri(...(ok?c.good:c.bad))}
   const i=o.fin.indexOf('me');let txt;
   if(i<0)txt='상황이 지나갔어요';
-  else if(dnf){o.fin.splice(i,1);o.dnf.push('me');txt='리타이어했어요'}
+  else if(dnf){o.fin.splice(i,1);o.dnf.push('me');o.md='i';txt='리타이어했어요'}
   else{const ni=clamp(i+delta,0,o.fin.length-1);o.fin.splice(i,1);o.fin.splice(ni,0,'me');const g=i-ni;
     txt=g>0?`${g}그리드 올라섰어요 (P${i+1} → P${ni+1})`:g<0?`${-g}그리드 내려갔어요 (P${i+1} → P${ni+1})`:`순위를 지켰어요 (P${ni+1})`}
   const et=eff?applyEff(eff):'';inc.done=true;inc.j=j;inc.ok=ok;inc.dnf=dnf;save();
@@ -3562,7 +3565,7 @@ function noticeTiles(o){const mv=o.prev&&o.pos?o.prev-o.pos:0,top=o.pos&&o.pos<=
 function whyCard(){const H=S.p.history,R=H.at(-1),Y=R&&R.why;if(!Y||(S.react&&S.react.year!==R.year))return'';
   const P=H.length>1?H[H.length-2]:null,X=P&&P.why&&(P.lk||P.sid)===(R.lk||R.sid)?P.why:null;
   if(!X)return`<div class="why"><div class="wh"><b>순위 변동을 만든 요인</b></div><p class="muted" style="margin:0;font-size:13px">이 리그 첫 시즌이라 작년과 비교할 정보가 없어요.</p></div>`;
-  const rows=[['🧑','실력 변화',Y.drv-X.drv],['🏎','머신 변화',Y.car-X.car],['⚡','체력',Y.stam-X.stam],...(X.adapt||Y.adapt?[['🧭','리그 적응',(Y.adapt||0)-(X.adapt||0)]]:[]),['🎲','레이스 변수',(Y.luck-X.luck)+(X.r0-Y.r0)],['💥','리타이어',Y.dnf-X.dnf]];
+  const rows=[['🧑','실력 변화',Y.drv-X.drv],['🏎','머신 변화',Y.car-X.car],['⚡','체력',Y.stam-X.stam],...(X.adapt||Y.adapt?[['🧭','리그 적응',(Y.adapt||0)-(X.adapt||0)]]:[]),['🎲','레이스 변수',(Y.luck-X.luck)+(X.r0-Y.r0)],['💥',`리타이어${R.dnfM||R.dnfC?` <small class="muted">${[R.dnfM?`고장 ${R.dnfM}`:'',R.dnfC?`사고 ${R.dnfC}`:''].filter(Boolean).join(' · ')}</small>`:''}`,Y.dnf-X.dnf]];
   const mv=X.pos-Y.pos,mx=Math.max(3,...rows.map(r=>Math.abs(r[2])));
   return`<div class="why"><div class="wh"><b>순위 변동을 만든 요인</b><span>작년 ${X.pos}위 → 올해 ${Y.pos}위 <em class="${mv>0?'up2':mv<0?'dn2':''}">${mv>0?'▲'+mv:mv<0?'▼'+(-mv):'–'}</em></span></div>
     ${rows.map(([ic,l,v])=>`<div class="wr"><span>${ic} ${l}</span><div class="wb"><i class="${v>=0?'p':'n'}" style="width:${Math.abs(v)/mx*50}%"></i></div><b class="${v>0?'up2':v<0?'dn2':''}">${v>0?'+':''}${v}</b></div>`).join('')}</div>`}
@@ -4037,7 +4040,7 @@ function roundInfo(r){
   const st=me.starts>0?standingsOf(Object.values(m)):null,rank=st?st.findIndex(e=>e.key==='me')+1:null;
   const gap=!st||st.length<2?'':rank===1?`2위와 +${me.pts-st[1].pts}점`:`앞 선수와 -${st[rank-2].pts-me.pts}점${rank>2?` · 1위와 -${st[0].pts-me.pts}점`:''}`;
   const clinch=rank===1&&clinchAt(st,r);
-  const CR=ALT_CROWN[Z.ctx.sid],cr=CR&&CR.r===r;return{r,wet:o.wet,cr:cr?CR:null,tc:Z.ctx.f1&&r===7&&tcLast()==='MONACO'||cr&&tcLast()===CR.id,home:Z.ctx.f1&&isHome(r),absent:ab,fp:ab?null:me.fp[r]??null,pole:o.q[0]==='me',pts:me.pts,rank,gap,clinch,wins:me.wins};
+  const CR=ALT_CROWN[Z.ctx.sid],cr=CR&&CR.r===r;return{r,wet:o.wet,cr:cr?CR:null,tc:Z.ctx.f1&&r===7&&tcLast()==='MONACO'||cr&&tcLast()===CR.id,home:Z.ctx.f1&&isHome(r),absent:ab,fp:ab?null:me.fp[r]??null,pole:o.q[0]==='me',pts:me.pts,rank,gap,clinch,md:o.md,wins:me.wins};
 }
 function describe(t){
   const C=S.season.ctx;
@@ -4046,7 +4049,8 @@ function describe(t){
   if(t.fp===1&&t.tc)return{head:'트리플 크라운!',note:{t:`${roundName(t.r)} 우승 · ${TC_MSG}`,c:'gold'},hl:1};
   if(t.fp===1&&t.cr)return{head:`${t.cr.n} 우승!`,note:{t:`${roundName(t.r)} 우승${t.wet?' (빗속 레이스)':''}`,c:'gold'},hl:1};
   if(t.fp===1)return{head:t.wins===1?'첫 우승을 차지했어요!':'우승했어요!',note:{t:`${roundName(t.r)} 우승${t.wet?' (빗속 레이스)':''}`,c:'gold'},hl:1};
-  if(t.fp===99)return{head:'리타이어했어요',note:{t:`${roundName(t.r)} 리타이어`,c:'bad'},hl:1};
+  if(t.fp===99){const w=t.md==='m'?pick(['엔진 고장','기어박스 고장','유압 문제','전기 계통 문제','브레이크 고장','파워 유닛 문제']):t.md==='c'?pick(['사고','접촉 사고','스핀 후 충돌','방호벽 충돌']):t.md==='i'?'승부수 실패':'';
+    return{head:w?`${joRo(w)} 리타이어했어요`:'리타이어했어요',note:{t:`${roundName(t.r)} 리타이어${w?' · '+w:''}`,c:'bad'},hl:1}}
   if(t.fp<=3)return{head:'포디움에 올랐어요',note:{t:`${roundName(t.r)} ${t.fp}위 포디움`,c:'blue'},hl:1};
   if(t.pole)return{head:'폴 포지션을 잡았어요',note:{t:`${roundName(t.r)} 폴 포지션`,c:'blue'}};
   if(t.wet)return{head:'빗속에서 달리고 있어요'};
@@ -4233,7 +4237,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.8.22-d6',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.8.22-d7',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};

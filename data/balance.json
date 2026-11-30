@@ -262,7 +262,8 @@
   "dnf": {
    "mechanical": 0.035,
    "crash": 0.025,
-   "crash_reduction_max": 0.8
+   "crash_reduction_max": 0.8,
+   "mech_tier": {"top": 0.02, "mid": 0.035, "bottom": 0.05}
   },
   "points": [
    25,
