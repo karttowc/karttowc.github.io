@@ -1207,6 +1207,7 @@ const B = {
   "prospect": {"note": "유망주 보정: max_age세 이하 F1 드라이버는 재계약·조기 해지 판정에서 OVR에 (max_age+1-나이) x per_year(최대 max)를 더해 봄", "max_age": 25, "per_year": 1, "max": 4},
   "debut_age_penalty_per_year": 2,
   "player_max_age": 45,
+  "kart_late": {"note": "카트 잔류 max_age세 시즌까지(라이코넨 19세). 카트에서 뛴 나이별 성장 배율 growth. 다음 시즌 나이 freca_from세 이상에 카트 freca_pos위 안이면 FRECA 제안(늦깎이 월반)", "max_age": 19, "growth": {"16": 0.85, "17": 0.75, "18": 0.65, "19": 0.65}, "freca_from": 17, "freca_pos": 3},
   "alt_max_age": {
    "WEC": 50,
    "GT3": 50
@@ -2967,7 +2968,7 @@ const awakeHint=()=>awakeRoom()>0?'<p class="awk">성공하면 한계를 넘어�
 function grow(p,played,poor){
   const band=B.driver.growth_by_age.find(b=>p.age>=b.from&&p.age<=b.to)||B.driver.growth_by_age.at(-1);
   const GC=B.driver.growth_curve,gc=GC&&GC.by_age.find(b=>p.age>=b.from&&p.age<=b.to);
-  const rsv=p.series==='F1'&&p.role==='reserve',base=gc?Math.min(gc.cap,gc.rate*Math.max(0,p.potential+GC.target_over-ovrOf(p.stats)))*rnd(...GC.jitter):rnd(band.min,band.max),mult=played?1:rsv?.85:B.driver.no_race_multiplier,ovr=ovrOf(p.stats);
+  const rsv=p.series==='F1'&&p.role==='reserve',base=gc?Math.min(gc.cap,gc.rate*Math.max(0,p.potential+GC.target_over-ovrOf(p.stats)))*rnd(...GC.jitter):rnd(band.min,band.max),KL=B.career.kart_late,km=p.series==='KART'&&KL&&KL.growth[p.age]||1,mult=(played?1:rsv?.85:B.driver.no_race_multiplier)*km,ovr=ovrOf(p.stats);
   const rest=S.train==='rest';
   const SK=p.skipG>0&&played&&p.role==='race'?1+B.driver.skip_growth.bonus:1;if(p.skipG>0)p.skipG--;
   const AD=B.driver.age_decline_by_stat||{};
@@ -3377,7 +3378,7 @@ function makeOffers(pos,field,h2h){
   const inJunior=ORDER.includes(p.series);
   const juniorOffer=(series,tier,extra={})=>{const lg=LG_OF[series]?extra.lg||LG_OF[series][0]:null,t=jTeam(series,tier,lg);return{kind:'junior',series,lg,team:{name:t.name,tier:t.tier},
     title:extra.title||t.name,sub:extra.sub||`${lg?LGD[lg].n:seriesDef(series).name} · ${TIER_LBL[t.tier]}`,tag:extra.tag,academy:extra.academy}};
-  const myLgK=lgOf(p)?lgKey(p):null,stepAge=(lgOf(p)&&lgOf(p).age||(seriesDef(p.series)||{}).age||[0,99])[1];
+  const myLgK=lgOf(p)?lgKey(p):null,stepAge=p.series==='KART'&&B.career.kart_late?B.career.kart_late.max_age:(lgOf(p)&&lgOf(p).age||(seriesDef(p.series)||{}).age||[0,99])[1];
   // came to Indy NXT from F3/F2: the European ladder is behind, only IndyCar (or other stages) ahead
   const nxtPivot=!!(lgOf(p)&&lgOf(p).ind&&p.history.some(h=>h.sid==='F3'||h.sid==='F2'));
   // junior ladder
@@ -3393,6 +3394,8 @@ function makeOffers(pos,field,h2h){
       if(L.length>2&&r>.1){const w=lg=>1+Math.max(0,...(LGD[lg].f1||[]).map(scv))/50;L=[...L].map(lg=>({lg,k:Math.random()**(1/w(lg))})).sort((a,b)=>b.k-a.k).slice(0,2).map(x=>x.lg).sort((a,b)=>LG_OF[next].indexOf(a)-LG_OF[next].indexOf(b))}
       L.forEach(lg=>o.push(juniorOffer(next,pt,{tag:sponsor?'승격 · 스폰서 지원':'승격',lg,lgd:1})))}
     if(next2&&!nxtPivot&&pos===1&&p.seriesSeasons===1&&p.age>=seriesDef(next2).age[0]-1)o.push(juniorOffer(next2,'top',{tag:'월반',sub:`${joRo(seriesDef(next2).name)} 한 단계 건너뛰기 · ${TIER_LBL.top}`}));
+    // late from karts (Räikkönen, Button): a top-3 kart season at 16+ skips F4
+    {const KL=B.career.kart_late;if(KL&&p.series==='KART'&&p.age>=KL.freca_from&&pos&&pos<=KL.freca_pos&&!o.some(x=>x.series==='FRECA'))o.push(juniorOffer('FRECA',pos===1?'mid':'bottom',{tag:'월반',sub:`${joRo(seriesDef('FRECA').name)} 바로 올라가기 · ${TIER_LBL[pos===1?'mid':'bottom']}`}))}
     const canStay=champF2?false:p.series==='F2'?p.f2Seasons<B.career.f2_max_seasons:p.age<=stepAge;
     if(!canStay)S.leaveNote=champF2?'F2 챔피언은 규정상 다음 시즌 F2에 나올 수 없어요. F1이나 다른 무대를 골라야 해요.':p.series==='F2'?`F2에서 뛸 수 있는 ${B.career.f2_max_seasons}시즌을 다 채웠어요. 이제 F2를 떠나야 해요.`:`나이 제한으로 ${serName(p)}에 더 남을 수 없어요. 다음 무대를 찾아야 해요.`;
     if(canStay)o.push(juniorOffer(p.series,r<=.2?'top':r<=.5?'mid':'bottom',{tag:p.series==='F2'&&(p.f2Seasons>=2||p.age>=24)?'마지막 도전':'잔류',lg:myLgK}));
@@ -5688,7 +5691,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.9.1-d1',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.9.1-d2',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};

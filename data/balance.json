@@ -375,6 +375,7 @@
   "prospect": {"note": "유망주 보정: max_age세 이하 F1 드라이버는 재계약·조기 해지 판정에서 OVR에 (max_age+1-나이) x per_year(최대 max)를 더해 봄", "max_age": 25, "per_year": 1, "max": 4},
   "debut_age_penalty_per_year": 2,
   "player_max_age": 45,
+  "kart_late": {"note": "카트 잔류 max_age세 시즌까지(라이코넨 19세). 카트에서 뛴 나이별 성장 배율 growth. 다음 시즌 나이 freca_from세 이상에 카트 freca_pos위 안이면 FRECA 제안(늦깎이 월반)", "max_age": 19, "growth": {"16": 0.85, "17": 0.75, "18": 0.65, "19": 0.65}, "freca_from": 17, "freca_pos": 3},
   "alt_max_age": {
    "WEC": 50,
    "GT3": 50
