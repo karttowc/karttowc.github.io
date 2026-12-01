@@ -4661,7 +4661,7 @@ function hzgNameBox(o,cb){const old=document.getElementById('hzgNm');if(old)old.
   const bg=document.createElement('div');bg.className='hzbg hzgbg';bg.id='hzgNm';
   bg.innerHTML=`<section class="hzbox hzgnm" role="dialog" aria-modal="true" aria-label="${o.title}"><h3 class="h3">${o.title}</h3>${o.img?`<img src="${o.img}" alt="">`:''}
     <label class="lbl" for="hzgNmIn">헬멧 이름<input class="field" id="hzgNmIn" maxlength="12" placeholder="헬멧 이름" value="${esc(o.name||'')}"></label>
-    ${hzgOld?'':`<label class="lbl" for="hzgAuIn">만든 사람<input class="field" id="hzgAuIn" maxlength="12" placeholder="비워도 돼요" value="${esc(o.au||'')}"></label>`}
+    ${hzgOld?'':`<label class="lbl" for="hzgAuIn">만든 사람 (비우기 가능)<input class="field" id="hzgAuIn" maxlength="12" placeholder="만든 사람" value="${esc(o.au||'')}"></label>`}
     ${o.note?`<p class="muted hzgnote">${o.note}</p>`:''}
     <div class="grid2" style="grid-template-columns:1fr 1fr"><button class="btn ghost" type="button" data-n="x">취소</button><button class="btn" type="button" data-n="ok"${o.name?'':' disabled'}>${o.ok}</button></div></section>`;
   const inp=bg.querySelector('#hzgNmIn'),au=bg.querySelector('#hzgAuIn'),ok=bg.querySelector('[data-n="ok"]');
@@ -4757,7 +4757,7 @@ const hzgUseTag=(r,big)=>`<span class="hzgic hzgu" aria-label="쓴 사람 ${r.us
 function hzgUI(){const box=document.querySelector('#hzgBg .hzbox'),G=HZG;if(!box||!G)return;const sy=box.scrollTop,vis=G.vis;
   box.innerHTML=`<div class="hzhead"><h3 class="h3">헬멧 갤러리</h3><button class="iconbtn" type="button" data-hzg="close" aria-label="닫기">✕</button></div>
     ${G.mode==='edit'?'':'<div class="hzgrow"><button type="button" class="hzgup" data-hzg="slot">내 디자인 올리기</button><button type="button" data-hzg="make">만들기</button></div>'}
-    ${hzgOld?'':`<div class="segs hzgtabs">${[['new','최신',''],['like','좋아요',HZG_IC.heart],['use','많이 쓴',HZG_IC.user]].map(([k,l,ic])=>`<button type="button" data-hzgt="${k}" aria-pressed="${G.tab===k}">${ic}${l}</button>`).join('')}</div>`}
+    ${hzgOld?'':`<div class="segs hzgtabs">${[['new','최신순',''],['like','좋아요순',HZG_IC.heart],['use','사용순',HZG_IC.user]].map(([k,l,ic])=>`<button type="button" data-hzgt="${k}" aria-pressed="${G.tab===k}">${ic}${l}</button>`).join('')}</div>`}
     <p class="muted hzgnote">헬멧을 누르면 크게 보고 ${G.mode==='edit'?'가져올':'내 헬멧으로 쓸'} 수 있어요.</p>
     ${G.list.length?`<div class="hzglist">${G.list.map(r=>`<div class="hzgitem"><button type="button" class="hzgcard" data-hzgv="${r.id}" aria-label="${esc(r.name)} 크게 보기"><img src="${hzgImg(r,vis)}" alt=""><b>${esc(r.name)}</b></button>
       ${hzgOld?'':`<div class="hzgst">${hzgLikeBtn(r)}${hzgUseTag(r)}</div>`}</div>`).join('')}</div>`:''}
@@ -4773,7 +4773,7 @@ function hzgDvUI(){const G=HZG,bg=document.getElementById('hzgDv');if(!bg)return
   const box=bg.querySelector('.hzbox'),me=hzgMine(r.id),rep=lsJ(HZG_REP,[]).includes(r.id),A=G.ask;
   box.innerHTML=`<div class="hzhead"><span></span><button class="iconbtn" type="button" data-hzg="dvx" aria-label="닫기">✕</button></div>
     <img class="hzgbig" src="${hzgImg(r,G.vis)}" alt=""><div class="hzgdn"><b>${esc(r.name)}</b>${r.au?`<span class="muted">by ${esc(r.au)}</span>`:''}</div>
-    ${hzgOld?'':`<div class="hzgst big">${hzgLikeBtn(r,1)}${hzgUseTag(r,1)}</div><p class="muted hzgnote">쓴 사람: 이 헬멧으로 한 커리어에서 ${HZG_USE_N}시즌을 뛴 사람</p>`}
+    ${hzgOld?'':`<div class="hzgst big">${hzgLikeBtn(r,1)}${hzgUseTag(r,1)}</div>${me?'<p class="muted hzgnote">내가 만든 헬멧은 사용수 집계에 들어가지 않아요</p>':''}`}
     ${G.mode==='edit'?`<button class="btn" type="button" data-hzgl="${r.id}">가져오기</button>`:`<button class="btn" type="button" data-hzgu="${r.id}">사용하기</button><button class="btn ghost" type="button" data-hzgk="${r.id}">보관함에 담기</button>`}
     <div class="hzglinks">${me?`${hzgOld?'':`<button type="button" class="hzglink" data-hzgn="${r.id}">이름 고치기</button>`}<button type="button" class="hzglink${A==='d'+r.id?' warn':''}" data-hzgd="${r.id}">${A==='d'+r.id?'지울까요?':'내 것 지우기'}</button>`
       :rep?'<span class="hzglink muted">신고함</span>':`<button type="button" class="hzglink${A==='r'+r.id?' warn':''}" data-hzgr="${r.id}">${A==='r'+r.id?'신고할까요?':'신고'}</button>`}</div>`}
@@ -5759,7 +5759,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.9.1-d4',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.9.1-d5',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
