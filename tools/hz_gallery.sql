@@ -67,3 +67,64 @@ language sql security definer set search_path = public as $$
   select id, name, dz, b, reports, created_at from hz_gallery where reports > 0 order by id;
 $$;
 grant execute on function public.hz_reported() to anon;
+
+-- ===== v1.9.1-d4 추가: 좋아요·쓴 사람·만든 사람(by)·원작자 이름 고치기 =====
+-- 위는 이미 실행했으니 여기서부터 끝까지만 붙여 넣고 Run, 한 번만. 실행 전엔 게임이 예전 갤러리처럼 보임(숫자·탭 숨김).
+alter table public.hz_gallery add column if not exists likes integer not null default 0 check (likes >= 0);
+alter table public.hz_gallery add column if not exists uses integer not null default 0 check (uses >= 0);
+alter table public.hz_gallery add column if not exists author text check (author is null or length(author) between 1 and 24);
+grant select (likes, uses, author) on public.hz_gallery to anon;
+grant insert (author) on public.hz_gallery to anon;
+
+-- 올릴 때 숫자는 항상 0부터
+create or replace function public.hzg_limit() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if (select count(*) from hz_gallery where created_at > now() - interval '1 hour') >= 120 then
+    raise exception 'hz_gallery: too many uploads';
+  end if;
+  new.reports := 0;
+  new.likes := 0;
+  new.uses := 0;
+  return new;
+end $$;
+
+-- 좋아요(p_on true) / 취소(false). 바뀐 수를 돌려줌(없는 헬멧이면 -1)
+create or replace function public.hz_like(p_id bigint, p_on boolean)
+returns integer language plpgsql security definer set search_path = public as $$
+declare n integer;
+begin
+  update hz_gallery set likes = greatest(0, likes + case when p_on then 1 else -1 end) where id = p_id returning likes into n;
+  return coalesce(n, -1);
+end $$;
+grant execute on function public.hz_like(bigint, boolean) to anon;
+
+-- 쓴 사람 +1 (게임이 그 헬멧으로 2시즌 뛰면 기기당 한 번 보냄)
+create or replace function public.hz_use(p_id bigint)
+returns integer language plpgsql security definer set search_path = public as $$
+declare n integer;
+begin
+  update hz_gallery set uses = uses + 1 where id = p_id returning uses into n;
+  return coalesce(n, -1);
+end $$;
+grant execute on function public.hz_use(bigint) to anon;
+
+-- 원작자 이름 고치기: 삭제 열쇠가 맞으면 헬멧 이름·만든 사람(빈칸이면 없앰)
+create or replace function public.hz_rename(p_id bigint, p_key text, p_name text, p_author text)
+returns integer language plpgsql security definer set search_path = public as $$
+declare n integer;
+begin
+  update hz_gallery set name = trim(p_name), author = nullif(trim(coalesce(p_author, '')), '')
+    where id = p_id and del_hash = encode(sha256(convert_to(p_key, 'UTF8')), 'hex');
+  get diagnostics n = row_count;
+  return n;
+end $$;
+grant execute on function public.hz_rename(bigint, text, text, text) to anon;
+
+-- 신고 목록에 만든 사람도
+drop function if exists public.hz_reported();
+create function public.hz_reported()
+returns table (id bigint, name text, author text, dz text, b text, reports integer, created_at timestamptz)
+language sql security definer set search_path = public as $$
+  select id, name, author, dz, b, reports, created_at from hz_gallery where reports > 0 order by id;
+$$;
+grant execute on function public.hz_reported() to anon;

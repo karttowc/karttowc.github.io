@@ -238,7 +238,7 @@ def hz_reports():
     print(f"\nhelmet gallery reports: {len(A)} reported · new {len(new)}")
     for r in new:
         d=''.join(c*int(n or 1) for c,n in re.findall(r'([^0-9])(\d*)',r['dz'][1:]));w=int(round(len(d)**.5)) or 1
-        print(f"  id {r['id']} · {r['name']} · 신고 {r['reports']} · {r['created_at'][:16]}")
+        print(f"  id {r['id']} · {r['name']}{' by '+r['author'] if r.get('author') else ''} · 신고 {r['reports']} · {r['created_at'][:16]}")
         rows=[d[i:i+w].replace('.',' ') for i in range(0,len(d),w)]
         for x in rows:
             if x.strip():print('    |'+''.join('#' if c!=' ' else ' ' for c in x)+'|')
