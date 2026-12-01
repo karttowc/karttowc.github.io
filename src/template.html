@@ -3303,12 +3303,12 @@ async function hzgLoad(fresh){const G=HZG;if(!G||G.busy)return;G.busy=true;G.err
 const hzgMine=id=>lsJ(HZG_MINE,[]).some(m=>m.id===id);
 function hzgLikeBtn(r,big){const on=lsJ(HZG_LIKE,[]).includes(r.id);
   return`<button type="button" class="hzgic hzglk" data-hzgh="${r.id}" aria-pressed="${on}" aria-label="좋아요 ${r.likes}${on?', 누름':''}">${HZG_IC.heart}<span>${r.likes}</span>${big?'<i>좋아요</i>':''}</button>`}
-const hzgUseTag=(r,big)=>`<span class="hzgic hzgu" aria-label="쓴 사람 ${r.uses}명">${HZG_IC.user}<span>${r.uses}</span>${big?'<i>쓴 사람</i>':''}</span>`;
+const hzgUseTag=(r,big)=>`<span class="hzgic hzgu" aria-label="사용자수 ${r.uses}">${HZG_IC.user}<span>${r.uses}</span>${big?'<i>사용자수</i>':''}</span>`;
 /* 목록(v1.9.1-d4): 카드는 헬멧·이름 + 좋아요·쓴 사람 한 줄. 카드를 누르면 크게 보는 창(hzgView), 하트만 따로 눌림 */
 function hzgUI(){const box=document.querySelector('#hzgBg .hzbox'),G=HZG;if(!box||!G)return;const sy=box.scrollTop,vis=G.vis;
   box.innerHTML=`<div class="hzhead"><h3 class="h3">헬멧 갤러리</h3><button class="iconbtn" type="button" data-hzg="close" aria-label="닫기">✕</button></div>
     ${G.mode==='edit'?'':'<div class="hzgrow"><button type="button" class="hzgup" data-hzg="slot">내 디자인 올리기</button><button type="button" data-hzg="make">만들기</button></div>'}
-    ${hzgOld?'':`<div class="segs hzgtabs">${[['new','최신순',''],['like','좋아요순',HZG_IC.heart],['use','사용순',HZG_IC.user]].map(([k,l,ic])=>`<button type="button" data-hzgt="${k}" aria-pressed="${G.tab===k}">${ic}${l}</button>`).join('')}</div>`}
+    ${hzgOld?'':`<div class="segs hzgtabs">${[['new','최신순',''],['like','좋아요순',HZG_IC.heart],['use','사용자순',HZG_IC.user]].map(([k,l,ic])=>`<button type="button" data-hzgt="${k}" aria-pressed="${G.tab===k}">${ic}${l}</button>`).join('')}</div>`}
     <p class="muted hzgnote">헬멧을 누르면 크게 보고 ${G.mode==='edit'?'가져올':'내 헬멧으로 쓸'} 수 있어요.</p>
     ${G.list.length?`<div class="hzglist">${G.list.map(r=>`<div class="hzgitem"><button type="button" class="hzgcard" data-hzgv="${r.id}" aria-label="${esc(r.name)} 크게 보기"><img src="${hzgImg(r,vis)}" alt=""><b>${esc(r.name)}</b></button>
       ${hzgOld?'':`<div class="hzgst">${hzgLikeBtn(r)}${hzgUseTag(r)}</div>`}</div>`).join('')}</div>`:''}
@@ -4310,7 +4310,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.9.1-d5',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.9.1-d6',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
