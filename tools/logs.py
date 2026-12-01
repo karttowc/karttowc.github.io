@@ -10,13 +10,14 @@ Usage: LOG_KEY=... python3 tools/logs.py [--old] [--since VER] [log files...]
   --stats  read only the sheet's '통계' tab (players per day/hour, seconds) and rewrite docs/stats.md. Nothing else.
   --del UID  wipe what that device sent (same as the game's '보낸 플레이 기록 삭제'; needs the logsheet.gs with del), and drop it from play_logs.json.
   Every normal run also drops devices deleted from the game (GET dels).
+  --devs FROM [TO]  devices first seen FROM~TO (YYYY-MM-DD, Seoul) and how many still come back: reads only the hidden '기기' tab (seconds). Needs logsheet.gs with devs=1.
   --stats-init  (once) fill the '통계'·'기기' tabs from all records fetched so far (needs the new logsheet.gs deployed).
 """
 import os,sys,json,urllib.request,urllib.parse,collections
 URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec'  # v2 sheet (tools/logsheet.gs)
 OLD_URL='https://script.google.com/macros/s/AKfycbwQLNST9m47Rbh9GRou9a2Yrl0L0cYt8ImopVt-ZC0TKSZcxVAWrTCNkuFCChwJuKIE/exec'
 DB,ST='play_logs.json','play_logs_state.json'
-PATCH='1.9.0'  # latest balance patch: update this whenever a balance change goes public (CLAUDE.md)
+PATCH='1.9.1'  # latest balance patch: update this whenever a balance change goes public (CLAUDE.md)
 key=os.environ.get('LOG_KEY');args=sys.argv[1:];old='--old' in args
 if '--since' in args:i=args.index('--since');PATCH=args[i+1];del args[i:i+2]
 FBN=0
@@ -59,6 +60,20 @@ if '--stats' in args:
     r=get(URL,{'key':key,'stats':1})
     if 'stats' not in r:sys.exit('시트에 새 logsheet.gs가 아직 배포 안 됨 (통계 탭 없음)')
     stats_md(r['stats']);sys.exit()
+if '--devs' in args:
+    # who came first in a date range and are they still playing: reads only the sheet's hidden '기기' tab (first/last day per device), no full download
+    if not key:sys.exit('LOG_KEY needed')
+    import datetime
+    i=args.index('--devs');a,b=args[i+1],args[i+2] if len(args)>i+2 and not args[i+2].startswith('--') else args[i+1]
+    r=get(URL,{'key':key,'devs':1})
+    if 'devs' not in r:sys.exit("시트에 새 logsheet.gs가 아직 배포 안 됨 ('기기' 탭 읽기 없음)")
+    D=[x for x in r['devs'] if len(x)>=3 and a<=x[1]<=b];today=max(x[2] for x in r['devs'] if x[2])
+    print(f'처음 온 날 {a}~{b}: {len(D)}대 (마지막 기록 날 {today})')
+    for n in (1,3,7,14):
+        since=(datetime.date.fromisoformat(today)-datetime.timedelta(days=n-1)).isoformat();k=sum(1 for x in D if x[2]>=since)
+        print(f'  최근 {n}일 안에 다시 옴: {k}대 ({k/max(1,len(D))*100:.0f}%)')
+    c=collections.Counter(x[2] for x in D);print('  마지막 온 날:',', '.join(f'{d} {n}' for d,n in sorted(c.items())[-10:]))
+    sys.exit()
 if '--del' in args:
     i=args.index('--del');u=args[i+1]
     r=json.load(urllib.request.urlopen(urllib.request.Request(URL+'?del=1',data=json.dumps({'uid':u}).encode(),headers={'Content-Type':'text/plain'}),timeout=300))
@@ -223,10 +238,25 @@ def hz_reports():
     print(f"\nhelmet gallery reports: {len(A)} reported · new {len(new)}")
     for r in new:
         d=''.join(c*int(n or 1) for c,n in re.findall(r'([^0-9])(\d*)',r['dz'][1:]));w=int(round(len(d)**.5)) or 1
-        print(f"  id {r['id']} · {r['name']} · 신고 {r['reports']} · {r['created_at'][:16]}")
+        print(f"  id {r['id']} · {r['name']}{' by '+r['author'] if r.get('author') else ''} · 신고 {r['reports']} · {r['created_at'][:16]}")
         rows=[d[i:i+w].replace('.',' ') for i in range(0,len(d),w)]
         for x in rows:
             if x.strip():print('    |'+''.join('#' if c!=' ' else ' ' for c in x)+'|')
     st['hzSeen']={str(r['id']):r['reports'] for r in A}
 hz_reports()
+# helmet gallery likes/uses jumps (v1.9.1-d7): no server limit, so show helmets that rose 20+ since the last check. fix in Supabase: update hz_gallery set likes = N, uses = M where id = X;
+def hz_jumps():
+    import urllib.request,time
+    rq=urllib.request.Request('https://nylfktkmicqqlgkjfvyg.supabase.co/rest/v1/hz_gallery?select=id,name,likes,uses&order=id.asc&limit=5000',
+        headers={'apikey':'sb_publishable_oIyy0JrrciMA_g_iX70j_A_coEepIDF'})
+    try:A=json.load(urllib.request.urlopen(rq,timeout=20))
+    except Exception as e:return
+    old=st.get('hzCnt',{});t0=st.get('hzCntT');now=time.time()
+    if old:
+        J=[(r,r['likes']-old.get(str(r['id']),[0,0])[0],r['uses']-old.get(str(r['id']),[0,0])[1]) for r in A]
+        J=[x for x in J if x[1]>=20 or x[2]>=20]
+        print(f"\nhelmet gallery jumps since last check ({(now-t0)/86400:.1f} days ago): {len(J)}" if t0 else f"\nhelmet gallery jumps: {len(J)}")
+        for r,dl,du in J:print(f"  id {r['id']} · {r['name']} · 좋아요 +{dl} (지금 {r['likes']}) · 사용자수 +{du} (지금 {r['uses']})")
+    st['hzCnt']={str(r['id']):[r['likes'],r['uses']] for r in A};st['hzCntT']=now
+hz_jumps()
 json.dump(st,open(ST,'w'))

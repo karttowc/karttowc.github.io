@@ -253,6 +253,7 @@ function doPost(e) {
 }
 
 // GET ?key=KEY&stats=1 → {stats: statRows()} (tools/logs.py --stats)
+// GET ?key=KEY&devs=1 → {devs: [[uid, 처음, 마지막]…]} hidden '기기' tab (tools/logs.py --devs, seconds)
 // GET ?key=KEY&dels=1 → {dels: [uid…]} deleted devices (tools/logs.py drops them from play_logs.json)
 // GET ?key=KEY&tab=2026-11&row=120 → rows after row 120 of that tab, then later tabs, up to PAGE.
 // Returns {rows, next:{tab,row}, more}; pass next back to keep reading (tools/logs.py does this).
@@ -260,6 +261,7 @@ function doGet(e) {
   const q = e.parameter || {};
   if (q.key !== KEY) return out({ error: 'key' });
   if (q.stats) return out({ stats: statRows() });
+  if (q.devs) return out({ devs: devTab().getDataRange().getDisplayValues().slice(1).filter(r => r[0]).map(r => r.slice(0, 3)) });
   if (q.dels) { const P = PropertiesService.getScriptProperties().getProperties(); return out({ dels: Object.keys(P).filter(k => k[0] === 'd').map(k => k.slice(1)) }); }
   const ss = SpreadsheetApp.getActive();
   const tabs = ss.getSheets().map(s => s.getName()).filter(isTab).sort();
