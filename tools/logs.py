@@ -244,4 +244,19 @@ def hz_reports():
             if x.strip():print('    |'+''.join('#' if c!=' ' else ' ' for c in x)+'|')
     st['hzSeen']={str(r['id']):r['reports'] for r in A}
 hz_reports()
+# helmet gallery likes/uses jumps (v1.9.1-d7): no server limit, so show helmets that rose 20+ since the last check. fix in Supabase: update hz_gallery set likes = N, uses = M where id = X;
+def hz_jumps():
+    import urllib.request,time
+    rq=urllib.request.Request('https://nylfktkmicqqlgkjfvyg.supabase.co/rest/v1/hz_gallery?select=id,name,likes,uses&order=id.asc&limit=5000',
+        headers={'apikey':'sb_publishable_oIyy0JrrciMA_g_iX70j_A_coEepIDF'})
+    try:A=json.load(urllib.request.urlopen(rq,timeout=20))
+    except Exception as e:return
+    old=st.get('hzCnt',{});t0=st.get('hzCntT');now=time.time()
+    if old:
+        J=[(r,r['likes']-old.get(str(r['id']),[0,0])[0],r['uses']-old.get(str(r['id']),[0,0])[1]) for r in A]
+        J=[x for x in J if x[1]>=20 or x[2]>=20]
+        print(f"\nhelmet gallery jumps since last check ({(now-t0)/86400:.1f} days ago): {len(J)}" if t0 else f"\nhelmet gallery jumps: {len(J)}")
+        for r,dl,du in J:print(f"  id {r['id']} · {r['name']} · 좋아요 +{dl} (지금 {r['likes']}) · 사용자수 +{du} (지금 {r['uses']})")
+    st['hzCnt']={str(r['id']):[r['likes'],r['uses']] for r in A};st['hzCntT']=now
+hz_jumps()
 json.dump(st,open(ST,'w'))

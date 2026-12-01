@@ -3184,7 +3184,7 @@ function hzClose(){const b=document.getElementById('hzBg');if(b)b.remove();hzgCl
 const hzgU=p=>SB_URL.replace(/ranking$/,p),HZG_MINE='k2wc-hzg-mine',HZG_REP='k2wc-hzg-rep',HZG_DAY=5,HZG_N=30;
 /* v1.9.1-d4: 좋아요(누른 것 k2wc-hzg-like, 다시 누르면 취소)·쓴 사람(그 헬멧으로 한 커리어 2시즌, 기기당 1번, 내가 올린 건 안 셈. 센 것 k2wc-hzg-used, 못 보낸 것 k2wc-hzg-uq)·탭(k2wc-hzg-tab).
    서버에 SQL(tools/hz_gallery.sql 맨 아래)이 아직 없으면 hzgOld=true로 예전처럼(숫자·탭 숨김) */
-const HZG_LIKE='k2wc-hzg-like',HZG_USED='k2wc-hzg-used',HZG_UQ='k2wc-hzg-uq',HZG_TABK='k2wc-hzg-tab',HZG_USE_N=2;
+const HZG_LIKE='k2wc-hzg-like',HZG_USED='k2wc-hzg-used',HZG_UQ='k2wc-hzg-uq',HZG_TABK='k2wc-hzg-tab',HZG_USE_N=1;
 const HZG_COLS='id,name,dz,b,lg,lx,ly,ls',HZG_ORD={new:'id.desc',like:'likes.desc,id.desc',use:'uses.desc,id.desc'};
 let hzgOld=false;
 const HZG_IC={heart:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.2S3.6 15.3 3.6 9.4A4.4 4.4 0 0 1 12 7.1a4.4 4.4 0 0 1 8.4 2.3c0 5.9-8.4 10.8-8.4 10.8z"/></svg>',
@@ -3324,7 +3324,7 @@ function hzgDvUI(){const G=HZG,bg=document.getElementById('hzgDv');if(!bg)return
   const box=bg.querySelector('.hzbox'),me=hzgMine(r.id),rep=lsJ(HZG_REP,[]).includes(r.id),A=G.ask;
   box.innerHTML=`<div class="hzhead"><span></span><button class="iconbtn" type="button" data-hzg="dvx" aria-label="닫기">✕</button></div>
     <img class="hzgbig" src="${hzgImg(r,G.vis)}" alt=""><div class="hzgdn"><b>${esc(r.name)}</b>${r.au?`<span class="muted">by ${esc(r.au)}</span>`:''}</div>
-    ${hzgOld?'':`<div class="hzgst big">${hzgLikeBtn(r,1)}${hzgUseTag(r,1)}</div>${me?'<p class="muted hzgnote">내가 만든 헬멧은 사용수 집계에 들어가지 않아요</p>':''}`}
+    ${hzgOld?'':`<div class="hzgst big">${hzgLikeBtn(r,1)}${hzgUseTag(r,1)}</div>${me?'<p class="muted hzgnote">내가 만든 헬멧은 사용자수 집계에 들어가지 않아요</p>':''}`}
     ${G.mode==='edit'?`<button class="btn" type="button" data-hzgl="${r.id}">가져오기</button>`:`<button class="btn" type="button" data-hzgu="${r.id}">사용하기</button><button class="btn ghost" type="button" data-hzgk="${r.id}">보관함에 담기</button>`}
     <div class="hzglinks">${me?`${hzgOld?'':`<button type="button" class="hzglink" data-hzgn="${r.id}">이름 고치기</button>`}<button type="button" class="hzglink${A==='d'+r.id?' warn':''}" data-hzgd="${r.id}">${A==='d'+r.id?'지울까요?':'내 것 지우기'}</button>`
       :rep?'<span class="hzglink muted">신고함</span>':`<button type="button" class="hzglink${A==='r'+r.id?' warn':''}" data-hzgr="${r.id}">${A==='r'+r.id?'신고할까요?':'신고'}</button>`}</div>`}
@@ -3342,10 +3342,19 @@ function hzgRename(id){const G=HZG,r=G&&G.list.find(x=>x.id===id),m=lsJ(HZG_MINE
     try{const x=await fetch(hzgU('rpc/hz_rename'),{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_id:id,p_key:m.dk,p_name:n,p_author:a})});
       if(!x.ok||!(await x.json()))throw 0;r.name=n;r.au=a;toast('이름을 고쳤어요')}catch(e){toast('고치지 못했어요. 잠시 뒤 다시 해 주세요')}
     if(HZG===G)hzgUI()})}
-/* 쓴 사람(v1.9.1-d4): 갤러리에서 가져온 헬멧엔 gid(갤러리 번호)가 붙음. 시즌이 끝날 때 그 헬멧(커스텀 켬)으로 같은 커리어 2시즌째면 한 번 보냄 */
+/* 사용자수(v1.9.1-d4, d7에 2시즌 → 1시즌): 갤러리에서 가져온 헬멧엔 gid(갤러리 번호)가 붙음. 시즌이 끝날 때 그 헬멧(커스텀 켬)으로 같은 커리어 HZG_USE_N시즌째면 한 번 보냄 */
 function hzgSeason(p){const h=p&&p.helmet;if(!h||typeof h!=='object'||!h.gid||!helmOf(h).dz)return;const g=+h.gid;
   p.hzgN=p.hzgNid===g?(p.hzgN||0)+1:1;p.hzgNid=g;if(p.hzgN<HZG_USE_N||hzgMine(g)||lsJ(HZG_USED,[]).includes(g))return;
   const q=lsJ(HZG_UQ,[]);if(!q.includes(g)){q.push(g);lsW(HZG_UQ,q.slice(-50))}hzgUseFlush()}
+/* 기존 사용자 찾기(v1.9.1-d7, 기기당 한 번): 번호가 생기기 전에 가져다 쓴 헬멧. 갤러리 목록(id·그림)을 받아 기기 안에서 비교하고,
+   지금 커리어 헬멧·보관함 그림이 똑같으면(가장 먼저 올라온 것) gid를 붙임. 내 그림은 서버로 안 보냄. 고친 헬멧은 못 찾음 */
+async function hzgBackfill(){if(!rkNet()||lsGet('k2wc-hzg-bf'))return;
+  try{const r=await fetch(hzgU('hz_gallery')+'?select=id,dz&order=id.asc&limit=2000',{headers:{apikey:SB_KEY}});if(!r.ok)return;const a=await r.json(),M={};
+    a.forEach(x=>{const d=rkDz({dz:x.dz}).dz;if(typeof d==='string'&&/[^.]/.test(d)){const k=hzNorm(d);if(!M[k])M[k]=x.id}});
+    const hit=h=>h&&typeof h==='object'&&!h.gid&&typeof h.dz==='string'&&/[^.]/.test(h.dz)?M[hzNorm(h.dz)]:0;
+    if(S&&S.p&&!S.p.retired){const g=hit(S.p.helmet);if(g){S.p.helmet={...S.p.helmet,gid:g};save()}}
+    const sl=hzSlots();let ch=0;sl.forEach((x,i)=>{const g=hit(x);if(g){sl[i]={...x,gid:g};ch=1}});if(ch)lsSet(HZ_SLOTS,JSON.stringify(sl));
+    lsSet('k2wc-hzg-bf','1')}catch(e){}}
 function hzgUseFlush(){if(!rkNet())return;lsJ(HZG_UQ,[]).forEach(g=>fetch(hzgU('rpc/hz_use'),{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_id:g})})
   .then(r=>{if(!r.ok)return;lsW(HZG_UQ,lsJ(HZG_UQ,[]).filter(x=>x!==g));const u=lsJ(HZG_USED,[]);if(!u.includes(g)){u.push(g);lsW(HZG_USED,u.slice(-1000))}}).catch(()=>{}))}
 async function hzgClick(e){const G=HZG,Z=HZ;if(!G)return;if(e.target===e.currentTarget){if(e.currentTarget.id==='hzgDv'){e.currentTarget.remove();G.view=null;G.ask=null;return}hzgClose();return}
@@ -4310,7 +4319,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.9.1-d6',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.9.1-d7',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
@@ -5265,6 +5274,7 @@ S=load();if(S){const p=S.p;applyReb();if(S.train!=='rest')S.train='focus';
   avatarCanvas(pAv(p),p.helmet,true);if(S.jr===undefined){if(S.year<=K.start_year+1&&!p.retired)initJrPool();else S.jr=[]}S.f1.forEach(d=>{if(d.name==='이삭 하자르')d.name='아이작 하자르'});if(S.rival&&!S.rival.nm2){const nn=genName(S.rival.nat);S.f1.forEach(d=>{if(d.id==='rival')d.name=nn});S.rival.name=nn;S.rival.nm2=1}
   S.f1.forEach(d=>{if(d.rookie&&!d.nm2){d.name=genName(d.nationality);d.nm2=1}});[...S.f1,...(S.jr||[]),...(S.rival?[S.rival]:[])].forEach(d=>{if(/니에미/.test(d.name))d.name=genName(d.nationality||d.nat)});if(!p.scout&&!p.retired)scoutInit(p);{const rd=S.f1.find(d=>d.id==='rival');if(rd)rd.id='ex'+Date.now()}S.rival=null;p.fans??=10;p.morale??=60;p.repBonus??=0;if(p.val==null){p.val=0;p.valPeak=0}p.challenges??=[];p.monaco??=false;S.events??=[];S.challenge??=null;S.news??=null;S.train??=null;S.react??=null;S.vacancies??=[];if(S.phase==='progress'&&!S.season)S.phase='result';if(S.news&&!S.news.heads)S.news=null;S.notice??=null;p.contract??=null;p.helmet=normHelmet(p.helmet)}render();
 if(hofLoad().some(h=>h.x&&xOk(h.cid)))rkPush();
+hzgBackfill();hzgUseFlush();
 (async()=>{try{if(window.claude&&window.claude.use){DL=await window.claude.use('downloads');if(DL)render()}}catch(_){}})();
 document.fonts&&document.fonts.ready.then(()=>{if(S&&S.p.retired)render()});
 try{document.fonts&&document.fonts.load("44px 'Mrs Saint Delafield'")}catch(e){}
