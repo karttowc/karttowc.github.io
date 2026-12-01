@@ -10,6 +10,7 @@ Usage: LOG_KEY=... python3 tools/logs.py [--old] [--since VER] [log files...]
   --stats  read only the sheet's '통계' tab (players per day/hour, seconds) and rewrite docs/stats.md. Nothing else.
   --del UID  wipe what that device sent (same as the game's '보낸 플레이 기록 삭제'; needs the logsheet.gs with del), and drop it from play_logs.json.
   Every normal run also drops devices deleted from the game (GET dels).
+  --devs FROM [TO]  devices first seen FROM~TO (YYYY-MM-DD, Seoul) and how many still come back: reads only the hidden '기기' tab (seconds). Needs logsheet.gs with devs=1.
   --stats-init  (once) fill the '통계'·'기기' tabs from all records fetched so far (needs the new logsheet.gs deployed).
 """
 import os,sys,json,urllib.request,urllib.parse,collections
@@ -59,6 +60,20 @@ if '--stats' in args:
     r=get(URL,{'key':key,'stats':1})
     if 'stats' not in r:sys.exit('시트에 새 logsheet.gs가 아직 배포 안 됨 (통계 탭 없음)')
     stats_md(r['stats']);sys.exit()
+if '--devs' in args:
+    # who came first in a date range and are they still playing: reads only the sheet's hidden '기기' tab (first/last day per device), no full download
+    if not key:sys.exit('LOG_KEY needed')
+    import datetime
+    i=args.index('--devs');a,b=args[i+1],args[i+2] if len(args)>i+2 and not args[i+2].startswith('--') else args[i+1]
+    r=get(URL,{'key':key,'devs':1})
+    if 'devs' not in r:sys.exit("시트에 새 logsheet.gs가 아직 배포 안 됨 ('기기' 탭 읽기 없음)")
+    D=[x for x in r['devs'] if len(x)>=3 and a<=x[1]<=b];today=max(x[2] for x in r['devs'] if x[2])
+    print(f'처음 온 날 {a}~{b}: {len(D)}대 (마지막 기록 날 {today})')
+    for n in (1,3,7,14):
+        since=(datetime.date.fromisoformat(today)-datetime.timedelta(days=n-1)).isoformat();k=sum(1 for x in D if x[2]>=since)
+        print(f'  최근 {n}일 안에 다시 옴: {k}대 ({k/max(1,len(D))*100:.0f}%)')
+    c=collections.Counter(x[2] for x in D);print('  마지막 온 날:',', '.join(f'{d} {n}' for d,n in sorted(c.items())[-10:]))
+    sys.exit()
 if '--del' in args:
     i=args.index('--del');u=args[i+1]
     r=json.load(urllib.request.urlopen(urllib.request.Request(URL+'?del=1',data=json.dumps({'uid':u}).encode(),headers={'Content-Type':'text/plain'}),timeout=300))
