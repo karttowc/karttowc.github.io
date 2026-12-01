@@ -3,7 +3,7 @@ global.Image=function(){};global.document={getElementById:()=>el(),createElement
 global.window={scrollTo(){}};global.localStorage={getItem(){return null},setItem(){},removeItem(){}};
 const fs=require('fs');
 // BOT=real: follow real players' choice rates (tools/bot_profile.json, made by tools/bot_profile.py). BOT=offer: only their offer rule
-const BOFF=process.env.BOT==='offer',BOT=process.env.BOT==='real'?JSON.parse(fs.readFileSync(require('path').join(__dirname,'bot_profile.json'),'utf8')):null;
+const BOFF=process.env.BOT==='offer',BOT=process.env.BOT==='real'?JSON.parse(fs.readFileSync(process.env.BOTFILE||require('path').join(__dirname,'bot_profile.json'),'utf8')):null;
 eval(fs.readFileSync(process.env.GAME||require('path').join(__dirname,'../build/game.js'),'utf8')+`
 let smart=false; // half the careers take the recommended program whenever it can change, half keep the style's program
 function quickSeason(){if(BOT)return botSeason();S.train=S.p.morale<40?'rest':'focus';if(trOpen()){if(smart)setProg(recProg().id);S.progYear=S.year;S.progFree=null}startSeason();if(S.season.gacha)resolveGacha(Math.random()<.5);S.season.incidents.forEach(i=>applyIncident(i,ri(0,1)));finishSeason()}
@@ -16,15 +16,27 @@ function botSeason(){const p=S.p;
     applyEff(c.eff);if(c.risk&&Math.random()<c.risk.p)applyEff(c.risk.eff);S.evSeason=[...(S.evSeason||[]),{id:e.id,j}]}
   if(S.challenge)runChallenge();// challenge choice wasn't logged before v0.29.12: assume taken
   startSeason();const G=S.season.gacha;if(G)resolveGacha(Math.random()<(BOT.ga[G.id]??BOT.ga_all));
-  // incident choices aren't logged: assume the best expected result (lower delta = better)
-  S.season.incidents.forEach(i=>{const d=INC.find(x=>x.id===i.id),ev=c=>{if(c.fixed)return c.fixed.delta;const q=incChance(c),m=a=>(a[0]+a[1])/2;return q*m(c.good)+(1-q)*m(c.bad)+(1-q)*(c.dnf||0)*2*8};
+  // incidents: real players' share of %-choices vs fixed, and bets among %-choices, by team tier (season 'incr'). Old profile: best expected result
+  if(BOT.inc){const IC=BOT.inc[currentLine().tier]||BOT.inc.mid,fxS=INC.filter(d=>d.choices.some(c=>c.fixed)).length/INC.length;
+    S.season.incidents.forEach(i=>{const d=INC.find(x=>x.id===i.id),fx=d.choices.findIndex(c=>c.fixed);
+      if(fx>=0&&Math.random()<Math.min(1,(1-IC.pick)/fxS))return applyIncident(i,fx);
+      const want=Math.random()<IC.bet?'bet':'safe',k=d.choices.findIndex(c=>!c.fixed&&c.risk===want),k2=d.choices.findIndex(c=>!c.fixed);
+      applyIncident(i,k>=0?k:k2>=0?k2:0)})}
+  else S.season.incidents.forEach(i=>{const d=INC.find(x=>x.id===i.id),ev=c=>{if(c.fixed)return c.fixed.delta;const q=incChance(c),m=a=>(a[0]+a[1])/2;return q*m(c.good)+(1-q)*m(c.bad)+(1-q)*(c.dnf||0)*2*8};
     let b=0;d.choices.forEach((c,k)=>{if(ev(c)<ev(d.choices[b]))b=k});applyIncident(i,b)});
   finishSeason()}
 // real players pick the fastest car, re-signing included (the default bot hops to any other F1 team even from a top car)
 function botOffer(o,pr){const myM=S.p.series==='F1'&&S.p.role==='race'?teamDef(S.p.team.id).machine:-1;
   const f=o.map(x=>({x,m:x.kind==='f1'?teamDef(x.teamId).machine:['resign','option','stay'].includes(x.kind)&&myM>=0?myM:null})).filter(y=>y.m!=null).sort((a,b)=>b.m-a.m);
   return f.length?f[0].x:[...o].sort((a,b)=>pr(a)-pr(b))[0]}
-
+// BOT=real: which kind of offer, by real players' choices (Luce strengths per stage·age, tools/bot_profile.py); same kind -> fastest car / best tier
+const botCat=x=>x.dual?'dual':x.kind==='f1'?'f1':['resign','option','stay'].includes(x.kind)?'keep':x.kind==='reserve'?'rsv':x.kind==='junior'?'jr:'+x.series:x.kind==='alt'?'alt:'+x.altId:x.kind==='retire'?'ret':null;
+function botOfferReal(o,pr){const p=S.p,a=p.age,cx=(p.series==='ALT'?p.alt:p.series)+(p.role==='reserve'?'r':''),ab='a'+(a<24?'<24':a<30?'24':a<35?'30':'35');
+  const R=o.find(x=>x.kind==='retire');if(R&&(o.length===1||Math.random()<(BOT.ret[cx+'|'+Math.min(a,45)]??BOT.ret_st[cx]??.05)))return R;
+  // a race seat (new F1 team or staying) is one group: Luce strength of the union = sum, then the fastest car
+  const W=BOT.off[cx+'|'+ab]||BOT.off[cx]||BOT.off['*'],w=k=>W[k]??BOT.off['*'][k]??.1,g={};o.forEach(x=>{let c=botCat(x);if(c==='f1'||c==='keep')c='seat';if(c&&c!=='ret')(g[c]=g[c]||[]).push(x)});
+  const ks=Object.keys(g);if(!ks.length)return botOffer(o,pr);const c=ks.length>1?wpick(Object.fromEntries(ks.map(k=>[k,k==='seat'?(g[k].some(x=>x.kind==='f1')?w('f1'):0)+(g[k].some(x=>x.kind!=='f1')?w('keep'):0):w(k)]))):ks[0];
+  if(c==='seat')return botOffer(g[c],pr);const T={top:0,mid:1,bottom:2};return[...g[c]].sort((x,y)=>(T[x.tier||x.team&&x.team.tier]??1)-(T[y.tier||y.team&&y.team.tier]??1)||pr(x)-pr(y))[0]}
 let res={n:0,f1:0,ch1:0,ch5:0,debut:[],seasons:0,rs:0,rr:0,ys:0,yr:0};
 if(process.env.RPC!=null)B.career.reserve_promote_chance=+process.env.RPC;
 if(process.env.TOPX)B.career.f1_top_extra=+process.env.TOPX;// TOPX=6: try another top-team seat extra
@@ -39,9 +51,9 @@ for(let i=0;i<300;i++){smart=i%2===0;
     if(process.env.LGR)S.offers.sort(()=>Math.random()-.5);// LGR=1: pick F4/FRECA leagues at random (ties in priority)
     for(const x of S.offers)if(/승격|루트/.test(x.tag||''))(res.tg=res.tg||{})[x.tag]=(res.tg[x.tag]||0)+1;
     if(S.offers.some(x=>x.tag==='월반'))skOff=1;
-    const o=S.offers.map(offerOf);const pr=x=>x.dual?6:({f1:0,resign:1,junior:x.tag==='인디 루트'?7:x.tag==='월반'?(skNo?8:2):x.tag==='아카데미'?2.5:x.tag==='승격'?3:5,reserve:6,alt:7,retire:9}[x.kind]);
-    const best=BOT||BOFF?botOffer(o,pr):[...o].sort((a,b)=>{if(a.kind==='f1'&&b.kind==='f1')return teamDef(b.teamId).machine-teamDef(a.teamId).machine;return pr(a)-pr(b)})[0];
-    if(best.kind==='retire'&&S.p.age<38&&o.length>1){applyOffer(o.find(x=>x.kind!=='retire'))}else applyOffer(best);}
+    const o=BOT&&BOT.off?S.offers.flatMap(x=>x.kind==='combo'?[offerOf(x),x.w,x.r]:[x]):S.offers.map(offerOf);const pr=x=>x.dual?6:({f1:0,resign:1,junior:x.tag==='인디 루트'?7:x.tag==='월반'?(skNo?8:2):x.tag==='아카데미'?2.5:x.tag==='승격'?3:5,reserve:6,alt:7,retire:9}[x.kind]);
+    const best=BOT&&BOT.off?botOfferReal(o,pr):BOT||BOFF?botOffer(o,pr):[...o].sort((a,b)=>{if(a.kind==='f1'&&b.kind==='f1')return teamDef(b.teamId).machine-teamDef(a.teamId).machine;return pr(a)-pr(b)})[0];
+    if(best.kind==='retire'&&S.p.age<38&&o.length>1&&!(BOT&&BOT.off)){applyOffer(o.find(x=>x.kind!=='retire'))}else applyOffer(best);}
   res.n++;(res.pk=res.pk||[]).push(S.p.peak);(res.pot=res.pot||[]).push(S.p.potential);(res.w=res.w||[]).push(S.p.tot.wins);if(S.p.debutYear){res.f1++;res.debut.push(S.p.debutYear-S.startYear+14)}
   {const H=S.p.history;for(let j=0;j+1<H.length;j++)if(H[j].dual){res.ds=(res.ds||0)+1;if(H[j+1].role==='race'&&H[j+1].lk==='F1')res.dr=(res.dr||0)+1}}
   {const H=S.p.history;for(let j=0;j+1<H.length;j++)if(H[j].role==='reserve'&&H[j].lk==='F1'){res.rs++;if(H[j+1].role==='race'&&H[j+1].lk==='F1')res.rr++;if(H[j].age<=30){res.ys++;if(H[j+1].role==='race'&&H[j+1].lk==='F1')res.yr++}}}
