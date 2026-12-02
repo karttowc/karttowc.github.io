@@ -1303,7 +1303,8 @@ function startSeason(){
   if(p.series==='F1'){
     const sd=seriesDef('F1');races=sd.races;seriesName=sd.name;
     const tm=teamDef(p.team.id);teamName=tm.name;teamColor=tm.color;
-    ents=S.f1.map(d=>{const t=teamDef(d.team);return entrant({key:d.id,name:d.name,team:t.short,color:t.color,teamId:t.id,car:t.machine,...fromStats(d.stats)})});
+    ents=S.f1.map(d=>{const t=teamDef(d.team),tb=B.career.ai_top_boost&&t.tier==='top'?B.career.ai_top_boost:0;// ai_top_boost: top-team AIs drive this much above their stats
+      return entrant({key:d.id,name:d.name,team:t.short,color:t.color,teamId:t.id,car:t.machine,...fromStats(tb?Object.fromEntries(Object.entries(d.stats).map(([k,v])=>[k,Math.min(99,v+tb)])):d.stats)})});
     me=entrant({key:'me',name:p.name,team:tm.short,color:tm.color,teamId:tm.id,car:tm.machine,isPlayer:true,...fromStats(p.stats)});
     if(p.role==='race'){
       mate=ents.find(e=>e.teamId===tm.id);
@@ -2217,6 +2218,9 @@ function applyOffer(o){
   if(p.series==='F1'&&p.role==='race'&&p.history.some(h=>h.sid==='F1'&&h.titled))champHunt(!!(S.last&&S.last.rec&&S.last.rec.titled&&S.last.rec.sid==='F1'));
   altHunt();
   {const tgt=p.age>=36?70:p.age>=33?78:85;p.morale=Math.round(p.morale+(tgt-p.morale)*.45)}
+  // champion fatigue: back-to-back F1 titles wear the champion out, the next season starts with less stamina (rest still gives +15)
+  {const CF=B.career.champ_fatigue;if(CF){let k=0;for(let i=p.history.length-1;i>=0&&p.history[i].sid==='F1'&&p.history[i].titled;i--)k++;
+    if(k)p.morale=Math.max(0,p.morale-Math.min(CF.per*k,CF.max))}}
   if(S.train==='rest'){p.morale=Math.min(100,p.morale+15);S.train='focus'}
   // the plan carries over; moving up a stage or maxing one of its stats opens it again
   if(stageKey(p)!==stage0)S.progFree='stage';else if(progDef(S.prog).st.some(k=>p.stats[k]>=99))S.progFree='max';
@@ -4320,7 +4324,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.9.1',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.9.2-d1',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
