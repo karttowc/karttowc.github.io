@@ -1634,6 +1634,13 @@ function teamLead(rec,ev){const L=B.career.team_lead,p=S.p;S.lead=null;if(!L||!r
   const t=S.teams.find(x=>x.id===rec.tid);if(!t)return;const b=r1(Math.min(L.base+L.per_year*(n-L.from),L.max));
   t.machine+=b;S.lead={id:t.id,b,n};rec.lead=b;
   ev.push(`${t.name} ${n}년째, 팀의 중심이 됐어요. ${p.name}의 피드백이 개발에 반영돼요.`)}
+// champion fatigue news ({n} name, {k} straight titles)
+const FATIGUE_NEWS={
+  any:['챔피언의 겨울은 짧았다… {n}, 회복 덜 된 채 개막 준비','행사·인터뷰 쏟아진 겨울… 챔피언 {n}, 쉴 틈 없었다','축하 일정에 훈련은 뒷전… {n}, 몸 상태 물음표','시상식 투어 끝나자마자 테스트… {n}, "솔직히 좀 피곤해요"'],
+  k2:['{k}년 연속 정상의 대가… {n}, 피로 누적 우려','왕좌 지키느라 지친 {n}, 이번 시즌 체력 관리가 관건'],
+  k3:['왕조의 피로? {n}, 개막 앞두고 컨디션 최저','"이번엔 진짜 쉬고 싶다" {n}, 농담 반 진담 반'],
+  vet:['우승도 나이도 무시 못 한다… 베테랑 {n}, 회복 더뎌','노장 챔피언 {n}, 겨울 휴식 줄이고 또 출격'],
+  rest:['한 박자 쉬어 간다… {n}, 이번 시즌 회복에 집중','팀 "챔피언 체력이 먼저" {n}, 훈련량 줄이고 몸부터']};
 function champHunt(fresh){const H=B.career.champ_hunt,p=S.p;if(!H)return;
   if(fresh){
   const fast=[...S.teams].sort((a,b)=>b.machine-a.machine).slice(0,H.cars).map(t=>t.id);
@@ -2221,11 +2228,9 @@ function applyOffer(o){
   // champion fatigue: back-to-back F1 titles wear the champion out, the next season starts with less stamina (rest still gives +15)
   {const CF=B.career.champ_fatigue;if(CF){let k=0;for(let i=p.history.length-1;i>=0&&p.history[i].sid==='F1'&&p.history[i].titled;i--)k++;
     if(k){const d=Math.min(CF.per*k,CF.max);p.morale=Math.max(0,p.morale-d);
-      const n=p.name,ks=k>=2?k+'연패':'챔피언 시즌';
-      if(S.news&&S.news.heads)S.news.heads.unshift({t:pick([`${ks} 강행군… ${n}, 지친 몸으로 새 시즌 준비`,`행사·인터뷰 쏟아진 겨울… 챔피언 ${n}, 쉴 틈 없었다`,
-        k>=2?`${k}년 연속 정상의 대가… ${n}, 피로 누적 우려`:`챔피언의 겨울은 짧았다… ${n}, 회복 덜 된 채 개막 준비`,
-        k>=2?`왕좌 지키느라 지친 ${n}, 이번 시즌 체력 관리가 관건`:`축하 일정에 훈련은 뒷전… ${n}, 몸 상태 물음표`,
-        `${jo(n,"이","가")} 지쳤다? 팀 "${ks} 여파, 시즌 중 회복 계획"`])+` (체력 -${d})`,c:''})}}}
+      // the reason on the news: lines that fit the moment (rest, streak, age) first, else the plain ones; pickFresh keeps them from repeating
+      const F=FATIGUE_NEWS,sit=[...(S.train==='rest'?F.rest:[]),...(k>=3?F.k3:[]),...(k>=2?F.k2:[]),...(p.age>=33?F.vet:[])];
+      if(S.news&&S.news.heads)S.news.heads.unshift({t:pickFresh(sit.length?sit:F.any).replace(/\{n\}/g,p.name).replace(/\{k\}/g,k)+` (체력 -${d})`,c:''})}}}
   if(S.train==='rest'){p.morale=Math.min(100,p.morale+15);S.train='focus'}
   // the plan carries over; moving up a stage or maxing one of its stats opens it again
   if(stageKey(p)!==stage0)S.progFree='stage';else if(progDef(S.prog).st.some(k=>p.stats[k]>=99))S.progFree='max';
@@ -4329,7 +4334,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.9.2-d2',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.9.2-d3',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
