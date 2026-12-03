@@ -18,6 +18,7 @@ URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1
 OLD_URL='https://script.google.com/macros/s/AKfycbwQLNST9m47Rbh9GRou9a2Yrl0L0cYt8ImopVt-ZC0TKSZcxVAWrTCNkuFCChwJuKIE/exec'
 DB,ST='play_logs.json','play_logs_state.json'
 PATCH='1.9.2'  # latest balance patch: update this whenever a balance change goes public (CLAUDE.md)
+WINS=['1.8.10','1.9.0','1.9.2']  # balance windows for the main tables (start of each; add PATCH here too when it changes, CLAUDE.md)
 key=os.environ.get('LOG_KEY');args=sys.argv[1:];old='--old' in args
 if '--since' in args:i=args.index('--since');PATCH=args[i+1];del args[i:i+2]
 FBN=0
@@ -148,6 +149,38 @@ if R:
         pc=lambda c:f"{100*sum(1 for d in G if c(d))/n:.0f}%"
         print(f"  {lb} {n}: F1 debut {pc(lambda d:d['debut'])} · champ1+ {pc(lambda d:d['titles']>=1)} · champ5+ {pc(lambda d:d['titles']>=5)} · avg age {sum(d['age'] for d in G)/n:.1f}")
     ac=sum(1 for c in cv if vt(cv[c])>=vt(PATCH));print(f"  careers started from v{PATCH}: {ac} (retired ones above; unfinished ones not counted)")
+# main yardsticks (CLAUDE.md 밸런스 목표): retired-only counts keep just the careers that went well, so
+# (1) every started career by start version (unfinished ones count what they have so far: the newest window reads low until careers end)
+# (2) title rate of top-team F1 race seasons by career titles before that season, by the version the season was played in
+FX={d['cid'] for d in K['flag']};RC={d['cid'] for d in R};WT=[vt(w) for w in WINS]
+win=lambda v:next((WINS[i] for i in range(len(WT)-1,-1,-1) if vt(v)>=WT[i]),None)
+SB=collections.defaultdict(list)
+for d in K['season']:SB[d['cid']].append(d)
+TT=collections.Counter();DB=set()
+for c,L in SB.items():
+    for d in L:
+        if d.get('lk')=='F1' and d.get('role')=='race':DB.add(c);TT[c]+=bool(d.get('titled'))
+print("all started careers by start version (flagged out; titles so far):")
+for w in WINS:
+    G=[c for c in cv if win(cv[c])==w and c not in FX];n=len(G)
+    if not n:continue
+    pc=lambda k:f"{100*sum(TT[c]>=k for c in G)/n:.1f}%"
+    print(f"  v{w}~ {n} (not retired {sum(c not in RC for c in G)}): F1 debut {100*sum(c in DB for c in G)/n:.0f}% · champ1+ {pc(1)} · champ5+ {pc(5)} · champ10+ {pc(10)}")
+TS=collections.defaultdict(lambda:[0,0])
+for c,L in SB.items():
+    if c in FX:continue
+    L=sorted(L,key=lambda d:d.get('year',0));T=0;prev=False
+    for d in L:
+        f1=d.get('lk')=='F1' and d.get('role')=='race';w=win(d.get('v'))
+        if f1 and w and d.get('tier')=='top':
+            b='0' if T==0 else '1-4' if T<5 else '5-9' if T<10 else '10+'
+            for k in [(b,'all',w)]+([] if T==0 else [(b,'after title' if prev else 'not',w)]):TS[k][0]+=1;TS[k][1]+=bool(d.get('titled'))
+        t=f1 and bool(d.get('titled'));T+=t;prev=t
+print("top-team F1 season title rate by career titles before it (season version; n seasons):")
+for b in ['0','1-4','5-9','10+']:
+    for s2 in ['all','after title','not']:
+        if not any((b,s2,w) in TS for w in WINS):continue
+        print(f"  {b:>4} {s2:<11}"+''.join(f" | v{w}~ "+(f"{100*TS[b,s2,w][1]/TS[b,s2,w][0]:.1f}% ({TS[b,s2,w][0]})" if TS[b,s2,w][0] else "-") for w in WINS))
 S=K['season']
 if S:
     print('seasons by series:',dict(collections.Counter(d['lk'] for d in S)))
