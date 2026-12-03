@@ -1250,7 +1250,7 @@ function simulate(ents,races,orders,cal){
     const T=cal?cal[r%cal.length]:null,isWet=Math.random()<B.race.wet_race_chance*(T?T.w:1);if(isWet)wet++;
     const sd=isWet?B.race.wet_noise_sd:B.race.noise_sd;
     const pr=ents.filter(e=>!e.absent.has(r));let best=null;
-    for(const e of pr){const ad=e.adapt?e.adapt(r):0;e.qv[r]=dw*(e.q-ad)+cw*e.car+gauss()*sd;if(!best||e.qv[r]>best.qv[r])best=e}
+    for(const e of pr){const ad=e.adapt?e.adapt(r):0;e.qv[r]=dw*(e.q-ad)+cw*(e.car+(e.late&&r>=races/2?e.late:0))+gauss()*sd;if(!best||e.qv[r]>best.qv[r])best=e}
     if(best){best.poles++;if(T&&T.pp)best.pts++}
     if(T&&(T.sf||T.dt))[...pr].sort((a,b)=>b.qv[r]-a.qv[r]).slice(0,3).forEach((e,i)=>e.pts+=SF_QP[i]);
     if(T&&T.fe&&best)best.pts+=3;
@@ -1259,7 +1259,7 @@ function simulate(ents,races,orders,cal){
       const calm=clamp(((e.cons+e.mental)/2-50)/50,0,1);
       const crash=B.race.dnf.crash*(1-B.race.dnf.crash_reduction_max*calm),mech=mechOf(e);
       if(Math.random()<mech+crash){e.dnf++;e.fp[r]=99;e.dc=Math.random()*(mech+crash)<mech?'m':'c';continue}
-      e.pv=dw*((isWet?e.w:e.d)-(e.adapt?e.adapt(r):0))+cw*e.car+gauss()*sd;if(T&&T.q)e.pv+=T.q*(e.qv[r]-e.pv);fin.push(e)}
+      e.pv=dw*((isWet?e.w:e.d)-(e.adapt?e.adapt(r):0))+cw*(e.car+(e.late&&r>=races/2?e.late:0))+gauss()*sd;if(T&&T.q)e.pv+=T.q*(e.qv[r]-e.pv);fin.push(e)}
     fin.sort((a,b)=>b.pv-a.pv);
     // gaps to the (up to 6) cars just ahead of me: a mid-season stat gain (휴식기 도전) passes exactly the ones it covers
     let gp;{const mi=fin.findIndex(e=>e.key==='me');if(mi>0){gp=[];for(let j=mi-1;j>=Math.max(0,mi-6);j--)gp.push(Math.round((fin[j].pv-fin[mi].pv)*100)/100)}}
@@ -1303,7 +1303,9 @@ function startSeason(){
   if(p.series==='F1'){
     const sd=seriesDef('F1');races=sd.races;seriesName=sd.name;
     const tm=teamDef(p.team.id);teamName=tm.name;teamColor=tm.color;
-    ents=S.f1.map(d=>{const t=teamDef(d.team);return entrant({key:d.id,name:d.name,team:t.short,color:t.color,teamId:t.id,car:t.machine,...fromStats(d.stats)})});
+    const BU=S.burden&&S.burden.y===S.year?S.burden:null;// champion's burden this season (applyOffer)
+    ents=S.f1.map(d=>{const t=teamDef(d.team),tb=(B.career.ai_top_boost&&t.tier==='top'?B.career.ai_top_boost:0)+(BU&&BU.t==='rival'&&BU.ids.includes(d.id)?BU.v:0);// ai_top_boost: top-team AIs drive this much above their stats
+      return entrant({key:d.id,name:d.name,team:t.short,color:t.color,teamId:t.id,car:t.machine,...(BU&&BU.t==='late'&&BU.teams.includes(t.id)?{late:BU.v}:{}),...fromStats(tb?Object.fromEntries(Object.entries(d.stats).map(([k,v])=>[k,Math.min(99,v+tb)])):d.stats)})});
     me=entrant({key:'me',name:p.name,team:tm.short,color:tm.color,teamId:tm.id,car:tm.machine,isPlayer:true,...fromStats(p.stats)});
     if(p.role==='race'){
       mate=ents.find(e=>e.teamId===tm.id);
@@ -1633,6 +1635,19 @@ function teamLead(rec,ev){const L=B.career.team_lead,p=S.p;S.lead=null;if(!L||!r
   const t=S.teams.find(x=>x.id===rec.tid);if(!t)return;const b=r1(Math.min(L.base+L.per_year*(n-L.from),L.max));
   t.machine+=b;S.lead={id:t.id,b,n};rec.lead=b;
   ev.push(`${t.name} ${n}년째, 팀의 중심이 됐어요. ${p.name}의 피드백이 개발에 반영돼요.`)}
+// champion fatigue news ({n} name, {k} straight titles)
+const FATIGUE_NEWS={stam:{
+  any:['챔피언의 겨울은 짧았다… {n}, 회복 덜 된 채 개막 준비','행사·인터뷰 쏟아진 겨울… 챔피언 {n}, 쉴 틈 없었다','축하 일정에 훈련은 뒷전… {n}, 몸 상태 물음표','시상식 투어 끝나자마자 테스트… {n}, "솔직히 좀 피곤해요"'],
+  k2:['{k}년 연속 정상의 대가… {n}, 피로 누적 우려','왕좌 지키느라 지친 {n}, 이번 시즌 체력 관리가 관건'],
+  k3:['왕조의 피로? {n}, 개막 앞두고 컨디션 최저','"이번엔 진짜 쉬고 싶다" {n}, 농담 반 진담 반'],
+  vet:['우승도 나이도 무시 못 한다… 베테랑 {n}, 회복 더뎌','노장 챔피언 {n}, 겨울 휴식 줄이고 또 출격'],
+  rest:['한 박자 쉬어 간다… {n}, 이번 시즌 회복에 집중','팀 "챔피언 체력이 먼저" {n}, 훈련량 줄이고 몸부터']},
+ rival:{
+  any:['{r}, 챔피언 {n} 타도 위해 혹독한 겨울 훈련','"올해는 반드시 잡는다" {r}, 챔피언 {n} 정조준','{r}, 비시즌 체력·시뮬레이터 훈련 두 배로… 칼 갈았다','라이벌들의 반격 예고… {r}, 겨울 테스트부터 심상치 않다'],
+  k2:['{k}연패 저지 특명… {r}, 겨울 내내 {n} 주행 영상만 봤다','"이번엔 끝낸다" {r}, 챔피언 {n}의 {k}연패 막겠다 선언']},
+ late:{
+  any:['{t}, 후반기 대형 업데이트 예고… 챔피언 {n} 추격 선언','"시즌 후반엔 다를 것" {t}, 신형 패키지 준비 중','{t}, 여름 이후 대대적 업그레이드 계획… 후반기 판도 변수'],
+  k2:['{k}연패는 없다… {t}, 후반기 역전 노린 개발 올인']}};
 function champHunt(fresh){const H=B.career.champ_hunt,p=S.p;if(!H)return;
   if(fresh){
   const fast=[...S.teams].sort((a,b)=>b.machine-a.machine).slice(0,H.cars).map(t=>t.id);
@@ -2217,6 +2232,20 @@ function applyOffer(o){
   if(p.series==='F1'&&p.role==='race'&&p.history.some(h=>h.sid==='F1'&&h.titled))champHunt(!!(S.last&&S.last.rec&&S.last.rec.titled&&S.last.rec.sid==='F1'));
   altHunt();
   {const tgt=p.age>=36?70:p.age>=33?78:85;p.morale=Math.round(p.morale+(tgt-p.morale)*.45)}
+  // champion's burden: back-to-back F1 titles cost the champion the next season, one of three ways (balance champ_fatigue.mix):
+  // stamina (rest still gives +15), rivals' winter training (2 best AIs outside my team, this season only),
+  // late-season chase (2 fastest other teams bring an upgrade for the second half). Sized to cost about the same over a season.
+  {const CF=B.career.champ_fatigue;S.burden=null;if(CF){let k=0;for(let i=p.history.length-1;i>=0&&p.history[i].sid==='F1'&&p.history[i].titled;i--)k++;
+    if(k){const f1=p.series==='F1'&&p.role==='race',M=CF.mix||{stam:1},roll=Math.random()*(M.stam+(f1?(M.rival||0)+(M.late||0):0)),
+      t=roll<M.stam?'stam':roll<M.stam+(M.rival||0)?'rival':'late',F=FATIGUE_NEWS[t],n=p.name;let line,tail='';
+      if(t==='stam'){const d=Math.min(CF.per*k,CF.max);p.morale=Math.max(0,p.morale-d);tail=` (체력 -${d})`;
+        // lines that fit the moment (rest, streak, age) first, else the plain ones
+        const sit=[...(S.train==='rest'?F.rest:[]),...(k>=3?F.k3:[]),...(k>=2?F.k2:[]),...(p.age>=33?F.vet:[])];line=pickFresh(sit.length?sit:F.any)}
+      else if(t==='rival'){const R=[...S.f1].filter(x=>x.team!==p.team.id).sort((a,b)=>ovrOf(b.stats)-ovrOf(a.stats)).slice(0,2);
+        S.burden={y:S.year,t,ids:R.map(x=>x.id),v:Math.min(CF.rival*k,CF.rival_max)};line=pickFresh([...F.any,...(k>=2?F.k2:[])]).replace(/\{r\}/g,R.map(x=>x.name).join('·'))}
+      else{const T=[...S.teams].filter(x=>x.id!==p.team.id).sort((a,b)=>b.machine-a.machine).slice(0,2);
+        S.burden={y:S.year,t,teams:T.map(x=>x.id),v:r1(Math.min(CF.late*k,CF.late_max))};line=pickFresh([...F.any,...(k>=2?F.k2:[])]).replace(/\{t\}/g,T.map(x=>x.name).join('·'))}
+      if(S.news&&S.news.heads)S.news.heads.unshift({t:line.replace(/\{n\}/g,n).replace(/\{k\}/g,k)+tail,c:''})}}}
   if(S.train==='rest'){p.morale=Math.min(100,p.morale+15);S.train='focus'}
   // the plan carries over; moving up a stage or maxing one of its stats opens it again
   if(stageKey(p)!==stage0)S.progFree='stage';else if(progDef(S.prog).st.some(k=>p.stats[k]>=99))S.progFree='max';
@@ -4320,7 +4349,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.9.1',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.9.2',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};

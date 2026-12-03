@@ -38,6 +38,8 @@ function botOfferReal(o,pr){const p=S.p,a=p.age,cx=(p.series==='ALT'?p.alt:p.ser
   const ks=Object.keys(g);if(!ks.length)return botOffer(o,pr);const c=ks.length>1?wpick(Object.fromEntries(ks.map(k=>[k,k==='seat'?(g[k].some(x=>x.kind==='f1')?w('f1'):0)+(g[k].some(x=>x.kind!=='f1')?w('keep'):0):w(k)]))):ks[0];
   if(c==='seat')return botOffer(g[c],pr);const T={top:0,mid:1,bottom:2};return[...g[c]].sort((x,y)=>(T[x.tier||x.team&&x.team.tier]??1)-(T[y.tier||y.team&&y.team.tier]??1)||pr(x)-pr(y))[0]}
 let res={n:0,f1:0,ch1:0,ch5:0,debut:[],seasons:0,rs:0,rr:0,ys:0,yr:0};
+if(process.env.CF){const [a,b]=process.env.CF.split(',').map(Number);B.career.champ_fatigue={per:a,max:b}}// CF=8,24: champion fatigue (stamina per straight title, max)
+if(process.env.AIT)B.career.ai_top_boost=+process.env.AIT;// AIT=2: top-team AIs +2
 if(process.env.RPC!=null)B.career.reserve_promote_chance=+process.env.RPC;
 if(process.env.TOPX)B.career.f1_top_extra=+process.env.TOPX;// TOPX=6: try another top-team seat extra
 if(process.env.SKB!=null)B.driver.skip_growth.bonus=+process.env.SKB;// SKB=0: 월반 growth bonus off
