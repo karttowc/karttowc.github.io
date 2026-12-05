@@ -11,7 +11,7 @@ Usage: LOG_KEY=... python3 tools/logs.py [--old] [--since VER] [log files...]
   --del UID  wipe what that device sent (same as the game's '보낸 플레이 기록 삭제'; needs the logsheet.gs with del), and drop it from play_logs.json.
   Every normal run also drops devices deleted from the game (GET dels).
   --devs FROM [TO]  devices first seen FROM~TO (YYYY-MM-DD, Seoul) and how many still come back: reads only the hidden '기기' tab (seconds). Needs logsheet.gs with devs=1.
-  Cache (private repo karttowc/karttowc-logs cloned next to this repo): pulled when play_logs.json is missing, pushed after new records. --no-cache skips.
+  Cache (private repo karttowc/karttowc-logs cloned next to this repo): pulled when play_logs.json is missing, pushed after new records (--cache-push: push anyway). --no-cache skips.
   --stats-init  (once) fill the '통계'·'기기' tabs from all records fetched so far (needs the new logsheet.gs deployed).
 """
 import os,sys,json,urllib.request,urllib.parse,collections
@@ -91,6 +91,7 @@ files=[a for a in args if not a.startswith('--')]
 # pulled in when play_logs.json is missing, pushed back (one orphan commit, force) after a run that got new records. --no-cache skips both.
 import glob,subprocess,shutil
 CACHE=os.environ.get('LOG_CACHE') or os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','karttowc-logs')
+DBF=DB  # DB is reused below as a set (F1 debut careers)
 CACHE_ON=os.path.isdir(os.path.join(CACHE,'.git')) and '--no-cache' not in args
 def cache_pull():
     P=sorted(glob.glob(os.path.join(CACHE,'play_logs.json.xz.*')))
@@ -100,7 +101,7 @@ def cache_pull():
     print(f"cache: play_logs.json from {CACHE} ({len(P)} part(s))")
 def cache_push():
     for f in glob.glob(os.path.join(CACHE,'play_logs.json.xz.*')):os.remove(f)
-    subprocess.run(f'xz -T0 -6 -c {shlex_q(DB)} | split -b 90m -d - {shlex_q(os.path.join(CACHE,"play_logs.json.xz."))}',shell=True,check=True)
+    subprocess.run(f'xz -T0 -6 -c {shlex_q(DBF)} | split -b 90m -d - {shlex_q(os.path.join(CACHE,"play_logs.json.xz."))}',shell=True,check=True)
     shutil.copy(ST,os.path.join(CACHE,ST))
     g=lambda *a:subprocess.run(['git','-C',CACHE,*a],check=True,capture_output=True)
     g('checkout','-q','--orphan','tmp');g('add','-A');g('commit','-q','-m',f'play logs {len(recs)} records');g('branch','-M','main')
@@ -128,6 +129,7 @@ if key and URL:
         if c>=7e6:print('!! 시트 용량 70% 넘음: 새 시트 파일로 바꿀 때예요 (CLAUDE.md 남은 할 일)')
     json.dump({**st0,**cur},open(ST,'w'))
 for f in files:recs+=json.load(open(f))
+nA=len(recs)
 if not recs:sys.exit('no records (LOG_KEY env var or log files needed)')
 if key:
     # devices that deleted their records (game settings or --del): drop the local copy too
@@ -135,7 +137,8 @@ if key:
     except Exception:dels=set()
     if dels:k0=len(recs);recs=[d for d in recs if str(d.get('uid') or '') not in dels];print(f"deleted devices {len(dels)} ({k0-len(recs)} records dropped)") if k0>len(recs) else None
 seen=set();recs=[d for d in recs if not((d.get('uid'),d.get('t'),d.get('kind')) in seen or seen.add((d.get('uid'),d.get('t'),d.get('kind'))))]
-json.dump(recs,open(DB,'w'),ensure_ascii=False)
+CHG=nA>n0 or len(recs)!=nA  # rewrite the 700MB file (~30s) only when records came in or were dropped
+if CHG:json.dump(recs,open(DB,'w'),ensure_ascii=False)
 if '--stats-init' in args:
     # rebuild the sheet's '통계' (per day, hourly) and '기기' (first/last day, hours on last day) tabs from every record, Seoul time
     import datetime
@@ -240,7 +243,7 @@ if S:
 # where careers stop: last series of careers with no retire record
 last={}
 for d in S:last[d['cid']]=d['lk']
-stop=collections.Counter(v for c,v in last.items() if c not in {d['cid'] for d in R})
+stop=collections.Counter(v for c,v in last.items() if c not in RC)
 if stop:print('unfinished careers stopped at:',dict(stop))
 # --- 점검: feedback with the sender's situation, flagged careers (only what's new since the last check) ---
 import datetime
@@ -320,4 +323,4 @@ def hz_jumps():
     st['hzCnt']={str(r['id']):[r['likes'],r['uses']] for r in A};st['hzCntT']=now
 hz_jumps()
 json.dump(st,open(ST,'w'))
-if CACHE_ON and len(recs)>n0:cache_push()
+if CACHE_ON and (CHG or '--cache-push' in args):cache_push()
