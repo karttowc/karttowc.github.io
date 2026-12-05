@@ -11,6 +11,7 @@ Usage: LOG_KEY=... python3 tools/logs.py [--old] [--since VER] [log files...]
   --del UID  wipe what that device sent (same as the game's '보낸 플레이 기록 삭제'; needs the logsheet.gs with del), and drop it from play_logs.json.
   Every normal run also drops devices deleted from the game (GET dels).
   --devs FROM [TO]  devices first seen FROM~TO (YYYY-MM-DD, Seoul) and how many still come back: reads only the hidden '기기' tab (seconds). Needs logsheet.gs with devs=1.
+  Cache (private repo karttowc/karttowc-logs cloned next to this repo): pulled when play_logs.json is missing, pushed after new records. --no-cache skips.
   --stats-init  (once) fill the '통계'·'기기' tabs from all records fetched so far (needs the new logsheet.gs deployed).
 """
 import os,sys,json,urllib.request,urllib.parse,collections
@@ -85,6 +86,32 @@ if '--del' in args:
     sys.exit()
 if '--fb' in args:i=args.index('--fb');FBN=int(args[i+1]);del args[i:i+2]
 files=[a for a in args if not a.startswith('--')]
+# cache: a new cloud session has no play_logs.json, and the full sheet download takes minutes. The private repo
+# karttowc/karttowc-logs (cloned next to this repo, or LOG_CACHE=path) keeps play_logs.json (xz, 90MB parts) + the state file:
+# pulled in when play_logs.json is missing, pushed back (one orphan commit, force) after a run that got new records. --no-cache skips both.
+import glob,subprocess,shutil
+CACHE=os.environ.get('LOG_CACHE') or os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','karttowc-logs')
+CACHE_ON=os.path.isdir(os.path.join(CACHE,'.git')) and '--no-cache' not in args
+def cache_pull():
+    P=sorted(glob.glob(os.path.join(CACHE,'play_logs.json.xz.*')))
+    if not P:return
+    subprocess.run('cat '+' '.join(map(shlex_q,P))+' | xz -dc > '+shlex_q(DB),shell=True,check=True)
+    if os.path.exists(os.path.join(CACHE,ST)):shutil.copy(os.path.join(CACHE,ST),ST)
+    print(f"cache: play_logs.json from {CACHE} ({len(P)} part(s))")
+def cache_push():
+    for f in glob.glob(os.path.join(CACHE,'play_logs.json.xz.*')):os.remove(f)
+    subprocess.run(f'xz -T0 -6 -c {shlex_q(DB)} | split -b 90m -d - {shlex_q(os.path.join(CACHE,"play_logs.json.xz."))}',shell=True,check=True)
+    shutil.copy(ST,os.path.join(CACHE,ST))
+    g=lambda *a:subprocess.run(['git','-C',CACHE,*a],check=True,capture_output=True)
+    g('checkout','-q','--orphan','tmp');g('add','-A');g('commit','-q','-m',f'play logs {len(recs)} records');g('branch','-M','main')
+    for k in range(4):
+        r=subprocess.run(['git','-C',CACHE,'push','-q','-f','origin','main'],capture_output=True,text=True)
+        if r.returncode==0:print('cache: pushed to',CACHE);return
+        import time;time.sleep(2**(k+1))
+    print('cache: push failed',r.stderr.strip()[-300:],file=sys.stderr)
+def shlex_q(x):
+    import shlex;return shlex.quote(x)
+if CACHE_ON and not os.path.exists(DB):cache_pull()
 recs=json.load(open(DB)) if os.path.exists(DB) else []
 n0=len(recs)
 if key and old:recs+=parse(get(OLD_URL,{'key':key}))
@@ -293,3 +320,4 @@ def hz_jumps():
     st['hzCnt']={str(r['id']):[r['likes'],r['uses']] for r in A};st['hzCntT']=now
 hz_jumps()
 json.dump(st,open(ST,'w'))
+if CACHE_ON and len(recs)>n0:cache_push()
