@@ -2902,6 +2902,10 @@ function buildReact(R,x){
   else if(R.mk&&R.pos)v+=` 팀은 제조사 타이틀을 따냈어요.`;
   if(R.clinch)v+=` ${R.clinch}라운드를 남기고 일찍 타이틀을 확정했어요.`+(R.sid==='F1'&&R.clinch>F1_CLINCH?' F1 역대 최단 확정 기록이에요.':R.sid==='F1'&&R.clinch===F1_CLINCH?' F1 역대 최단 확정 기록과 타이예요.':'');
   {const cl=caseLine(R);if(cl)v+=' '+cl}
+  // Ferrari fans (tifosi) notice only the good seasons
+  if(R.sid==='F1'&&R.role==='race'&&R.tid==='ferrari'&&R.pos){const tp=R.h2h&&R.h2h.tp,ft=legTitles('ferrari',H.filter(h=>h.year<=R.year));
+    const tf=R.titled&&ft>=3?`티포시에게 ${jo(name,'은','는')} 이미 전설이에요.`:R.titled?'티포시가 몬차를 붉게 물들였어요. 이탈리아가 새 영웅을 맞이했어요.':R.wins?`티포시의 붉은 깃발이 ${jo(name,'을','를')} 위해 휘날렸어요.`:R.podiums||tp&&tp[0]*2>tp[1]?`티포시가 ${name}의 이름을 연호하기 시작했어요.`:'';
+    if(tf)v+=' '+tf}
   if(R.sid==='F1'&&R.hunt>=1.5&&R.pos){const T=p.history.filter(h=>h.sid==='F1'&&h.titled&&h.year<R.year).length;
     if(T>=(B.career.champ_hunt.vet_from||99))v+=' '+pickFresh([`통산 ${T}회 챔피언을 막으려고 패독 전체가 개발을 쏟아부었어요.`,`왕조를 끝내려는 라이벌들의 견제가 매서웠어요. 머신 우위가 ${R.hunt}만큼 줄어든 채 싸웠어요.`,`챔피언이 많아질수록 견제도 세져요. 올해는 모두가 ${name}의 차를 따라잡는 데 집중했어요.`,`${T}번의 타이틀이 만든 무게예요. 다른 팀들이 ${name} 하나를 보고 차를 만들었어요.`,`이길수록 표적이 돼요. 견제로 차의 우위가 ${R.hunt}만큼 깎인 시즌이었어요.`])}
   if(R.king)v+=` ${R.kingK}연패 중이던 ${R.king}의 시대를 끝낸 우승이에요.`;
@@ -4645,7 +4649,7 @@ function contractInfo(o){const p=S.p,y=S.year,W=seatWho(o),N=a=>a.map(esc).join(
   if(o.kind==='f1'){const t=teamDef(o.teamId),db=!p.debutYear,yrs=S.year-S.startYear,LR=p.history.at(-1),
     rl=LR&&LR.sid==='ALT'&&(LR.titled||LR.pos&&LR.pos<=3)?(LR.titled?`${LR.series} 챔피언, F1으로`:`${LR.series} ${LR.pos}위, F1의 문을 열다`):'';// coming back up from another league
     return{big:true,debut:db,ret:!db&&!!rl,dline:db?`카트에서 시작해 ${yrs}년 만에 F1`:rl,color:t.color,logo:teamLogo(t.id),name:t.name,en:TEAM_EN[t.id]||t.name,line:`${y} 시즌부터 ${t.name} 드라이버`,terms:`${o.years}년 · ${won(o.sal)}${o.option?' · +1년 옵션':''}`,
-    who:W&&W.t,news:N([...(db?[`${p.name}, 카트에서 시작해 ${yrs}년 만에 F1 데뷔`]:[]),...(rl?[`${p.name}, ${rl}`]:[]),...(W?[`${p.name}, ${W.t}`]:[]),`${p.name}, ${jo(t.name,"과","와")} ${o.years}년 계약 체결`,`연봉 ${won(o.sal)} · ${y} 시즌부터 레이스 시트`,`${t.name} 팬들 "드디어 왔다"`])}}
+    who:W&&W.t,news:N([...(db?[`${p.name}, 카트에서 시작해 ${yrs}년 만에 F1 데뷔`]:[]),...(rl?[`${p.name}, ${rl}`]:[]),...(W?[`${p.name}, ${W.t}`]:[]),`${p.name}, ${jo(t.name,"과","와")} ${o.years}년 계약 체결`,`연봉 ${won(o.sal)} · ${y} 시즌부터 레이스 시트`,(t.id==='ferrari'?'티포시(페라리 팬)의 기대가 쏠린다':`${t.name} 팬들 "드디어 왔다"`)])}}
   if(o.kind==='reserve'){const t=teamDef(o.teamId);return{color:t.color,logo:teamLogo(t.id),name:t.name,line:`${y} 시즌 ${t.name} 리저브 드라이버`,terms:'FP1 · 시뮬레이터 작업'}}
   if(o.kind==='alt'){const a=altDef(o.altId),T=ALT_TS[o.altTeam],tl=o.altId==='GT3'?SLOGO.GT3:T&&(o.altId==='WEC'&&altW(T[0])&&K.alt_logos[altW(T[0])]||K.alt_logos&&K.alt_logos[T[0]]||(teamByShort(T[0])?teamLogo(teamByShort(T[0]).id):null));return{alt:true,who:W&&W.t,color:o.altF1?teamDef(o.altF1).color:T?T[1]:'#3182F6',logo:tl||SLOGO[o.altId]||null,badge:tl||SLOGO[o.altId]?null:a.name,name:o.altTeam||a.name,line:`${y} 시즌 ${a.name} · ${o.altTeam||''}`,terms:`${TIER_LBL[o.tier]||''} 시트`}}
   const ac=o.academy?K.academies.find(a=>a.id===o.academy):null,lgD=o.lg&&LGD[o.lg],sd=lgD||seriesDef(o.series),lk=lgD&&lgD.s==='F4'?'F4':lgD?o.lg:o.series;
