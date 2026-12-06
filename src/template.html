@@ -1205,9 +1205,13 @@ function updateMachines(ev){
       const h=HM&&HM[t.id];if(h&&HP){const[a,b]=B.machine.tiers[h];t.machine+=((a+b)/2-t.machine)*HP}
       t.machine+=rnd(-w,w)})}
   // keep the grid shape: 4 top, 3 mid, rest bottom, values rescaled into each tier band by order
-  const ts=[...S.teams].sort((a,b)=>b.machine-a.machine);let i=0;
+  const ts=[...S.teams].sort((a,b)=>b.machine-a.machine),HM0=B.machine.home;let i=0;
   // a top team falls one tier at most (top_max_drop 1): swap it up with the slowest mid team that wasn't top
   if(MR.top_max_drop===1)for(let k=7;k<ts.length;k++)if(before[ts[k].id]==='top'){let j=6;while(j>=4&&before[ts[j].id]==='top')j--;if(j<4)break;[ts[j],ts[k]]=[ts[k],ts[j]]}
+  // the big four (home 'top': budget, factory) never sink below the midfield: swap up with the slowest team in the top seven that isn't one of them
+  if(B.machine.home_floor&&HM0)for(let k=7;k<ts.length;k++)if(HM0[ts[k].id]==='top'){let j=6;while(j>=0&&HM0[ts[j].id]==='top')j--;if(j<0)break;[ts[j],ts[k]]=[ts[k],ts[j]]}
+  // after the swaps, order each band by speed again so the rescale below keeps every car inside its band
+  [[0,4],[4,7],[7,ts.length]].forEach(([a,b])=>ts.splice(a,b-a,...ts.slice(a,b).sort((x,y)=>y.machine-x.machine)));
   for(const[tier,cnt]of[['top',4],['mid',3],['bottom',ts.length-7]]){
     const[a,b]=B.machine.tiers[tier],g=ts.slice(i,i+cnt),hi=g[0].machine,lo=g.at(-1).machine;
     g.forEach(t=>{t.tier=tier;t.machine=r1(hi!==lo?a+(t.machine-lo)/(hi-lo)*(b-a):(a+b)/2)});i+=cnt;
@@ -1401,7 +1405,7 @@ function finishSeason(){
    if(!fe){fe=S.f1.map(d=>{const t=teamDef(d.team);return entrant({key:d.id,name:d.name,team:t.short,teamId:t.id,color:t.color,car:t.machine,...fromStats(d.stats)})});simulate(fe,seriesDef('F1').races,null,F1W)}
    const fs=standingsOf(fe),cons={};f1st=fs;fe.forEach(e=>{cons[e.teamId]=(cons[e.teamId]||0)+e.pts});
    S.f1sum={year:S.year,champ:{name:fs[0].name,team:teamDef(fs[0].teamId).name,me:!!fs[0].isPlayer},
-     top:fs.slice(0,5).map(e=>({name:e.name,team:e.team,color:e.color,pts:e.pts,me:!!e.isPlayer})),
+     top:fs.slice(0,5).map(e=>({name:e.name,team:e.team,color:e.color,pts:e.pts,me:!!e.isPlayer})),all:fs.map(e=>({name:e.name,team:e.team,pts:e.pts,me:!!e.isPlayer})),
      cons:Object.entries(cons).sort((a,b)=>b[1]-a[1]).map(([id,pts])=>({id,name:teamDef(id).name,color:teamDef(id).color,pts}))}}
   altSeasons(Z,m);
   const pos=me.starts>0?st.indexOf(me)+1:null, fieldN=st.length;
@@ -3711,7 +3715,7 @@ function paddockTab(){
     ${newsBody(N)}
     <button class="btn ghost" type="button" data-sheet="news">컨스트럭터 순위·머신 판도</button></section>`:''}
   ${F?`<section class="card"><div class="row"><h3 class="h3">${F.year} F1 드라이버 순위</h3><span class="muted" style="font-size:12px">상위 5명</span></div>
-    <table class="tbl"><tbody>${F.top.map((e,i)=>`<tr class="${e.me?'me':''}"><td class="num" style="width:24px">${i+1}</td><td>${e.team&&teamByShort(e.team)?logo(teamByShort(e.team).id,22):''}${esc(e.name)}</td><td class="r num">${e.pts}</td></tr>`).join('')}</tbody></table></section>`:''}
+    <table class="tbl"><tbody>${F.top.map((e,i)=>`<tr class="${e.me?'me':''}"><td class="num" style="width:24px">${i+1}</td><td>${e.team&&teamByShort(e.team)?logo(teamByShort(e.team).id,22):''}${esc(e.name)}</td><td class="r num">${e.pts}</td></tr>`).join('')}</tbody></table>${F.all?`<button class="btn ghost" type="button" data-sheet="f1st">전체 순위 (${F.all.length}명)</button>`:''}</section>`:''}
   ${!N&&!F?`<section class="card"><p class="muted" style="margin:0">첫 시즌을 마치면 패독 소식이 여기에 떠요.</p></section>`:''}`;
   // one tab per league, my league open first; my team news sits in my league
   const my=myLg(),lg=padLg&&lgShown().some(([k])=>k===padLg)?padLg:my,mt=lg===my?tn:'';
@@ -4350,7 +4354,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.9.3-d2',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.9.3-d3',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
@@ -4901,7 +4905,7 @@ function render(){{const rs=JSON.stringify(S&&S.reb||0);if(rs!==rebSig){rebSig=r
   tabsEl.hidden=false;
   tabsEl.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false');b.classList.toggle('new',b.dataset.tab==='react'&&S.react&&!S.react.seen&&tab!=='react')});
   root.innerHTML=(tab==='home'?homeTab():tab==='react'?reactTab():tab==='paddock'?paddockTab():tab==='driver'?driverTab():recordsTab())+(sheet?sheetView():'');
-  if(sheet==='stand'){const r=root.querySelector('#sheetBg tr.me');let c=r&&r.parentElement;while(c&&c.id!=='sheetBg'&&c.scrollHeight<=c.clientHeight+2)c=c.parentElement;if(c&&c.id!=='sheetBg'){const y=r.getBoundingClientRect().top-c.getBoundingClientRect().top;if(y>c.clientHeight*.7)c.scrollTop=y-c.clientHeight/2}}
+  if(sheet==='stand'||sheet==='f1st'){const r=root.querySelector('#sheetBg tr.me');let c=r&&r.parentElement;while(c&&c.id!=='sheetBg'&&c.scrollHeight<=c.clientHeight+2)c=c.parentElement;if(c&&c.id!=='sheetBg'){const y=r.getBoundingClientRect().top-c.getBoundingClientRect().top;if(y>c.clientHeight*.7)c.scrollTop=y-c.clientHeight/2}}
 }
 function newsBody(N){const LIM=4;
   if(newsTab==='team'){const g=teamGroups(N);if(!g.length)return'<p class="muted" style="margin:0">올해는 팀 소식이 없어요.</p>';
@@ -5035,6 +5039,8 @@ function sheetView(){
     <div class="row"><span>아무도 안 오면</span>${hasClause()?'<span class="up">손해 없음</span>':effChips({rep:-4,fans:-3})}</div></div>
     <p class="muted" style="margin:0;font-size:12px;text-align:center">선택 사항이에요 · 안 해도 돼요</p>
     <button class="btn" type="button" id="xferYes">이적을 요청한다</button><button class="btn ghost" type="button" id="xferNo">${chain?'요청 안 하고 다음':'뒤로'}</button></section></div>`;
+  if(sheet==='f1st'&&S.f1sum&&S.f1sum.all){const F=S.f1sum;return`<div class="sheet" id="sheetBg"><section class="card" style="max-height:85vh;overflow:auto"><div class="eyebrow">${F.year} ${sLogo('F1')}</div><h3 class="h2">드라이버 순위</h3>
+    <table class="tbl"><tbody>${F.all.map((e,i)=>`<tr class="${e.me?'me':''}"><td class="num" style="width:24px">${i+1}</td><td>${e.team&&teamByShort(e.team)?logo(teamByShort(e.team).id,22):''}${esc(e.name)}</td><td class="r num">${e.pts}</td></tr>`).join('')}</tbody></table><button class="btn" type="button" id="closeSheet">닫기</button></section></div>`}
   if(sheet==='stand'&&S.last&&S.last.standings)return`<div class="sheet" id="sheetBg"><section class="card" style="max-height:85vh;overflow:auto"><div class="eyebrow">${S.last.rec.year} ${sLogo(S.last.rec.lk||S.last.rec.sid)}${esc(S.last.rec.series)}</div><h3 class="h2">최종 순위</h3>
     <div style="overflow-x:auto"><table class="tbl"><tbody>${standRows()}</tbody></table></div><button class="btn" type="button" id="closeSheet">닫기</button></section></div>`;
   if(sheet&&sheet.type==='tbrief')return`<div class="sheet" id="sheetBg"><section class="card" style="max-height:85vh;overflow:auto"><div class="eyebrow">${S.year} 시즌 팀 브리핑</div>${teamBrief(sheet.id,S.offers.find(o=>o.teamId===sheet.id)||null)}
