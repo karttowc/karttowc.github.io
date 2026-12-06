@@ -2691,9 +2691,12 @@ function updateMachines(ev){
   // a top team falling or a team breaking into the top four is a headline; mid <-> bottom stays a plain line
   const moves=[];
   S.teams.forEach(t=>{if(t.tier!==before[t.id]){
-    const up=['bottom','mid','top'].indexOf(t.tier)>['bottom','mid','top'].indexOf(before[t.id]),n=t.name;
-    const h=before[t.id]==='top'?pick([`충격! ${n}, 머신 부진에 중위권 추락`,`${n} 휘청… 상위권에서 중위권으로 추락`,`이변! ${n}, 신차 부진 속 중위권 추락`,`${n}의 몰락? 머신 부진으로 중위권 추락`])
-      :t.tier==='top'?pick([`돌풍! ${n}, 상위권 진입`,`${n}의 반란, 상위권으로 도약`,`이변! ${jo(n,'이','가')} 빅팀들과 어깨 나란히… 상위권 진입`,`${n}, 비시즌 대약진으로 상위권 도약`])
+    const up=['bottom','mid','top'].indexOf(t.tier)>['bottom','mid','top'].indexOf(before[t.id]),n=t.name,big=(B.machine.home||{})[t.id]==='top';
+    // 빅팀(2026 상위 팀)은 올라오면 '복귀', 원래 중하위 팀은 '이변'. 떨어질 때는 반대로 빅팀만 '충격'
+    const h=before[t.id]==='top'?(big?pick([`충격! ${n}, 머신 부진에 중위권 추락`,`${n} 휘청… 상위권에서 중위권으로 추락`,`이변! ${n}, 신차 부진 속 중위권 추락`,`${n}의 몰락? 머신 부진으로 중위권 추락`])
+        :pick([`${n}, 반짝 돌풍 끝… 다시 중위권으로`,`${n}, 상위권 지키지 못하고 중위권으로`,`${n}의 돌풍 주춤, 중위권으로 내려가`]))
+      :t.tier==='top'?(big?pick([`${n} 부활… 다시 상위권으로`,`${n}, 상위권 복귀`,`제자리 찾은 ${n}, 다시 우승 경쟁`,`${n}, 부진 털고 상위권 복귀`])
+        :pick([`돌풍! ${n}, 상위권 진입`,`${n}의 반란, 상위권으로 도약`,`이변! ${jo(n,'이','가')} 빅팀들과 어깨 나란히… 상위권 진입`,`${n}, 비시즌 대약진으로 상위권 도약`]))
       :`${jo(n,'이','가')} ${TIER_LBL[t.tier].replace('팀','권')}으로 ${up?'올라섰어요':'내려갔어요'}.`;
     moves.push({id:t.id,from:before[t.id],to:t.tier,h});ev.push(h)}});
   return moves;
