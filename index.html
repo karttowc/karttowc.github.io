@@ -1225,6 +1225,9 @@ const B = {
    "GT3": 50
   },
   "ai_max_age": 46,
+  "f1_part_ways": {"note": "AI가 실력과 상관없이 계약 만료로 F1 팀과 결별할 확률(시즌당). v1.9.3-d4 전 top 0.03 / 나머지 0.09", "top": 0.015, "other": 0.045},
+  "f1_ai_move": {"note": "이적 시장이 닫힐 때 빈 시트를 차가 더 느린 팀의 AI가 먼저 채움(시즌당 최대 max건, 빈 자리마다 chance, 그 팀 시트 기준 이상, max_age 이하)", "chance": 0.6, "max": 3, "max_age": 34},
+  "f1_comeback": {"note": "F1을 떠난 실제 선수(대기 명단 S.bench)가 상위 팀이 아닌 빈 시트로 복귀. 시즌당 1명, 떠난 지 years년 안, max_age 이하, 시트 기준 -below 이상, F2 후보보다 OVR이 같거나 높을 때 chance", "chance": 0.5, "years": 3, "max_age": 32, "below": 2},
   "old_seat_from": 40,
   "old_seat_per_year": 5,
   "rookie_adapt": 3,
@@ -2600,7 +2603,7 @@ function newGame(o){
   const pot=Math.round(clamp(B.driver.potential.mean+gauss()*B.driver.potential.sd,B.driver.potential.min,B.driver.potential.max));
   S={v:1,startYear:K.start_year,year:K.start_year,phase:'ready',train:'focus',prog:STYLE_PROG[o.style]||'craft',progYear:K.start_year,progFree:'first',
     teams:K.teams.map(t=>({id:t.id,name:t.name,short:t.short,color:t.color,machine:t.machine_2026,tier:t.tier})),
-    f1:K.drivers.map(d=>({id:d.id,name:d.name,nationality:d.nationality,age:K.start_year-d.birth_year,team:d.team,style:d.style,potential:d.potential,stats:{...d.stats}})),
+    f1:K.drivers.map(d=>({id:d.id,name:d.name,nationality:d.nationality,age:K.start_year-d.birth_year,team:d.team,style:d.style,potential:d.potential,stats:{...d.stats}})),bench:benchInit(),
     p:{name:o.name,num:o.num,nat:o.nat,avatar:o.avatar??avDefault(o.nat),helmet:o.helmet,style:o.style,stats:{...o.stats},potential:Math.max(pot,ovrOf(o.stats)+15),focus:[...progDef(STYLE_PROG[o.style]).st],
       age:B.driver.start_age,series:'KART',team:{name:'파크 레이싱',tier:'mid'},role:'race',academy:null,academyBad:0,rep:50,sl:[],
       seriesSeasons:1,f2Seasons:0,noSeat:0,alt:null,
@@ -3010,21 +3013,26 @@ function grow(p,played,poor){
   return p.morale<SL.tired_below?'tired':!played&&!rsv?'norace':poor?'poor':'random';
 }
 
-function ageF1Grid(){
-  const keep=[];S.paddock=[];S.f1Out=[];S.seatFrom={};const gone=(d,w)=>(S.seatFrom[d.team]=S.seatFrom[d.team]||[]).push({n:d.name,w});
-  for(const d of S.f1){
+function ageAI(d){
     d.age++;let delta=0;
     if(d.age<24)delta=ri(1,3);else if(d.age<=28)delta=ri(0,1);else if(d.age<=32)delta=0;else if(d.age<=35)delta=-ri(0,2);else if(d.age<=38)delta=-ri(1,2);else delta=-ri(2,3);// same gentle aging as the player (growth_by_age)
     const o=ovrOf(d.stats);if(delta>0&&o+delta>d.potential)delta=Math.max(0,d.potential-o);
-    const AD=B.driver.age_decline_by_stat||{},VT=B.driver.veteran,vg=VT&&d.age>=VT.from&&d.age<=VT.to?VT.gain:null;STATS.forEach(k=>d.stats[k]=clamp(vg&&vg[k]?d.stats[k]+ri(...vg[k]):d.stats[k]+(delta<0?Math.round(delta*(AD[k]??1)):delta)+ri(-1,1),1,99));
+    const AD=B.driver.age_decline_by_stat||{},VT=B.driver.veteran,vg=VT&&d.age>=VT.from&&d.age<=VT.to?VT.gain:null;STATS.forEach(k=>d.stats[k]=clamp(vg&&vg[k]?d.stats[k]+ri(...vg[k]):d.stats[k]+(delta<0?Math.round(delta*(AD[k]??1)):delta)+ri(-1,1),1,99))}
+// real F1 drivers without a 2026 race seat (2026 reserves: 쓰노다 Red Bull, 두한 Haas, 저우 Cadillac). [id,name,nat,birth,ovr,pot,style,last F1 race season]
+const BENCH0=[['b01','유키 쓰노다','JPN',2000,79,81,'qualifier',2025],['b02','잭 두한','AUS',2003,75,80,'racer',2025],['b03','저우관위','CHN',1999,76,77,'manager',2024]];
+const benchInit=()=>BENCH0.map(([id,name,nationality,by,o,potential,style,outY])=>({id,name,nationality,age:K.start_year-by,team:null,style,potential,stats:styleStats(o,style),outY}));
+function ageF1Grid(){
+  const keep=[];S.paddock=[];S.f1Out=[];S.seatFrom={};const gone=(d,w)=>(S.seatFrom[d.team]=S.seatFrom[d.team]||[]).push({n:d.name,w});
+  for(const d of S.f1){
+    ageAI(d);
     const rc=B.career.retire_chance_by_age[String(Math.min(d.age,41))]||0;
     const tier=teamDef(d.team).tier;
     if(Math.random()<rc||d.age>=B.career.ai_max_age){S.paddock.push(`${d.name}, ${d.age}세에 은퇴 발표`);gone(d,'retire');continue}
     if(ovrOf(d.stats)<B.career.f1_seat_ovr[tier]-4){S.paddock.push(`${d.name}, ${teamDef(d.team).name} 시트를 잃어`);S.f1Out.push(d);gone(d,'out');continue}
-    if(Math.random()<(tier==='top'?.03:.09)){S.paddock.push(`${d.name}, ${jo(teamDef(d.team).name,'과','와')} 계약 만료로 결별`);S.f1Out.push(d);gone(d,'out');continue}
+    {const PW=B.career.f1_part_ways||{top:.03,other:.09};if(Math.random()<(tier==='top'?PW.top:PW.other)){S.paddock.push(`${d.name}, ${jo(teamDef(d.team).name,'과','와')} 계약 만료로 결별`);S.f1Out.push(d);gone(d,'out');continue}}
     keep.push(d);
   }
-  S.f1=keep;fixedMoves();
+  S.f1=keep;fixedMoves();(S.bench||[]).forEach(ageAI);
   // open seats stay open until the transfer market closes (filled in applyOffer)
   S.vacancies=[];
   for(const t of S.teams){for(let i=seatsTaken(t.id);i<2;i++){S.vacancies.push(t.id);S.paddock.push(`${t.name}, ${S.year+1} 시즌 시트 공석`)}}
@@ -3077,13 +3085,27 @@ function jrMove(){if(!S.jr)return;S.jrNews=[];
 }
 // F1 vacancies go to the best real F2 graduate first, then to generated rookies
 function newcomer(teamId){const c=(S.jr||[]).filter(d=>d.st==='on'&&d.series==='F2'&&ovrOf(d.stats)>=76).sort((a,b)=>ovrOf(b.stats)+(b.last&&b.last.pos<=3?3:0)-ovrOf(a.stats)-(a.last&&a.last.pos<=3?3:0))[0];
-  if(!c){const r=rookie(teamId),tn=teamDef(teamId).name,ro=ovrOf(r.stats),b=r.prodigy?null:(S.f1Out||[]).filter(d=>!d.toAlt&&!d.back&&d.team!==teamId&&/^[dj]\d/.test(d.id)&&ovrOf(d.stats)>=ro+3&&ovrOf(d.stats)<=88&&d.age<=32&&!S.f1.includes(d)).sort((a,b)=>Math.abs(ovrOf(a.stats)-ro-3)-Math.abs(ovrOf(b.stats)-ro-3))[0];
-    if(b){const from=teamDef(b.team).name;b.back=1;b.team=teamId;b.rookie=false;if(S.news&&S.news.heads)S.news.heads.push({t:`${b.name}, ${from}에서 ${joRo(tn)} 이적`,c:''});return b}
+  // a real driver who left F1 can come back (Hülkenberg, Albon, Magnussen): one a season, not to a top team
+  const CB=B.career.f1_comeback,T=teamDef(teamId);
+  if(CB&&T.tier!=='top'&&S.cbY!==S.year){const b=(S.bench||[]).filter(d=>!d.toAlt&&!S.f1.includes(d)&&d.team!==teamId&&S.year-d.outY<=CB.years&&d.age<=CB.max_age&&ovrOf(d.stats)>=B.career.f1_seat_ovr[T.tier]-CB.below&&(!c||ovrOf(d.stats)>=ovrOf(c.stats))).sort((a,b)=>ovrOf(b.stats)-ovrOf(a.stats))[0];
+    if(b&&Math.random()<CB.chance){S.cbY=S.year;S.bench=S.bench.filter(x=>x!==b);b.team=teamId;b.rookie=false;b.back=1;S.paddock=S.paddock||[];S.paddock.push(`${b.name}, ${joRo(T.name)} F1 복귀`);if(S.news&&S.news.heads)S.news.heads.push({t:`${b.name}, ${S.year-b.outY+1}년 만에 ${joRo(T.name)} F1 복귀`,c:''});return b}}
+  if(!c){const r=rookie(teamId),tn=teamDef(teamId).name,ro=ovrOf(r.stats),b=r.prodigy?null:(S.f1Out||[]).filter(d=>!d.toAlt&&!d.back&&d.team!==teamId&&/^[djb]\d/.test(d.id)&&ovrOf(d.stats)>=ro+3&&ovrOf(d.stats)<=88&&d.age<=32&&!S.f1.includes(d)).sort((a,b)=>Math.abs(ovrOf(a.stats)-ro-3)-Math.abs(ovrOf(b.stats)-ro-3))[0];
+    if(b){const from=teamDef(b.team).name;b.back=1;if(S.bench)S.bench=S.bench.filter(x=>x!==b);b.team=teamId;b.rookie=false;if(S.news&&S.news.heads)S.news.heads.push({t:`${b.name}, ${from}에서 ${joRo(tn)} 이적`,c:''});return b}
     return r}
   c.st='f1';
   if(S.news&&S.news.heads)S.news.heads.push({t:`${c.name}, F2를 거쳐 ${teamDef(teamId).name}에서 F1 데뷔`,c:''});
   return{id:c.id,name:c.name,nationality:c.nationality,birth_year:0,age:c.age,team:teamId,style:c.style,potential:c.potential,stats:{...c.stats},rookie:true,nm2:1}}
-function fillVacancies(){for(const t of S.teams)for(let i=seatsTaken(t.id);i<2;i++){const r=newcomer(t.id);S.f1.push(r);if(r.prodigy)S.p.rivalNote=`${r.name}, ${t.name}에서 데뷔하는 천재 신인`};S.vacancies=[]}
+// drivers who left F1 this year wait on the bench (unless they went to another series)
+function benchUpdate(){const CB=B.career.f1_comeback||{years:3,max_age:32};S.bench=S.bench||[];
+  for(const d of (S.f1Out||[]))if(!d.toAlt&&!S.f1.includes(d)&&!S.bench.includes(d)&&!S.bench.some(x=>x.id===d.id)){d.outY=S.year;S.bench.push(d)}
+  S.bench=S.bench.filter(d=>!d.toAlt&&!S.f1.includes(d)&&S.year-d.outY<=CB.years&&d.age<=CB.max_age)}
+// when the market closes a faster team fills its open seat from a slower team first (Hamilton → Ferrari, Sainz → Williams)
+function aiMoves(){const MV=B.career.f1_ai_move;if(!MV||S.mvY===S.year)return;S.mvY=S.year;const tried=new Set();let n=0;
+  while(n<MV.max){const t=S.teams.filter(x=>!tried.has(x.id)&&seatsTaken(x.id)<2).sort((a,b)=>teamDef(b.id).machine-teamDef(a.id).machine)[0];if(!t)break;tried.add(t.id);
+    const T=teamDef(t.id),d=S.f1.filter(x=>x.id!=='rival'&&x.team!==t.id&&teamDef(x.team).machine<T.machine&&x.age<=MV.max_age&&ovrOf(x.stats)>=B.career.f1_seat_ovr[T.tier]).sort((a,b)=>ovrOf(b.stats)-ovrOf(a.stats))[0];
+    if(!d||Math.random()>=MV.chance)continue;const from=teamDef(d.team).name;d.team=t.id;n++;
+    S.paddock=S.paddock||[];S.paddock.push(`${d.name}, ${from}에서 ${joRo(T.name)} 이적`);if(S.news&&S.news.heads)S.news.heads.push({t:`${d.name}, ${from}에서 ${joRo(T.name)} 이적`,c:''})}}
+function fillVacancies(){benchUpdate();aiMoves();for(const t of S.teams)for(let i=seatsTaken(t.id);i<2;i++){const r=newcomer(t.id);S.f1.push(r);if(r.prodigy)S.p.rivalNote=`${r.name}, ${t.name}에서 데뷔하는 천재 신인`};S.vacancies=[]}
 // the defending F1 champion gets hunted: the strongest AI drivers move into the fastest cars
 // team leader: a race driver who stays (2nd season+) and beats the teammate feeds the development, the car leans a little better
 function teamLead(rec,ev){const L=B.career.team_lead,p=S.p;S.lead=null;if(!L||!rec||p.retired||rec.sid!=='F1'||rec.role!=='race'||!rec.tid||!rec.h2h)return;
@@ -5810,7 +5832,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.9.3-d4',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.9.3-d5',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};

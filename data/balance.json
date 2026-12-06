@@ -382,6 +382,9 @@
    "GT3": 50
   },
   "ai_max_age": 46,
+  "f1_part_ways": {"note": "AI가 실력과 상관없이 계약 만료로 F1 팀과 결별할 확률(시즌당). v1.9.3-d4 전 top 0.03 / 나머지 0.09", "top": 0.015, "other": 0.045},
+  "f1_ai_move": {"note": "이적 시장이 닫힐 때 빈 시트를 차가 더 느린 팀의 AI가 먼저 채움(시즌당 최대 max건, 빈 자리마다 chance, 그 팀 시트 기준 이상, max_age 이하)", "chance": 0.6, "max": 3, "max_age": 34},
+  "f1_comeback": {"note": "F1을 떠난 실제 선수(대기 명단 S.bench)가 상위 팀이 아닌 빈 시트로 복귀. 시즌당 1명, 떠난 지 years년 안, max_age 이하, 시트 기준 -below 이상, F2 후보보다 OVR이 같거나 높을 때 chance", "chance": 0.5, "years": 3, "max_age": 32, "below": 2},
   "old_seat_from": 40,
   "old_seat_per_year": 5,
   "rookie_adapt": 3,
