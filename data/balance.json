@@ -372,7 +372,7 @@
    "mw_gap": 0, "mw_poach": 0.3, "mc_cut": 12
   },
   "fe_promo": {"note": "페라리 아카데미 출신(p.feJr) 하스 레이스 드라이버가 팀메이트를 이기거나 pos위 안이면 chance로 페라리 승격", "chance": 0.7, "beat_mate": 0.5, "pos": 8, "gap": 2, "thr_off": 3, "max_age": 30},
-    "f1_debut_extra": 15.5,
+    "f1_debut_extra": 17.5,
   "debut_age_penalty_from": 27,
   "alt_return": {"note": "다른 리그 성적으로 F1 문이 다시 열림: max_age세 이하, 마지막 F1 레이스 시즌 뒤 다른 리그 최고 성적(계속 남음)이 챔피언이면 시트 기준 -champ·나이 벌점 절반·슈퍼라이선스 통과, 3위 안이면 -top3·나이 벌점 0.75배. F1 경험자도 포함", "max_age": 31, "champ": 10, "top3": 5},
   "prospect": {"note": "유망주 보정: max_age세 이하 F1 드라이버는 재계약·조기 해지 판정에서 OVR에 (max_age+1-나이) x per_year(최대 max)를 더해 봄", "max_age": 25, "per_year": 1, "max": 4},
