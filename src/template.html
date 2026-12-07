@@ -902,8 +902,8 @@ const LGD={F4:{s:'F4',n:'이탈리아 F4',d:'F4 중 가장 치열한 무대',f1:
   F4FR:{s:'F4',n:'프랑스 F4',d:'모두 같은 차(FFSA 아카데미) · 알핀이 지켜봐요',f1:['alpine'],races:21,ai:-1.5,sc:.85,
     t:[['FFSA 아카데미','mid']],
     cal:{t:['노가로','마니쿠르','르망 부가티','스파','레드농','폴 리카르','발드비엔'],n:3}},
-  // German F4: returns in 2027 with the DTM (the player reaches F4 in 2027 at the earliest); Audi watches it
-  F4DE:{s:'F4',n:'독일 F4',d:'DTM과 같이 열려요 · 아우디가 지켜봐요',f1:['audi'],races:21,ai:-1,sc:.9,
+  // German F4: returns in 2027 with the DTM (the player reaches F4 in 2027 at the earliest); Audi and Mercedes watch it
+  F4DE:{s:'F4',n:'독일 F4',d:'DTM과 같이 열려요 · 아우디·메르세데스가 지켜봐요',f1:['audi','mercedes'],races:21,ai:-1,sc:.9,
     t:[['반 아메르스포르트','top'],['US 레이싱','top'],['PHM 레이싱','mid'],['뮈케 모터스포츠','mid'],['R-ace GP','bottom']],
     cal:{t:['오셔스레벤','라우지츠링','노리스링','뉘르부르크링','작센링','레드불링','호켄하임'],n:3}},
   // Japan / US F4: first step of the home ladders; nx = the next-step league always among the step-up offers
@@ -4501,7 +4501,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.9.3-d23',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.9.3-d24',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
