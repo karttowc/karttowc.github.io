@@ -64,7 +64,7 @@ for(let i=0;i<300;i++){smart=i%2===0;
   if(skOff){const k=skNo?'declined':'took',g=(res.sk=res.sk||{})[k]=res.sk[k]||{n:0,f1:0,c1:0,c5:0,pk:0};g.n++;if(S.p.debutYear)g.f1++;if(S.p.tot.titles>=1)g.c1++;if(S.p.tot.titles>=5)g.c5++;g.pk+=S.p.peak}
   if(S.p.tot.titles>=1)res.ch1++;if(S.p.tot.titles>=5)res.ch5++;if(S.p.tot.titles>=10)res.ch10=(res.ch10||0)+1;if(S.p.tot.titles>=8)res.ch8=(res.ch8||0)+1;if(S.p.tot.titles>=12)res.ch12=(res.ch12||0)+1;res.tmax=Math.max(res.tmax||0,S.p.tot.titles);(res.rage=res.rage||[]).push(S.p.age);
   if(process.env.DUMP)(res.dump=res.dump||[]).push({pot:S.p.pot0??S.p.potential,t:S.p.tot.titles,h:S.p.history.map(h=>[h.age,h.sid==='F1'?(h.role==='race'?'F':'R'):h.sid==='ALT'?'A':'J',h.pos||0,h.ovrAfter,h.titled?1:0,h.wins||0])});
-  {const G=res.lgs=res.lgs||{};new Set(S.p.history.map(h=>h.lk).filter(k=>['F4','F4UK','F4ES','FRECA','EFO','SFL','NXT'].includes(k))).forEach(k=>{const g=G[k]=G[k]||{n:0,f1:0,c:0};g.n++;if(S.p.debutYear)g.f1++;if(S.p.tot.titles)g.c++})}
+  {const G=res.lgs=res.lgs||{};new Set(S.p.history.map(h=>h.lk).filter(k=>['F4','F4UK','F4ES','F4JP','F4US','FRECA','EFO','SFL','NXT'].includes(k))).forEach(k=>{const g=G[k]=G[k]||{n:0,f1:0,c:0};g.n++;if(S.p.debutYear)g.f1++;if(S.p.tot.titles)g.c++})}
   {const P=S.p.pot0??S.p.potential,b=P<70?'<70':P<75?'70-74':P<80?'75-79':'80+',G=res.pb=res.pb||{};const g=G[b]=G[b]||{n:0,f1:0,ov:{}};g.n++;if(S.p.debutYear)g.f1++;
    S.p.history.forEach(h=>{(g.ov[h.age]=g.ov[h.age]||[]).push(h.ovrAfter)})}
 }
