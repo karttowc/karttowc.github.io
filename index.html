@@ -336,7 +336,7 @@ details.hcust[open]>summary{margin-bottom:10px}
 .obch{padding:13px 18px;gap:7px}.obch .chip{padding-top:3px;padding-bottom:3px}
 .obnone i{background:none!important;box-shadow:none!important;border:1.5px dashed var(--dim)}
 .obown .obplus{width:30px;height:30px;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;color:var(--dim);font-size:18px;font-style:normal}
-.oblink{border:0;background:none;color:var(--accent);font-size:14px;font-weight:600;padding:2px 0;align-self:center}
+.oblink{border:0;background:none;color:var(--accent);font-size:14px;font-weight:600;padding:0 0 4px;margin-top:-6px;align-self:center;min-height:32px}
 .obworn{display:grid;place-items:center;align-self:center;padding:0 2px;width:104px}.obworn .avfull{height:auto!important;width:100%}
 .obteams{min-width:0;display:flex;flex-direction:column;gap:8px}
 .obteams .tcgrid{grid-template-columns:repeat(3,1fr);gap:6px}
@@ -5924,13 +5924,11 @@ function obView(){
       <div class="lbl">바이저</div><div class="obvis">${HVIS.map(([k,l])=>`<button type="button" data-hv="${k}" aria-pressed="${k===h.vis}">${l}</button>`).join('')}</div></div></section>
     ${ob.helmOpen?`<section class="card obpick">${H.dz?'<div class="hzdim"><div class="hzin" aria-hidden="true">':''}<div class="lbl">메인</div>${sw('xb',H.base)}<div class="lbl">포인트</div>${sw('xs',H.sec)}${H.dz?'</div><div class="hzmsg">헬멧 커스텀 사용 중</div></div>':''}</section>`:''}
     <button class="btn" type="button" id="obNext">다음</button>`}
-  const sel=ob.style&&B.styles.find(s=>s.id===ob.style);
   return`${top}${head('드라이버 스타일을 골라요')}<div class="eyebrow" style="margin-top:-6px">네 후보 모두 능력치 합은 ${B.driver.start_stat_sum}이고, 분포만 달라요.</div>
     ${B.styles.map(s=>{const st=ob.cands[s.id],top2=[...STATS].sort((a,b)=>st[b]-st[a]).slice(0,2);return`<button class="choice obch" type="button" data-style="${s.id}" aria-pressed="${ob.style===s.id}">
       <span class="row"><span class="h3">${s.name}</span><span class="tick">✓</span></span><span class="muted" style="font-size:14px">${s.desc}</span>
       <span class="chips">${top2.map(k=>`<span class="chip blue">${LBL[k]} ${st[k]}</span>`).join('')}<span class="chip">훈련: ${progDef(STYLE_PROG[s.id]).name}</span></span>
-      ${ob.style===s.id&&ob.statsOpen?STATS.map(k=>`<span class="statrow"><span class="muted">${LBL[k]}</span><span class="bar"><i style="width:${st[k]}%"></i></span><b>${st[k]}</b></span>`).join(''):''}</button>`}).join('')}
-    ${sel?`<button class="oblink" type="button" id="obStats">${ob.statsOpen?'능력치 접기':`${esc(sel.name)} 능력치 전체 보기`}</button>`:''}
+      ${ob.style===s.id&&ob.statsOpen?STATS.map(k=>`<span class="statrow"><span class="muted">${LBL[k]}</span><span class="bar"><i style="width:${st[k]}%"></i></span><b>${st[k]}</b></span>`).join(''):''}</button>${ob.style===s.id?`<button class="oblink" type="button" id="obStats">${ob.statsOpen?'능력치 접기':'능력치 전체 보기'}</button>`:''}`}).join('')}
     <button class="btn" type="button" id="obDone" ${ob.style?'':'disabled'}>이 스타일로 시작</button>`;
 }
 
@@ -6022,7 +6020,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.2-d8',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.2-d9',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
