@@ -6592,10 +6592,10 @@ function sheetView(){
   if(typeof sheet==='string'&&sheet.startsWith('lg_')&&LGD[sheet.slice(3)]){const k=sheet.slice(3),L=LGD[k],sd=seriesDef(L.s),m=Math.round(AI_MEAN[L.s]+(L.ai||0)),o=ovrOf(S.p.stats),sc=L.sc||1;
     return`<div class="sheet" id="sheetBg"><section class="card"><div class="eyebrow">리그 설명</div><h3 class="h2">${sLogo(k,20)}${esc(L.n)}</h3>
     <p style="margin:0">${esc(L.d)}</p>
-    <div class="kv"><div class="row"><span>레이스</span><span class="num">${L.races||sd.races}번</span></div><div class="row"><span>출전</span><span class="num">${Math.min(L.field||sd.field,30)}대</span></div>
-    <div class="row"><span>상대 평균 OVR</span><span class="num">${m}</span></div><div class="row"><span>내 OVR</span><span class="num">${o}</span></div>
-    <div class="row"><span>F1 팀 관심도</span><span>${sc>=1?'잘 올라요':sc>=.85?'조금 덜 올라요':'덜 올라요'}</span></div>
-    ${L.f1?`<div class="row"><span>주목하는 F1 팀</span><span>${L.f1.map(id=>teamDef(id).name).join('·')}</span></div>`:''}</div>
+    <div class="kv"><h3 class="h3">주목하는 F1 팀</h3>
+    ${L.f1?`<div style="display:flex;flex-wrap:wrap;gap:10px 16px">${L.f1.map(id=>`<span style="display:flex;align-items:center;gap:8px;font-weight:700">${logo(id,32)}${esc(teamDef(id).name)}</span>`).join('')}</div>`:'<span class="muted">없음</span>'}
+    <span class="muted" style="font-size:13px">F1 팀 관심도 ${sc>=1?'잘 올라요':sc>=.85?'조금 덜 올라요':'덜 올라요'}</span>
+    <div class="row"><span>실력</span><span class="num">상대 ${m} · 나 <span style="color:${o>=m?'var(--good)':'var(--bad)'}">${o}</span></span></div></div>
     <button class="btn" type="button" id="closeSheet">닫기</button></section></div>`}
   if(typeof sheet==='string'&&sheet.startsWith('skip_')){const s=sheet.slice(5),m=AI_MEAN[s],o=ovrOf(S.p.stats),ok=o>=m-5;
     return`<div class="sheet" id="sheetBg"><section class="card"><div class="eyebrow">진로 설명</div><h3 class="h2">월반</h3>
