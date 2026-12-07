@@ -112,7 +112,7 @@ const cards = GROUPS.map(([g, title, sub]) => {
   const ls = L.filter(l => grp(l.step) === g), byCty = g === 'KART' || g === 'F4';
   const body = byCty
     ? `<img class="slogo" src="img/${g}.png" alt="${esc(title)}"><div class="cty">${ls.map(l => `<button type="button" class="card" data-id="${l.id}">${esc(CTY[l.id])}</button>`).join('')}</div>`
-    : `<div class="rows">${ls.map(l => `<button type="button" class="card" data-id="${l.id}">${esc(l.name)}<i>›</i></button>`).join('')}</div>`;
+    : `<div class="rows">${ls.map(l => `<button type="button" class="card" data-id="${l.id}"><span class="rl">${l.logo ? `<img src="img/${l.logo}.png" alt="">` : ''}</span><b>${esc(l.name)}</b><i>›</i></button>`).join('')}</div>`;
   return `<section class="lg" id="g-${g}"><h2>${title}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}${body}</section>`;
 }).join('\n');
 
@@ -151,7 +151,10 @@ section.lg{gap:12px}
 .cty{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .cty .card{all:unset;box-sizing:border-box;cursor:pointer;background:var(--surface-2);border-radius:12px;padding:13px 6px;text-align:center;font-size:16px;font-weight:700}
 .rows{display:flex;flex-direction:column;gap:8px}
-.rows .card{all:unset;box-sizing:border-box;cursor:pointer;background:var(--surface-2);border-radius:12px;padding:14px 16px;font-size:16px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rows .card{all:unset;box-sizing:border-box;cursor:pointer;background:var(--surface-2);border-radius:12px;padding:14px 16px;font-size:16px;font-weight:700;display:flex;align-items:center;gap:14px}
+.rows .card .rl{flex:none;width:64px;height:28px;display:flex;align-items:center;justify-content:center}
+.rows .card .rl img{max-width:64px;max-height:28px;object-fit:contain}
+.rows .card b{flex:1;color:var(--fg)}
 .rows .card i{font-style:normal;color:var(--muted);font-size:20px;font-weight:400}
 .card:hover{background:#2E323A}.card:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .dlg .lo{display:flex;align-items:center;min-height:0}
