@@ -936,9 +936,23 @@ const NAME_POOL={
  ARG:{f:['산티아고','니콜라스','마티아스','이그나시오'],l:['곤살레스','로드리게스','페레스','디아스']},
  MEX:{f:['세바스티안','에밀리오','레오나르도','안드레스'],l:['에르난데스','마르티네스','토레스','라미레스']},
  FIN:{f:['미코','엘리아스','오토','에로','라우리'],l:['비르타넨','코르호넨','헤이키넨','마키넨']},
- CAN:{f:['리암','노아','에단','마티스'],l:['트랑블레','고티에','캠벨','로이']}
+ CAN:{f:['리암','노아','에단','마티스'],l:['트랑블레','고티에','캠벨','로이']},
+ AUT:{f:['루카스','다비트','토비아스','플로리안','시몬','파비안'],l:['그루버','후버','바우어','슈타이너','모저','호퍼']},
+ BEL:{f:['아르튀르','막심','윌럼','노아','토마','루이'],l:['얀선스','페이턴스','클라스','뒤퐁','르페브르','마르샬']},
+ HUN:{f:['벤체','도미니크','레벤테','마르톤','다니엘','아담'],l:['너지','코바치','토트','서보','호르바트','키시']},
+ SUI:{f:['루카','노엘','얀','레비','니코','파비오'],l:['마이어','켈러','브루너','바우만','프라이','짐머만']},
+ POR:{f:['주앙','티아구','디오구','미겔','페드루','안토니우'],l:['페레이라','코스타','마르틴스','소자','카르발류','로드리게스']},
+ CZE:{f:['야쿠프','얀','토마시','마테이','페트르','다비트'],l:['노바크','스보보다','드보르자크','체르니','프로하스카','쿠체라']},
+ EST:{f:['카스파르','마르쿠스','라스무스','시모','오토','로베르트'],l:['탐','사르','세프','카스크','랑','파울']},
+ CHI:{f:['벤하민','마티아스','비센테','아구스틴','토마스','호아킨'],l:['곤살레스','무뇨스','로하스','디아스','소토','콘트레라스']},
+ RSA:{f:['켈런','루크','타일러','조던','에단','다니엘'],l:['보타','판데르메르베','스미트','뒤플레시','반스','니콜스']},
+ MAS:{f:['아이만','하피즈','아디브','다니시','이르판','하이칼'],l:['자파르','라자크','이스마일','하산','오스만','라흐만']},
+ INA:{f:['리오','안디','부디','라마','디마스','아리오'],l:['하리안토','수산토','위자야','프라타마','구나완','세티아완']},
+ PHI:{f:['미겔','라파','조슈아','마르코','카를로','파올로'],l:['산토스','레예스','크루스','바우티스타','멘도사','가르시아']},
+ VIE:{f:['반 안','득 민','꽝 후이','타인 롱','민 투안','호앙 남'],l:['응우옌','쩐','레','팜','호앙','당'],rev:true},
+ TPE:{f:['자하오','청언','보위','관팅','쥔제','이천'],l:['천','린','황','장','리','왕'],kor:true}
 };
-const genName=nat=>{const P=NAME_POOL[nat]||NAME_POOL[pick(Object.keys(NAME_POOL))];return P.kor?pick(P.l)+pick(P.f):pick(P.f)+' '+pick(P.l)};
+const genName=nat=>{const P=NAME_POOL[nat]||NAME_POOL[pick(Object.keys(NAME_POOL))];return P.kor?pick(P.l)+pick(P.f):P.rev?pick(P.l)+' '+pick(P.f):pick(P.f)+' '+pick(P.l)};
 
 function styleStats(base,styleId){
   const bias=B.styles.find(s=>s.id===styleId).bias;
@@ -2629,7 +2643,7 @@ const SLOGO=__SLOGO__;
 const AVATAR=__AVATAR__;
 const AVWIN=__AVWIN__;
 const HELMETS=__HELMETS__;
-const AV_NAT={KOR:11,JPN:7,CHN:5,THA:5,IND:2,SRI:2,BRA:2,ESP:2,ITA:2,MEX:2,ARG:2,COL:2,PAR:2,MON:10,FRA:10,GBR:8,IRL:6,NED:4,DEN:4,FIN:4,SWE:4,NOR:4,GER:1,POL:1,BUL:1,USA:0,CAN:0,AUS:0,NZL:0};
+const AV_NAT={KOR:11,JPN:7,CHN:5,THA:5,IND:2,SRI:2,BRA:2,ESP:2,ITA:2,MEX:2,ARG:2,COL:2,PAR:2,MON:10,FRA:10,GBR:8,IRL:6,NED:4,DEN:4,FIN:4,SWE:4,NOR:4,GER:1,POL:1,BUL:1,USA:0,CAN:0,AUS:0,NZL:0,AUT:1,BEL:10,HUN:1,SUI:1,POR:2,CZE:1,EST:4,CHI:2,RSA:0,MAS:5,INA:5,PHI:5,VIE:5,TPE:5};
 const avDefault=nat=>AV_NAT[nat]??0;
 /* avatar sprites: green suit -> helmet base, magenta stripes -> helmet sec (lightness kept). Cached per combo. */
 const AVIMG=[],AWIMG=[],AVC={};let spriteWait=false;
@@ -4415,7 +4429,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.9.3-d16',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.9.3-d17',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
