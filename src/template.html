@@ -2219,13 +2219,15 @@ function makeOffers(pos,field,h2h){
   // after max_run reserve seasons in a row nobody signs me as a reserve until I race a season somewhere
   const RV=B.career.reserve_rule,engOf=id=>(K.teams.find(k=>k.id===id)||{}).engine,
     rsvOK=t=>!!p.debutYear||[t,...(RV.works.includes(t.id)?S.teams.filter(x=>x.id!==t.id&&x.tier!=='top'&&engOf(x.id)===engOf(t.id)):[])].some(x=>ovr>=f1SeatThr(x,{inF1Race,champF2,f2Top,altRet})-RV.gap||ovr>=B.career.f1_seat_ovr[x.tier]-repAdj()-3-RV.promo_gap);
-  if(!bound&&rsvN<RV.max_run&&((reserveEligible&&(!hasF1||acKeep))||(inF1Race&&!contracted()))){
+  // my own reserve team still offers to keep me even when a race seat elsewhere is on the table (Alonso at Renault 2002): only that team
+  const keepR=!!rTeam&&hasF1&&!acKeep&&reserveEligible;
+  if(!bound&&rsvN<RV.max_run&&((reserveEligible&&(!hasF1||acKeep||keepR))||(inF1Race&&!contracted()))){
     const ac=p.academy?K.academies.find(a=>a.id===p.academy):null;
     let ids=ac?ac.teams.filter(id=>id!==p.team?.id).slice(0,hasF1?1:2):[];
     S.teams.filter(t=>scv(t.id)>=RV.hot).sort((a,b)=>scv(b.id)-scv(a.id)).forEach(t=>{if(!ids.includes(t.id))ids.push(t.id)});
     if(rTeam)ids=[rTeam,...ids.filter(id=>id!==rTeam)];
-    ids=ids.filter(id=>rsvOK(teamDef(id)));
-    if(!ids.length&&p.debutYear&&Math.random()<.6)ids=[pick(S.teams.filter(t=>t.tier!=='bottom')).id];
+    ids=ids.filter(id=>rsvOK(teamDef(id))&&(!keepR||id===rTeam));
+    if(!ids.length&&!keepR&&p.debutYear&&Math.random()<.6)ids=[pick(S.teams.filter(t=>t.tier!=='bottom')).id];
     ids.slice(0,2).forEach(id=>{const t=teamDef(id);o.push({kind:'reserve',teamId:id,title:`${t.name} 리저브 드라이버`,sub:'대타 기회를 기다리며 FP1·시뮬레이터 작업 · 레이스가 없어 성장이 조금 느려요',color:t.color,short:t.short,tag:'리저브'})});
   }
   // WEC/IndyCar seat: same rule as F1, a teammate who crushes me gets me a warning (if I still scored) or the sack
@@ -4499,7 +4501,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.1-d6',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.1-d7',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
