@@ -767,6 +767,12 @@ html,body{margin:0}
 .sumtop b{font-family:'Barlow Condensed',sans-serif;font-size:34px;line-height:1}.sumtop b i{font-style:normal;color:var(--dim);font-size:22px}.sumtop b em{font-style:normal;color:var(--accent)}
 .sumtop b.sm{font-size:22px}.sumtop .delta{font-size:13px}
 .hlchips{display:flex;flex-wrap:wrap;gap:6px}
+.duel{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.duel .dh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.duel .dh b{font-size:14px}.duel .dtip{font-size:12px;color:var(--muted);font-family:var(--num)}
+.duel svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.duel .dl{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:6px}.duel .dl i{width:14px;height:3px;border-radius:2px;flex:none}.duel .dl span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.duel .dl em{font-style:normal;color:var(--muted);font-family:var(--num);font-size:13px}
+.rvbars{margin-top:10px;display:grid;gap:5px}.rvbars div{display:grid;grid-template-columns:38px 1fr 40px;align-items:center;gap:8px;font-size:12px;color:var(--muted);font-family:var(--num)}
+.rvbars p{margin:0;display:flex;height:8px;gap:2px}.rvbars p i{display:block;height:100%;border-radius:2px}.rvbars p i:first-child{background:#3182F6}.rvbars p i:last-child{background:#E07A2E}.rvbars b{color:var(--fg);font-weight:500;text-align:right}.rvbars .rvk{display:flex;gap:14px;font-family:var(--body)}.rvk span{display:flex;align-items:center;gap:6px}.rvk i{width:12px;height:3px;border-radius:2px}
 .sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .sgh{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--dim)}.sgh em{font-style:normal;color:var(--accent)}
 .sg{background:#0A0B0D;border:1px solid #23262D;border-radius:10px;padding:7px 8px;display:grid;grid-template-columns:1fr auto;align-items:baseline;row-gap:1px}
@@ -2988,7 +2994,15 @@ function finishSeason(){
     if(sid==='WEC'&&A&&A.teams[0]&&A.teams[0].me)rec.mk=1;if(titled&&S.altPrev&&S.altPrev[sid]&&S.altPrev[sid].n!=='\u0001me'){rec.king=S.altPrev[sid].n;rec.kingK=S.altPrev[sid].k}}
   rec.rv=rvRes;if(p.series==='F1'&&pos>1&&st[0]){rec.cp=st[0].pts;rec.cn=st[0].name;rec.ck=oppKey(st[0])}
   if(pos&&me.starts>0){const O=st.slice(Math.max(0,pos-3),pos+2).filter(e=>e!==me);if(mate&&!O.includes(mate))O.push(mate);// who I fought this season: ±2 in the standings and my teammate
-    const op=O.map(e=>{let a=0,b=0;me.fp.forEach((x,i)=>{const y=e.fp[i];if(x==null||y==null||(x>=99&&y>=99))return;if(x<y)a++;else b++});return[oppKey(e),e.name,a,b]}).filter(x=>x[2]+x[3]>0&&!x[1].includes('·'));if(op.length)rec.opp=op}if(p.tcY===S.year)rec.tc=true;if(S.hunt&&S.hunt.y===S.year)rec.hunt=S.hunt.d;if(homeW)rec.homeW=homeW;if(yrNew.length)rec.yr=yrNew;if(awake)rec.awake=awake;
+    const op=O.map(e=>{let a=0,b=0;me.fp.forEach((x,i)=>{const y=e.fp[i];if(x==null||y==null||(x>=99&&y>=99))return;if(x<y)a++;else b++});return[oppKey(e),e.name,a,b]}).filter(x=>x[2]+x[3]>0&&!x[1].includes('·'));if(op.length)rec.opp=op}
+  // '올해의 경쟁' chart: the closest points fights of the season (up to 2), running totals per round. 2nd only if we swapped places at some point
+  if(pos&&me.starts>0){const O=st.slice(Math.max(0,pos-3),pos+2).filter(e=>e!==me);if(mate&&!O.includes(mate))O.push(mate);if(p.series==='F1'&&st[0]&&st[0]!==me&&!O.includes(st[0]))O.push(st[0]);
+    const c=O.filter(e=>e.starts>0&&!String(e.name).includes('·')).sort((x,y)=>Math.abs(x.pts-me.pts)-Math.abs(y.pts-me.pts)||(y.pts>me.pts)-(x.pts>me.pts));
+    if(c.length){const T=Z.orders.map((o,r)=>tally(r)),run=k=>T.map(t=>t[k]?t[k].pts:0),my=run('me');
+      const crossed=v=>{let sg=0,ch=false;v.forEach((x,i)=>{const d=Math.sign(my[i]-x);if(!d)return;if(sg&&d!==sg)ch=true;sg=d});return ch};
+      const h2=e=>{let a=0,b=0;me.fp.forEach((x,i)=>{const y=e.fp[i];if(x==null||y==null||(x>=99&&y>=99))return;if(x<y)a++;else b++});return[a,b]};
+      const pk=[c[0]];if(c[1]&&crossed(run(c[1].key)))pk.push(c[1]);
+      rec.duel={m:my,o:pk.map(e=>{const[a,b]=h2(e);return{n:e.name,k:oppKey(e),t:e===mate?1:0,p:run(e.key),a,b}})}}}if(p.tcY===S.year)rec.tc=true;if(S.hunt&&S.hunt.y===S.year)rec.hunt=S.hunt.d;if(homeW)rec.homeW=homeW;if(yrNew.length)rec.yr=yrNew;if(awake)rec.awake=awake;
   if(C.why0&&pos&&me.starts>0){const fin=me.fp.filter(x=>x&&x<99).sort((a,b)=>a-b),med=fin.length?fin[Math.floor(fin.length/2)]:fieldN,P=ptsTab(Z.orders[0]);
     const extra=me.dnf*(P[med-1]||0),myPts=me.pts+extra,rND=1+st.filter(e=>e!==me&&e.pts>myPts).length,W=C.why0;
     const r3a=W.r3a??W.r3;rec.why={r0:W.r0,drv:W.r0-W.r1,car:W.r1-W.r2,stam:W.r2-W.r3,adapt:W.r3-r3a,luck:r3a-rND,dnf:rND-pos,pos}}
@@ -4418,11 +4432,12 @@ function titleRunLine(R){const H=S.p.history,i=H.indexOf(R);if(i<0||R.sid!=='F1'
   if(R.pos>3||!R.cn)return'';const n=lostRun(H,i,R.ck,R.cn);if(n<2)return'';
   return pickFresh([`${n}년 연속 ${R.cn}에게 타이틀을 내줬어요.`,`${n}년째 ${R.cn}에게 막혀 정상 문턱에서 멈췄어요.`,`${R.cn}의 벽, ${n}년째 넘지 못했어요.`])}
 // the career's biggest rival: the same face in my fights for the most seasons (3+)
-function bigRival(p){const M={};(p.history||[]).forEach(h=>(h.opp||[]).forEach(([k,n,a,b])=>{const m=M[k]||(M[k]={n,s:0,a:0,b:0,y0:h.year,y1:h.year});m.n=n;m.s++;m.a+=a;m.b+=b;m.y1=h.year}));
+function bigRival(p){const M={};(p.history||[]).forEach(h=>(h.opp||[]).forEach(([k,n,a,b])=>{const m=M[k]||(M[k]={n,s:0,a:0,b:0,y0:h.year,y1:h.year,ys:[]});m.n=n;m.s++;m.a+=a;m.b+=b;m.y1=h.year;m.ys.push([h.year,a,b])}));
   const r=Object.values(M).sort((x,y)=>y.s-x.s||(y.a+y.b)-(x.a+x.b))[0];return r&&r.s>=3?r:null}
 function rivalCard(){const r=bigRival(S.p);if(!r)return'';
   return`<section class="card"><h3 class="h3">최대 라이벌</h3><div class="row"><span>${r.y0}–${r.y1} · ${r.s}시즌 경쟁</span><b style="font-size:18px">${esc(r.n)}</b></div>
-    <p class="muted" style="margin:0;font-size:14px">레이스 맞대결 <b style="color:var(--fg)">${r.a}:${r.b}</b> ${r.a>r.b?'· 내가 앞섬':r.a<r.b?'· 라이벌이 앞섬':'· 팽팽'}</p></section>`}
+    <p class="muted" style="margin:0;font-size:14px">레이스 맞대결 <b style="color:var(--fg)">${r.a}:${r.b}</b> ${r.a>r.b?'· 내가 앞섬':r.a<r.b?'· 라이벌이 앞섬':'· 팽팽'}</p>
+    <div class="rvbars" aria-label="시즌별 맞대결"><div class="rvk"><span><i style="background:#3182F6"></i>나</span><span><i style="background:#E07A2E"></i>${esc(r.n)}</span></div>${r.ys.map(([y,a,b])=>`<div><span>${y}</span><p><i style="flex:${a||.001}"></i><i style="flex:${b||.001}"></i></p><b>${a}:${b}</b></div>`).join('')}</div></section>`}
 function buildReact(R,x){
   const p=S.p,H=p.history,prev=H.length>1?H[H.length-2]:null,E=[],C=[];
   const name=p.name,Y=R.why,expP=Y?Math.max(1,Y.r0-Y.drv-Y.car-Y.stam-(Y.adapt||0)):null,diff=expP&&R.pos?expP-R.pos:0;
@@ -5112,6 +5127,22 @@ function resultBoard(){
   if(so.pts==null){so.pts=R.points;so.h2=R.h2h||null}
   const V=R.rv;
   return`<section class="notice"><div class="flag"></div><div class="nb">${noticeTiles(so)}${V?`<div class="rvres ${V.ahead?'win':'lose'}"><span class="rvb">라이벌</span><span class="t"><b>${esc(V.name)}</b> · ${sLogo(V.lk,14)}${V.pos?'P'+V.pos:'-'}${V.field?'/'+V.field:''}</span><span class="r">${V.ahead?'내가 앞섬 ✓':'라이벌 승'} · ${V.h2h[0]}:${V.h2h[1]}</span></div>`:''}${S.last.standings&&S.last.standings.length?`<button class="nmore" type="button" data-sheet="stand">순위표 보기 <span>›</span></button>`:''}</div></section>`}
+// '올해의 경쟁': my running points vs up to 2 close rivals. colors checked for colour-blind separation on the dark card
+const DUEL_COL=['#3182F6','#E07A2E','#A078E8'];
+function duelChart(R){const D=R&&R.duel;if(!D||!D.o||!D.o.length||D.m.length<2)return'';
+  const L=[D.m,...D.o.map(o=>o.p)],N=D.m.length,mx=Math.max(1,...L.flat()),W=320,H=132,pl=30,pr=8,pt=8,pb=18,
+    X=i=>pl+(W-pl-pr)*i/(N-1),Y=v=>pt+(H-pt-pb)*(1-v/mx),st=mx>200?100:mx>80?40:mx>40?20:10,g=[];
+  for(let v=0;v<=mx;v+=st)g.push(`<line x1="${pl}" x2="${W-pr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)" stroke-width="1"/><text x="${pl-5}" y="${(Y(v)+3.5).toFixed(1)}" text-anchor="end" fill="var(--dim)" font-size="10">${v}</text>`);
+  const path=(v,j)=>`<polyline points="${v.map((x,i)=>X(i).toFixed(1)+','+Y(x).toFixed(1)).join(' ')}" fill="none" stroke="${DUEL_COL[j]}" stroke-width="${j?2:2.5}" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(N-1).toFixed(1)}" cy="${Y(v[N-1]).toFixed(1)}" r="3.5" fill="${DUEL_COL[j]}" stroke="var(--surface)" stroke-width="2"/>`;
+  const me=D.m[N-1],row=(o,j)=>{const d=me-o.p[N-1];return`<div class="dl"><i style="background:${DUEL_COL[j+1]}"></i><span>${esc(o.n)}${o.t?' <em>팀메이트</em>':''}</span><em>${d?`최종 ${Math.abs(d)}점 ${d>0?'앞섬':'뒤짐'}`:'동점'} · 맞대결 ${o.a}:${o.b}</em></div>`};
+  return`<div class="duel" data-duel="1"><div class="dh"><b>올해의 경쟁</b><span class="dtip" id="dTip">그래프를 눌러 라운드별 포인트</span></div>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="올해의 경쟁 누적 포인트 그래프">${g.join('')}<text x="${pl}" y="${H-4}" fill="var(--dim)" font-size="10">R1</text><text x="${W-pr}" y="${H-4}" text-anchor="end" fill="var(--dim)" font-size="10">R${N}</text>
+    <line id="dX" x1="0" x2="0" y1="${pt}" y2="${H-pb}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>${[...L].reverse().map((v,i)=>path(v,L.length-1-i)).join('')}</svg>
+    <div class="dl"><i style="background:${DUEL_COL[0]}"></i><span>나</span><em>${me}점</em></div>${D.o.map(row).join('')}</div>`}
+function duelTip(e){const box=e.target.closest&&e.target.closest('.duel svg');if(!box)return;const D=S.last&&S.last.rec&&S.last.rec.duel;if(!D)return;
+  const rc=box.getBoundingClientRect(),N=D.m.length,W=320,pl=30,pr=8,x=(e.clientX-rc.left)/rc.width*W,i=clamp(Math.round((x-pl)/(W-pl-pr)*(N-1)),0,N-1),cx=pl+(W-pl-pr)*i/(N-1);
+  const ln=box.querySelector('#dX'),tp=document.getElementById('dTip');if(ln){ln.setAttribute('x1',cx);ln.setAttribute('x2',cx);ln.setAttribute('visibility','visible')}
+  if(tp)tp.textContent=`R${i+1} · 나 ${D.m[i]} · `+D.o.map(o=>`${String(o.n).split(' ').pop()} ${o.p[i]}`).join(' · ')}
 function hlList(R){const H=R.hl||[];if(!H.length)return'';
   const lim=hlMore?H:H.slice(0,5);
   return`<div class="hl"><h3 class="h3">주요 경기</h3>${lim.map(x=>`<div class="hlrow"><span class="hln">${esc(x.n)}</span><span class="hlb">${x.pole?'<span class="hp">폴</span>':''}${x.wet?'<span class="hw">빗속</span>':''}${x.fp&&x.fp<=3?`<span class="hpos p${x.fp}">${x.fp===1?'우승':'P'+x.fp}</span>`:x.fp===99?'<span class="hw">리타이어</span>':x.fp?`<span class="hw">P${x.fp}</span>`:''}</span></div>`).join('')}
@@ -5144,7 +5175,7 @@ function resultCard(){
     ${R.earn?`<div class="earn">${R.earn.sal||R.earn.prize?`<span>올해 수익</span><b class="num">${won(R.earn.sal+R.earn.prize)}</b>${R.earn.prize?`<em>상금 ${won(R.earn.prize)} 포함</em>`:''}`:`<span>올해 수익</span><b>스폰서 지원으로 레이스 중</b>`}<i>통산 ${won(S.p.earn||0)}</i></div>`:''}
     <div class="sgrid"><div class="sgh"><span>능력치 변화</span>${R.train?`<em>훈련: ${esc(R.train)}</em>`:''}</div>${STATS.map(k=>{const v=dm[k]||0;return`<div class="sg${fo.includes(k)?' f':''}"><span>${LBL[k]}</span><b class="num">${S.p.stats[k]}</b><i class="${v>0?'up':v<0?'down':''}">${v>0?'+'+v:v<0?v:'–'}</i></div>`}).join('')}</div>
     ${mine.length?`<div class="mynews">${mine.slice(0,3).map(e=>`<div class="${tone(e)}">${withLogos(esc(e))}</div>`).join('')}</div>`:''}
-    ${ex?`<div class="quote"><span>패독 분석가 J</span>${withLogos(esc(ex))}</div>`:''}
+    ${ex?`<div class="quote"><span>패독 분석가 J</span>${withLogos(esc(ex))}</div>`:''}${duelChart(R)}
     <button class="more2" type="button" data-resmore="1">${resMore?'접기 ▴':'자세히 보기 ▾'}</button>
     ${resMore?`<div class="kv">
       <div class="row"><span>출전 · 포인트</span><span class="num">${R.starts}경기${R.dnf?` · DNF ${R.dnf}`:''} · ${R.points}점</span></div></div>
@@ -5900,7 +5931,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.9.3-d18',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.9.3-d19',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
@@ -6739,6 +6770,7 @@ root.addEventListener('input',e=>{
   if(e.target.id==='obName'){ob.name=e.target.value;ob.nameAuto=false;const t=document.querySelector('.obname');if(t)t.textContent=ob.name.trim()||'이름 없음';const b=document.getElementById('obNext2');if(b)b.disabled=!ob.name.trim()}
   if(e.target.id==='obNum'){ob.num=clamp(parseInt(e.target.value)||2,2,99)}
 });
+root.addEventListener('pointerdown',duelTip);root.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='mouse')duelTip(e)});
 root.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('hcust'))hcustOpen=e.target.open},true);
 root.addEventListener('change',e=>{if(e.target.id==='obNat'){ob.nat=e.target.value;if(!ob.avPick)ob.av=avDefault(ob.nat);if(ob.nameAuto)ob.name=genName(ob.nat);render()}if(e.target.id==='obNum'){ob.num=clamp(parseInt(e.target.value)||2,2,99);render()}});
 root.addEventListener('click',e=>{
