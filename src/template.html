@@ -325,6 +325,17 @@ details.hcust[open]>summary::after{transform:rotate(-90deg)}
 details.hcust[open]>summary{margin-bottom:10px}
 .hsuit{display:flex;align-items:flex-end;gap:2px}
 .obsuit{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}
+.oblast{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:16px;padding:8px 14px 8px 8px;font-size:15px;text-align:left}.oblast span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.oblast i{font-style:normal;color:var(--dim);font-size:20px}
+.obav{padding:10px}.obav .avgrid{gap:6px}
+.obsw{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;padding:4px 2px 8px}.obsw .sw{width:100%;height:auto;aspect-ratio:1;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)}.obpick .lbl{margin:0}
+.obhel{min-width:0;display:flex;flex-direction:column;gap:8px}.obhel .lbl{margin:2px 0 0}
+.obh4{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.obhb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:74px;padding:8px 4px;border-radius:14px;border:2px solid transparent;background:var(--surface-2);color:var(--fg);font-size:13px;font-weight:700;text-align:center;word-break:keep-all}
+.obhb[aria-pressed="true"]{border-color:var(--accent)}.obhb .himg{width:30px;height:30px;object-fit:contain;image-rendering:pixelated}.obhb .tcsw{display:flex;gap:3px}.obhb .tcsw i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(128,128,128,.4)}
+.obvis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.obvis button{border:2px solid transparent;background:var(--surface-2);color:var(--fg);border-radius:10px;padding:7px 2px;font-size:12px;font-weight:600;white-space:nowrap}.obvis button[aria-pressed="true"]{border-color:var(--accent)}
+.obch{padding:13px 18px;gap:7px}.obch .chip{padding-top:3px;padding-bottom:3px}
+.obown .obplus{width:30px;height:30px;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;color:var(--dim);font-size:18px;font-style:normal}
+.oblink{border:0;background:none;color:var(--accent);font-size:14px;font-weight:600;padding:2px 0;align-self:center}
 .obworn{display:grid;place-items:center;align-self:center;padding:0 2px;width:104px}.obworn .avfull{height:auto!important;width:100%}
 .obteams{min-width:0;display:flex;flex-direction:column;gap:8px}
 .obteams .tcgrid{grid-template-columns:repeat(3,1fr);gap:6px}
@@ -3431,7 +3442,7 @@ const lastHelm=()=>{try{return(JSON.parse(lsGet('k2wc-last'))||{}).helmet}catch(
 let obPend=null;
 function hzgUse(r){const t=hzgTgt();hzgGuard(t?t.helmet:S&&S.p?S.p.helmet:lastHelm(),r.dz,()=>hzgUse2(r,t))}
 function hzgUse2(r,t){hzgClose();
-  if(t){t.helmet=hzgApply(t.helmet,r);if(t===ob){ob.step=1;title=false;render();window.scrollTo(0,0)}else{save();title=false;titleAsk=false;tab='driver';sheet='helmet';render()}
+  if(t){t.helmet=hzgApply(t.helmet,r);if(t===ob){ob.step=3;ob.helmOpen=false;title=false;render();window.scrollTo(0,0);toast('헬멧을 바꿨어요');return}save();title=false;titleAsk=false;tab='driver';sheet='helmet';render()
     toast('헬멧을 바꿨어요. 팀 컬러로 슈트를 맞춰 보세요');return}
   obPend=hzgApply(null,r);if(S&&S.p){titleAsk=true;title=true;render();return}ob=null;enterGame()}
 /* 내 디자인 올리기(v1.8.19-d1): 보관함 칸을 골라 헬멧 이름 창으로 */
@@ -4389,38 +4400,55 @@ function stepper(){
 /* ---------- onboarding ---------- */
 function obInit(){hcustOpen=false;
   const c={};B.styles.forEach(s=>c[s.id]=styleStats(B.driver.start_ovr,s.id));
-  ob={step:1,name:genName('KOR'),nameAuto:true,num:ri(2,99),nat:'KOR',av:avDefault('KOR'),avPick:false,helmet:randomHelmet(),style:null,cands:c};
+  ob={step:1,name:genName('KOR'),nameAuto:true,num:ri(2,99),nat:'KOR',av:avDefault('KOR'),avPick:false,helmet:randomHelmet(),style:null,cands:c,last:null,pend:false,suitOpen:false,helmOpen:false,statsOpen:false};
   let L=null;try{L=JSON.parse(lsGet('k2wc-last'))}catch(e){}
   if(L&&typeof L.name==='string'&&L.name.trim()&&K.nationalities[L.nat]){
     Object.assign(ob,{name:L.name,nameAuto:false,num:clamp(parseInt(L.num)||2,2,99),nat:L.nat});
     if(Number.isInteger(L.avatar)&&AVATAR[L.avatar]){ob.av=L.avatar;ob.avPick=true}else ob.av=avDefault(L.nat);
-    if(L.helmet)ob.helmet=normHelmet(L.helmet)}
-  if(obPend){ob.helmet=obPend;obPend=null}
+    if(L.helmet)ob.helmet=normHelmet(L.helmet);ob.last={name:ob.name,num:ob.num,nat:ob.nat,av:ob.av,helmet:ob.helmet}}
+  if(obPend){ob.helmet=obPend;ob.pend=true;obPend=null}
 }
+/* 드라이버 만들기 4단계(v1.10.2-d1): 1 얼굴·이름·국적 → 2 슈트(팀 컬러·나만의 색) → 3 헬멧 → 4 스타일. 랜덤은 그 단계 것만 바꿈 */
+const obSuitTeam=h=>{h=normHelmet(h);return Object.keys(TEAM_COL).find(k=>TEAM_COL[k][0]===h.base&&TEAM_COL[k][1]===h.sec)||''};
+const obHelmSuit=h=>{h=normHelmet(h);return!helmOf(h).dz&&(!h.hb||h.hb===h.base&&h.hs===h.sec)};
 function obView(){
-  const steps=`<div class="steps">${[1,2,3].map(i=>`<i class="${i<=ob.step?'on':''}"></i>`).join('')}</div>`;
-  const tag=`<div class="obtag"><div class="obmeta"><b class="num">#${esc(ob.num)}</b><em>${esc(K.nationalities[ob.nat]||'')}</em></div><span class="obname">${esc(ob.name.trim()||'이름 없음')}</span></div>`;
-  const hero=`<section class="obhero"><div class="obstage"><div class="hsuit">${helmet(ob.helmet,ob.num,64)}${avatar(ob.av,ob.helmet,118,true,ob.num)}</div></div>${tag}</section>`;
+  const steps=`<div class="steps">${[1,2,3,4].map(i=>`<i class="${i<=ob.step?'on':''}"></i>`).join('')}</div>`;
+  const top=`<header class="top obtop">${ob.step>1?'<button class="iconbtn" type="button" id="obBack">이전</button>':'<span class="obtl"></span>'}${steps}<button class="iconbtn" type="button" id="toTitle">홈으로</button></header>`;
+  const head=t=>`<div class="obh"><h2 class="h2">${t}</h2><button class="iconbtn" type="button" id="obRandom">랜덤</button></div>`;
+  const sw=(k,v)=>`<div class="obsw">${HCOL.map(c=>`<button class="sw" type="button" data-${k}="${c}" aria-label="${c}" aria-pressed="${c===v}" style="background:${c}"></button>`).join('')}</div>`;
   const note=`<p class="muted" style="margin:4px 0 0;font-size:12px;text-align:center">비공식 팬 게임이에요. 수익을 내지 않으며 F1·FIA·각 팀과 관련이 없어요. 팀명·로고·선수명 등 상표는 각 소유자의 것이에요.</p>`;
-  if(ob.step===1)return`<header class="top obtop"><span class="obtl"></span>${steps}<button class="iconbtn" type="button" id="toTitle">홈으로</button></header>
-    <div class="obh"><h2 class="h2">나만의 드라이버를 꾸며요</h2><button class="iconbtn" type="button" id="obRandom">랜덤</button></div>
-    <section class="card obsuit"><div class="obworn">${avatarWorn(ob.av,ob.helmet,240)}</div><div class="obteams"><div class="lbl">팀 컬러</div>${teamColors(ob.helmet)}</div></section>
-    <section class="card">${hedHead(ob.helmet)}${helmetEditor(ob.helmet)}</section>
-    <button class="btn" type="button" id="obNext1">다음</button>${note}`;
-  if(ob.step===2)return`<header class="top obtop"><button class="iconbtn" type="button" id="obBack">이전</button>${steps}<button class="iconbtn" type="button" id="toTitle">홈으로</button></header>
-    <div class="obh"><h2 class="h2">얼굴·이름·국적을 정해요</h2><button class="iconbtn" type="button" id="obRandom">랜덤</button></div>
-    ${hero}
-    <section class="card"><div class="lbl" style="margin-bottom:8px">얼굴</div><div class="avgrid">${AVATAR.map((_,i)=>`<button class="avopt" type="button" data-av="${i}" aria-pressed="${i===ob.av}" aria-label="드라이버 ${i+1}">${avatar(i,ob.helmet,64)}</button>`).join('')}</div></section>
+  if(ob.step===1){const L=ob.last;
+    return`${top}${head('드라이버를 골라요')}
+    ${L?`<button class="oblast" type="button" id="obLast">${avatar(L.av,ob.pend?ob.helmet:L.helmet,36)}<span><b>${esc(L.name)}</b> #${esc(L.num)}로 바로 시작</span><i>›</i></button>`:''}
+    <section class="card obav"><div class="avgrid">${AVATAR.map((_,i)=>`<button class="avopt" type="button" data-av="${i}" aria-pressed="${i===ob.av}" aria-label="드라이버 ${i+1}">${avatar(i,ob.helmet,64)}</button>`).join('')}</div></section>
     <section class="card"><div class="grid2"><label class="lbl" for="obName">이름<input class="field" id="obName" maxlength="12" placeholder="이름" value="${esc(ob.name)}"></label>
       <label class="lbl" for="obNum">차량 번호<input class="field num" id="obNum" type="number" min="2" max="99" value="${ob.num}"></label></div>
       <label class="lbl" for="obNat" style="margin-top:10px">국적<select class="field" id="obNat">${Object.entries(K.nationalities).sort((a,b)=>a[1].localeCompare(b[1],'ko')).map(([k,v])=>`<option value="${k}"${k===ob.nat?' selected':''}>${v}</option>`).join('')}</select></label></section>
-    <button class="btn" type="button" id="obNext2" ${ob.name.trim()?'':'disabled'}>다음</button>`;
-  return`<header class="top obtop"><button class="iconbtn" type="button" id="obBack">이전</button>${steps}<button class="iconbtn" type="button" id="toTitle">홈으로</button></header>
-    <div><div class="eyebrow">네 후보 모두 능력치 합은 ${B.driver.start_stat_sum}이고, 분포만 달라요.</div><h2 class="h2">드라이버 스타일을 골라 주세요</h2></div>
-    ${B.styles.map(s=>{const st=ob.cands[s.id],top=[...STATS].sort((a,b)=>st[b]-st[a]).slice(0,2);return`<button class="choice" type="button" data-style="${s.id}" aria-pressed="${ob.style===s.id}">
+    <button class="btn" type="button" id="obNext" ${ob.name.trim()?'':'disabled'}>다음</button>${note}`}
+  if(ob.step===2){const h=normHelmet(ob.helmet),tm=obSuitTeam(h),own=!tm||ob.suitOpen;
+    return`${top}${head('슈트 색을 골라요')}
+    <section class="card obsuit"><div class="obworn">${avatar(ob.av,ob.helmet,240,true)}</div><div class="obteams"><div class="tcgrid">${K.teams.filter(t=>TEAM_COL[t.id]).map(t=>{const[b,c]=TEAM_COL[t.id];
+      return`<button class="tcopt" type="button" data-tcol="${t.id}" aria-pressed="${!ob.suitOpen&&tm===t.id}" aria-label="${esc(t.name)}">${logo(t.id,30)}<span class="tcsw"><i style="background:${b}"></i><i style="background:${c}"></i></span><span class="tcn">${esc(t.name)}</span></button>`}).join('')}
+      <button class="tcopt obown" type="button" id="obSuitOwn" aria-pressed="${own}" aria-expanded="${ob.suitOpen}"><i class="obplus">+</i><span class="tcsw"><i style="background:${h.base}"></i><i style="background:${h.sec}"></i></span><span class="tcn">나만의 색</span></button></div></div></section>
+    ${ob.suitOpen?`<section class="card obpick"><div class="lbl">메인</div>${sw('hb',h.base)}<div class="lbl">포인트</div>${sw('hs',h.sec)}</section>`:''}
+    <button class="btn" type="button" id="obNext">다음</button>`}
+  if(ob.step===3){const h=normHelmet(ob.helmet),H=helmOf(h),suit=obHelmSuit(h);
+    return`${top}${head('헬멧을 골라요')}
+    <section class="card obsuit"><div class="obworn">${avatarWorn(ob.av,ob.helmet,240)}</div><div class="obhel">
+      <div class="obh4"><button class="obhb" type="button" id="obHSuit" aria-pressed="${suit&&!ob.helmOpen}"><span class="tcsw"><i style="background:${h.base}"></i><i style="background:${h.sec}"></i></span>슈트색</button>
+      <button class="obhb" type="button" id="obHOwn" aria-pressed="${!suit&&!H.dz||ob.helmOpen}" aria-expanded="${ob.helmOpen}"><span class="tcsw"><i style="background:${H.base}"></i><i style="background:${H.sec}"></i></span>나만의 색</button>
+      <button class="obhb" type="button" id="hzOpen" aria-pressed="${!!H.dz}">${helmetImg(h)}헬멧 커스텀</button>
+      <button class="obhb" type="button" id="hzgOpenB">헬멧 갤러리</button></div>
+      <div class="lbl">바이저</div><div class="obvis">${HVIS.map(([k,l])=>`<button type="button" data-hv="${k}" aria-pressed="${k===h.vis}">${l}</button>`).join('')}</div></div></section>
+    ${ob.helmOpen?`<section class="card obpick">${H.dz?'<div class="hzdim"><div class="hzin" aria-hidden="true">':''}<div class="lbl">메인</div>${sw('xb',H.base)}<div class="lbl">포인트</div>${sw('xs',H.sec)}${H.dz?'</div><div class="hzmsg">헬멧 커스텀 사용 중</div></div>':''}</section>`:''}
+    <button class="btn" type="button" id="obNext">다음</button>`}
+  const sel=ob.style&&B.styles.find(s=>s.id===ob.style);
+  return`${top}${head('드라이버 스타일을 골라요')}<div class="eyebrow" style="margin-top:-6px">네 후보 모두 능력치 합은 ${B.driver.start_stat_sum}이고, 분포만 달라요.</div>
+    ${B.styles.map(s=>{const st=ob.cands[s.id],top2=[...STATS].sort((a,b)=>st[b]-st[a]).slice(0,2);return`<button class="choice obch" type="button" data-style="${s.id}" aria-pressed="${ob.style===s.id}">
       <span class="row"><span class="h3">${s.name}</span><span class="tick">✓</span></span><span class="muted" style="font-size:14px">${s.desc}</span>
-      <span class="chips">${top.map(k=>`<span class="chip blue">${LBL[k]} ${st[k]}</span>`).join('')}<span class="chip">훈련: ${progDef(STYLE_PROG[s.id]).name}</span></span>
-      ${ob.style===s.id?STATS.map(k=>`<span class="statrow"><span class="muted">${LBL[k]}</span><span class="bar"><i style="width:${st[k]}%"></i></span><b>${st[k]}</b></span>`).join(''):''}</button>`}).join('')}
+      <span class="chips">${top2.map(k=>`<span class="chip blue">${LBL[k]} ${st[k]}</span>`).join('')}<span class="chip">훈련: ${progDef(STYLE_PROG[s.id]).name}</span></span>
+      ${ob.style===s.id&&ob.statsOpen?STATS.map(k=>`<span class="statrow"><span class="muted">${LBL[k]}</span><span class="bar"><i style="width:${st[k]}%"></i></span><b>${st[k]}</b></span>`).join(''):''}</button>`}).join('')}
+    ${sel?`<button class="oblink" type="button" id="obStats">${ob.statsOpen?'능력치 접기':`${esc(sel.name)} 능력치 전체 보기`}</button>`:''}
     <button class="btn" type="button" id="obDone" ${ob.style?'':'disabled'}>이 스타일로 시작</button>`;
 }
 
@@ -4512,7 +4540,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.1',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.2-d1',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
@@ -5349,7 +5377,7 @@ async function saveFile(filename,data){
 root.addEventListener('input',e=>{
   if(e.target.id==='fbText'){fbText=e.target.value;return}
   if(!ob||S)return;
-  if(e.target.id==='obName'){ob.name=e.target.value;ob.nameAuto=false;const t=document.querySelector('.obname');if(t)t.textContent=ob.name.trim()||'이름 없음';const b=document.getElementById('obNext2');if(b)b.disabled=!ob.name.trim()}
+  if(e.target.id==='obName'){ob.name=e.target.value;ob.nameAuto=false;const b=document.getElementById('obNext');if(b)b.disabled=!ob.name.trim()}
   if(e.target.id==='obNum'){ob.num=clamp(parseInt(e.target.value)||2,2,99)}
 });
 root.addEventListener('pointerdown',duelTip);root.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='mouse')duelTip(e)});
@@ -5368,8 +5396,17 @@ root.addEventListener('click',e=>{
   if(t.id==='sheetBg'&&e.target===t){if(sheetBack){sheet=sheetBack;sheetBack=null;render();return}if(PRE(sheet)||sheet&&(sheet.type==='chres'||sheet.type==='num1'||sheet.type==='legend'))return;sheet=null;chain=false;evPick=null;render();return}
   const id=t.id,d=t.dataset;
   // onboarding
-  if(id==='obRandom'){if(ob.step===1){ob.helmet=keepDz(Math.random()<.5?randomHelmet():(([b,c])=>{const h={...normHelmet(ob.helmet),base:b,sec:c};delete h.hb;delete h.hs;return h})(pick(Object.values(TEAM_COL))),ob.helmet)}else{ob.av=pick(AVATAR.map((_,i)=>i));ob.avPick=true;ob.nat=pick(Object.keys(K.nationalities));ob.name=genName(ob.nat);ob.nameAuto=true;ob.num=ri(2,99)}render();return}
-  if(d.tcol){const tgt=ob||(S&&!S.p.retired?S.p:null);if(!tgt||!TEAM_COL[d.tcol])return;const[b,c]=TEAM_COL[d.tcol],h={...normHelmet(tgt.helmet),base:b,sec:c};delete h.hb;delete h.hs;tgt.helmet=keepDz(h,tgt.helmet);if(S&&!ob)save();render();return}
+  if(id==='obRandom'){const h=normHelmet(ob.helmet);
+    if(ob.step===1){ob.av=pick(AVATAR.map((_,i)=>i));ob.avPick=true;ob.nat=pick(Object.keys(K.nationalities));ob.name=genName(ob.nat);ob.nameAuto=true;ob.num=ri(2,99)}
+    else if(ob.step===2){const[b,c]=Math.random()<.5?pick(Object.values(TEAM_COL)):[pick(HCOL),pick(HCOL)];ob.helmet={...h,base:b,sec:c};ob.suitOpen=false}
+    else if(ob.step===3){const n={...h,vis:pick(HVIS)[0]};if(!helmOf(h).dz){if(Math.random()<.4){delete n.hb;delete n.hs}else{n.hb=pick(HCOL);n.hs=pick(HCOL)}}ob.helmet=n}
+    else{ob.style=pick(B.styles).id}render();return}
+  if(id==='obLast'&&ob.last){const L=ob.last;Object.assign(ob,{name:L.name,nameAuto:false,num:L.num,nat:L.nat,av:L.av,avPick:true});if(!ob.pend)ob.helmet=L.helmet;ob.step=4;render();window.scrollTo(0,0);return}
+  if(id==='obSuitOwn'){ob.suitOpen=!ob.suitOpen;render();return}
+  if(id==='obHOwn'){ob.helmOpen=!ob.helmOpen;render();return}
+  if(id==='obHSuit'){const h=normHelmet(ob.helmet);delete h.hb;delete h.hs;if(h.dz)h.dzOff=1;ob.helmet=h;ob.helmOpen=false;render();return}
+  if(id==='obStats'){ob.statsOpen=!ob.statsOpen;render();return}
+  if(d.tcol){if(ob)ob.suitOpen=false;const tgt=ob||(S&&!S.p.retired?S.p:null);if(!tgt||!TEAM_COL[d.tcol])return;const[b,c]=TEAM_COL[d.tcol],h={...normHelmet(tgt.helmet),base:b,sec:c};delete h.hb;delete h.hs;tgt.helmet=keepDz(h,tgt.helmet);if(S&&!ob)save();render();return}
   if(d.htab){hedTab=d.htab;render();return}
   if(id==='hzOpen'){hzOpen(ob||(S&&!S.p.retired?S.p:null));return}
   if(d.av!=null&&ob){ob.av=+d.av;ob.avPick=true;render();return}
@@ -5378,10 +5415,9 @@ root.addEventListener('click',e=>{
   if(d.hb||d.hs||d.hp||d.hv){const tgt=ob||(S&&!S.p.retired?S.p:null);if(!tgt)return;const h=normHelmet(tgt.helmet);
     if(d.hb)h.base=d.hb;if(d.hs)h.sec=d.hs;if(d.hp)h.pat=d.hp;if(d.hv)h.vis=d.hv;tgt.helmet=h;hcustOpen=true;if(S)save();render();return}
   if(id==='hRandom'&&S){S.p.helmet=keepDz(randomHelmet(),S.p.helmet);save();render();return}
-  if(id==='obNext1'){ob.step=2;ob.avPick=true;render();window.scrollTo(0,0);return}
-  if(id==='obNext2'){ob.step=3;render();window.scrollTo(0,0);if(badName(ob.name))alertBox('이 이름은 랭킹에 올라가지 않아요. 게임은 그대로 할 수 있어요.');return}
+  if(id==='obNext'){const bad=ob.step===1&&badName(ob.name);ob.step++;render();window.scrollTo(0,0);if(bad)alertBox('이 이름은 랭킹에 올라가지 않아요. 게임은 그대로 할 수 있어요.');return}
   if(id==='obBack'){ob.step--;render();window.scrollTo(0,0);return}
-  if(d.style){ob.style=d.style;render();return}
+  if(d.style){if(ob.style!==d.style)ob.statsOpen=false;ob.style=d.style;render();return}
   if(id==='obDone'){newGame({name:ob.name.trim(),num:ob.num,nat:ob.nat,avatar:ob.av,helmet:ob.helmet,style:ob.style,stats:ob.cands[ob.style]});ob=null;tab='home';render();window.scrollTo(0,0);return}
   // game
   if(id==='playBtn'){chain=true;chainSeen={};nextStep();return}
