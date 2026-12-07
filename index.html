@@ -5876,6 +5876,7 @@ function stepper(){
 }
 
 /* ---------- onboarding ---------- */
+function obLastGo(){if(!ob)obInit();const L=ob.last;if(!L)return;Object.assign(ob,{name:L.name,nameAuto:false,num:L.num,nat:L.nat,av:L.av,avPick:true});if(!ob.pend)ob.helmet=L.helmet;ob.step=4;render();window.scrollTo(0,0)}
 function obInit(){hcustOpen=false;
   const c={};B.styles.forEach(s=>c[s.id]=styleStats(B.driver.start_ovr,s.id));
   ob={step:1,name:genName('KOR'),nameAuto:true,num:ri(2,99),nat:'KOR',av:avDefault('KOR'),avPick:false,helmet:(([b,c])=>({base:b,sec:c,pat:pick(HPAT)[0],vis:pick(HVIS)[0]}))(pick(Object.values(TEAM_COL))),style:null,cands:c,last:null,pend:false,suitOpen:false,helmOpen:false,statsOpen:false};
@@ -6844,7 +6845,7 @@ function menuSheet(){
     <button class="btn ghost" type="button" id="fbOpen">의견 보내기</button>
     <button class="btn ghost" type="button" id="privOpen">개인정보 설정</button>
     <div class="mgrp"></div>
-    ${sheet==='confirm'?yn('지금 커리어를 지우고 새로 시작할까요?','cancelNew','confirmNew','새로 시작',1):'<button class="btn ghost" type="button" id="askNew" style="color:var(--bad)">새 커리어 시작</button>'}
+    ${sheet==='confirm'?`<p style="margin:0">지금 커리어를 지우고 새로 시작할까요?</p><div class="grid2" style="grid-template-columns:1fr 1fr"><button class="btn ghost" type="button" id="confirmNew" style="color:var(--bad)">새로 만들기</button><button class="btn" type="button" id="sameNew">같은 드라이버로</button></div><button class="oblink" type="button" id="cancelNew" style="margin:0;color:var(--muted)">취소</button>`:'<button class="btn ghost" type="button" id="askNew" style="color:var(--bad)">새 커리어 시작</button>'}
     <button class="btn" type="button" id="closeSheet">닫기</button>
     <p class="muted" style="margin:0;font-size:11px;text-align:center">v${LOG_VER}</p></section></div>`;
 }
@@ -6885,7 +6886,7 @@ root.addEventListener('click',e=>{
     else if(ob.step===2){const b=pick(HCOL),c=pick(HCOL.filter(x=>x!==b));const n={...h,base:b,sec:c};delete n.hb;delete n.hs;ob.helmet=keepDz(n,ob.helmet);ob.suitOpen=false}
     else if(ob.step===3){const n={...h,vis:pick(HVIS)[0]};if(!helmOf(h).dz){if(Math.random()<.4){delete n.hb;delete n.hs}else{n.hb=pick(HCOL);n.hs=pick(HCOL)}}ob.helmet=n}
     else{ob.style=pick(B.styles).id}render();return}
-  if(id==='obLast'&&ob.last){const L=ob.last;Object.assign(ob,{name:L.name,nameAuto:false,num:L.num,nat:L.nat,av:L.av,avPick:true});if(!ob.pend)ob.helmet=L.helmet;ob.step=4;render();window.scrollTo(0,0);return}
+  if(id==='obLast'&&ob.last){obLastGo();return}
   if(id==='obSuitOwn'){if(!ob.suitOpen){const o=obOwn('k2wc-own-suit');if(o){const h={...normHelmet(ob.helmet),base:o.b,sec:o.s};delete h.hb;delete h.hs;ob.helmet=keepDz(h,ob.helmet)}}ob.suitOpen=!ob.suitOpen;render();return}
   if(id==='obHOwn'){if(!ob.helmOpen){const o=obOwn('k2wc-own-helm'),h=normHelmet(ob.helmet);if(o&&!helmOf(h).dz)ob.helmet={...h,hb:o.b,hs:o.s}}ob.helmOpen=!ob.helmOpen;render();return}
   if(id==='obHSuit'){const h=normHelmet(ob.helmet);delete h.hb;delete h.hs;if(h.dz)h.dzOff=1;ob.helmet=h;ob.helmOpen=false;render();return}
@@ -6978,6 +6979,11 @@ root.addEventListener('click',e=>{
   if(id==='closeSheet'){if(sheetBack){sheet=sheetBack;sheetBack=null;render();return}sheet=null;chain=false;evPick=null;render();return}
   if(id==='askNew'){sheet='confirm';render();return}
   if(id==='cancelNew'){sheet='menu';render();return}
+  /* 같은 드라이버로 바로(v1.10.2-d10): 이름·번호·국적·얼굴·슈트·헬멧·스타일 그대로, 드라이버 만들기 건너뜀 */
+  if(id==='sameNew'&&S&&S.p){const p=S.p,st=B.styles.some(x=>x.id===p.style)?p.style:null;
+    if(!st){S=null;sheet=null;try{localStorage.removeItem(KEY)}catch(_){}ob=null;render();obLastGo();return}
+    const o={name:p.name,num:p.num0||p.num,nat:p.nat,avatar:pAv(p),helmet:p.helmet,style:st,stats:styleStats(B.driver.start_ovr,st)};
+    sheet=null;try{localStorage.removeItem(KEY)}catch(_){}newGame(o);ob=null;tab='home';render();window.scrollTo(0,0);return}
   if(id==='confirmNew'){S=null;sheet=null;try{localStorage.removeItem(KEY)}catch(_){}ob=null;render();return}
   if(id==='shareBtn'){doShare();return}
   if(id==='replayCer'){startCeremony();return}
