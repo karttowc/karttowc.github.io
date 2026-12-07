@@ -301,7 +301,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .hopt[aria-pressed="true"]{border-color:var(--accent)}
 .obhero{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:4px 16px;border-radius:20px;background:radial-gradient(120% 90% at 30% 20%,#2a3550 0%,#171a22 70%);box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .obhero .helmet{background:none}
-.obhel{justify-content:center;padding:0 16px}
 .avfull{display:block;width:auto;max-width:none;flex:none;image-rendering:pixelated;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
 .avwin{position:relative;flex:none;display:block;margin:0 auto}
 .avwin .awt{position:absolute;top:0;left:50%;transform:translateX(-50%);line-height:0}
@@ -328,12 +327,12 @@ details.hcust[open]>summary{margin-bottom:10px}
 .oblast{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:16px;padding:8px 14px 8px 8px;font-size:15px;text-align:left}.oblast span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.oblast i{font-style:normal;color:var(--dim);font-size:20px}
 .obid{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;padding:14px;align-items:center}.obidav .avface{border-radius:18px}.obidf{display:flex;flex-direction:column;gap:8px}.obidf .lbl{margin:0}.obidr{display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:8px}.obid .field{padding-left:12px;padding-right:8px}.obid select.field{padding-right:4px}
 .obav{padding:10px}.obav .avgrid{gap:6px}
-.obsw{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;padding:4px 2px 8px}.obsw .sw{width:100%;height:auto;aspect-ratio:1;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)}.obpick .lbl{margin:0}
-.obhel{min-width:0;display:flex;flex-direction:column;gap:8px}.obhel .lbl{margin:2px 0 0}
+.obsw{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;padding:4px 2px 8px}.obsw .sw{width:100%;height:auto;aspect-ratio:1;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)}.obpick .lbl{margin:0}
+.obhel{min-width:0;display:flex;flex-direction:column;gap:8px;align-self:stretch}.obhel .obvis{flex:1}.obhel .lbl{margin:2px 0 0}
 .obh4{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.obhb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:74px;padding:8px 4px;border-radius:14px;border:2px solid transparent;background:var(--surface-2);color:var(--fg);font-size:13px;font-weight:700;text-align:center;word-break:keep-all}
-.obhb[aria-pressed="true"]{border-color:var(--accent)}.obhb .himg{width:30px;height:30px;object-fit:contain;image-rendering:pixelated}.obhb .tcsw{display:flex;gap:3px}.obhb .tcsw i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(128,128,128,.4)}
-.obvis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.obvis button{border:2px solid transparent;background:var(--surface-2);color:var(--fg);border-radius:10px;padding:7px 2px;font-size:12px;font-weight:600;white-space:nowrap}.obvis button[aria-pressed="true"]{border-color:var(--accent)}
+.obhb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:96px;padding:8px 4px;border-radius:14px;border:2px solid transparent;background:var(--surface-2);color:var(--fg);font-size:13px;font-weight:700;text-align:center;word-break:keep-all}
+.obhb[aria-pressed="true"]{border-color:var(--accent)}.obhb .himg{width:40px;height:40px;object-fit:contain;image-rendering:pixelated}.obhb .tcsw{display:flex;gap:3px}.obhb .tcsw{gap:4px;min-height:40px;align-items:center}.obhb .tcsw i{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(128,128,128,.4)}
+.obvis{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:6px}.obgal{display:flex;height:40px;align-items:center}.obgal .himg{width:32px!important;height:32px!important}.obgal .himg+.himg{margin-left:-14px}.obgal .himg:nth-child(2){width:38px!important;height:38px!important;position:relative;z-index:1}.obvis button{border:2px solid transparent;background:var(--surface-2);color:var(--fg);border-radius:10px;padding:7px 2px;font-size:12px;font-weight:600;white-space:nowrap}.obvis button[aria-pressed="true"]{border-color:var(--accent)}
 .obch{padding:13px 18px;gap:7px}.obch .chip{padding-top:3px;padding-bottom:3px}
 .obown .obplus{width:30px;height:30px;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;color:var(--dim);font-size:18px;font-style:normal}
 .oblink{border:0;background:none;color:var(--accent);font-size:14px;font-weight:600;padding:2px 0;align-self:center}
@@ -5881,6 +5880,7 @@ function obInit(){hcustOpen=false;
   if(obPend){ob.helmet=obPend;ob.pend=true;obPend=null}
 }
 /* 드라이버 만들기 4단계(v1.10.2-d1): 1 얼굴·이름·국적 → 2 슈트(팀 컬러·나만의 색) → 3 헬멧 → 4 스타일. 랜덤은 그 단계 것만 바꿈 */
+const OB_GAL=[{base:'#1E1F23',sec:'#27F4D2',vis:'smoke'},{base:'#E10600',sec:'#FFD000',vis:'dark'},{base:'#FF8000',sec:'#1E1F23',vis:'blue'}];
 const obSuitTeam=h=>{h=normHelmet(h);return Object.keys(TEAM_COL).find(k=>TEAM_COL[k][0]===h.base&&TEAM_COL[k][1]===h.sec)||''};
 const obHelmSuit=h=>{h=normHelmet(h);return!helmOf(h).dz&&(!h.hb||h.hb===h.base&&h.hs===h.sec)};
 function obView(){
@@ -5906,11 +5906,11 @@ function obView(){
     <button class="btn" type="button" id="obNext">다음</button>`}
   if(ob.step===3){const h=normHelmet(ob.helmet),H=helmOf(h),suit=obHelmSuit(h);
     return`${top}${head('헬멧을 골라요')}
-    <section class="card obsuit"><div class="obworn">${avatarWorn(ob.av,ob.helmet,240)}</div><div class="obhel">
+    <section class="card obsuit"${ob.h2?` style="min-height:${ob.h2}px"`:''}><div class="obworn">${avatarWorn(ob.av,ob.helmet,240)}</div><div class="obhel">
       <div class="obh4"><button class="obhb" type="button" id="obHSuit" aria-pressed="${suit&&!ob.helmOpen}"><span class="tcsw"><i style="background:${h.base}"></i><i style="background:${h.sec}"></i></span>슈트색</button>
       <button class="obhb" type="button" id="obHOwn" aria-pressed="${!suit&&!H.dz||ob.helmOpen}" aria-expanded="${ob.helmOpen}"><span class="tcsw"><i style="background:${H.base}"></i><i style="background:${H.sec}"></i></span>나만의 색</button>
       <button class="obhb" type="button" id="hzOpen" aria-pressed="${!!H.dz}">${helmetImg(h)}헬멧 커스텀</button>
-      <button class="obhb" type="button" id="hzgOpenB">헬멧 갤러리</button></div>
+      <button class="obhb" type="button" id="hzgOpenB"><span class="obgal" aria-hidden="true">${OB_GAL.map(helmetImg).join('')}</span>헬멧 갤러리</button></div>
       <div class="lbl">바이저</div><div class="obvis">${HVIS.map(([k,l])=>`<button type="button" data-hv="${k}" aria-pressed="${k===h.vis}">${l}</button>`).join('')}</div></div></section>
     ${ob.helmOpen?`<section class="card obpick">${H.dz?'<div class="hzdim"><div class="hzin" aria-hidden="true">':''}<div class="lbl">메인</div>${sw('xb',H.base)}<div class="lbl">포인트</div>${sw('xs',H.sec)}${H.dz?'</div><div class="hzmsg">헬멧 커스텀 사용 중</div></div>':''}</section>`:''}
     <button class="btn" type="button" id="obNext">다음</button>`}
@@ -6012,7 +6012,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.2-d2',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.2-d3',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
@@ -6887,7 +6887,7 @@ root.addEventListener('click',e=>{
   if(d.hb||d.hs||d.hp||d.hv){const tgt=ob||(S&&!S.p.retired?S.p:null);if(!tgt)return;const h=normHelmet(tgt.helmet);
     if(d.hb)h.base=d.hb;if(d.hs)h.sec=d.hs;if(d.hp)h.pat=d.hp;if(d.hv)h.vis=d.hv;tgt.helmet=h;hcustOpen=true;if(S)save();render();return}
   if(id==='hRandom'&&S){S.p.helmet=keepDz(randomHelmet(),S.p.helmet);save();render();return}
-  if(id==='obNext'){const bad=ob.step===1&&badName(ob.name);ob.step++;render();window.scrollTo(0,0);if(bad)alertBox('이 이름은 랭킹에 올라가지 않아요. 게임은 그대로 할 수 있어요.');return}
+  if(id==='obNext'){if(ob.step===2){const c=document.querySelector('.obsuit');if(c)ob.h2=c.offsetHeight}const bad=ob.step===1&&badName(ob.name);ob.step++;render();window.scrollTo(0,0);if(bad)alertBox('이 이름은 랭킹에 올라가지 않아요. 게임은 그대로 할 수 있어요.');return}
   if(id==='obBack'){ob.step--;render();window.scrollTo(0,0);return}
   if(d.style){if(ob.style!==d.style)ob.statsOpen=false;ob.style=d.style;render();return}
   if(id==='obDone'){newGame({name:ob.name.trim(),num:ob.num,nat:ob.nat,avatar:ob.av,helmet:ob.helmet,style:ob.style,stats:ob.cands[ob.style]});ob=null;tab='home';render();window.scrollTo(0,0);return}
