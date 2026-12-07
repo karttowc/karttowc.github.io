@@ -92,7 +92,7 @@ for (const s of skin.alt_series) {
 }
 
 const GROUPS = [
-  ['KART', '카트', '첫 계단. 나라별 카트 대회는 그 나라 드라이버의 첫 시즌에만 열려요.'],
+  ['KART', '카트', '첫 계단. 유럽 대회가 기본이고, 나라별 대회는 그 나라 드라이버의 첫 시즌에만 열려요.'],
   ['F4', 'F4', '일곱 리그 중 하나를 골라요. 리그마다 상대와 지켜보는 F1 팀이 달라요.'],
   ['FRECA', 'FRECA 단계', 'F3로 가는 네 갈래 길. 일본·미국 사다리도 여기서 갈라져요.'],
   ['F3', 'F3·F2', 'F1 바로 아래 두 계단.'],
@@ -103,13 +103,17 @@ const grp = g => g === 'F2' ? 'F3' : g;
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // 카드 배지: 로고 그림이 없으면 나라·리그 글자
-const BADGE = { KKOR: 'KOR', KJPN: 'JPN', KGBR: 'GBR', KITA: 'ITA', KGER: 'GER', KFRA: 'FRA', KESP: 'ESP', KNED: 'NED', KBRA: 'BRA', KUSA: 'USA', F4UK: 'F4 UK', F4ES: 'F4 ES', F4FR: 'F4 FR', F4DE: 'F4 DE', F4JP: 'F4 JP', F4US: 'F4 US' };
-const badge = l => l.logo ? `<img src="img/${l.logo}.png" alt="" loading="lazy">` : `<span class="bd">${esc(BADGE[l.id] || l.id)}</span>`;
+const badge = l => { const g = l.logo || (slogo[l.step] ? l.step : null); return g ? `<img src="img/${g}.png" alt="">` : ''; };
 
+// 카트·F4는 로고 아래 나라 이름만, 나머지는 리그 이름 한 줄씩(로고는 창에서만)
+const CTY = { KART: '유럽', KKOR: '한국', KJPN: '일본', KGBR: '영국', KITA: '이탈리아', KGER: '독일', KFRA: '프랑스', KESP: '스페인', KNED: '네덜란드', KBRA: '브라질', KUSA: '미국',
+  F4: '이탈리아', F4UK: '영국', F4ES: '스페인', F4FR: '프랑스', F4DE: '독일', F4JP: '일본', F4US: '미국' };
 const cards = GROUPS.map(([g, title, sub]) => {
-  const ls = L.filter(l => grp(l.step) === g);
-  return `<section class="lg" id="g-${g}"><h2>${title} <small>${ls.length}</small></h2>${sub ? `<p class="muted">${sub}</p>` : ''}
-<div class="grid">${ls.map(l => `<button type="button" class="card" data-id="${l.id}"><i>${badge(l)}</i><b>${esc(l.name)}</b><span>${esc(l.short)}</span></button>`).join('')}</div></section>`;
+  const ls = L.filter(l => grp(l.step) === g), byCty = g === 'KART' || g === 'F4';
+  const body = byCty
+    ? `<img class="slogo" src="img/${g}.png" alt="${esc(title)}"><div class="cty">${ls.map(l => `<button type="button" class="card" data-id="${l.id}">${esc(CTY[l.id])}</button>`).join('')}</div>`
+    : `<div class="rows">${ls.map(l => `<button type="button" class="card" data-id="${l.id}">${esc(l.name)}<i>›</i></button>`).join('')}</div>`;
+  return `<section class="lg" id="g-${g}"><h2>${title}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}${body}</section>`;
 }).join('\n');
 
 // 창에 들어갈 내용(JSON으로 넣고 브라우저에서 그림)
@@ -141,33 +145,35 @@ const html = `<!doctype html>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="../guides/guides.css">
 <style>
-section.lg{gap:10px}
-section.lg h2 small{font-family:var(--num);color:var(--muted);font-size:17px;margin-left:4px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.card{all:unset;box-sizing:border-box;cursor:pointer;background:var(--surface-2);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px;min-height:132px}
+section.lg{gap:12px}
+.sub{color:#C3C7CF;font-size:15px}
+.slogo{height:44px;width:auto;align-self:flex-start}
+.cty{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cty .card{all:unset;box-sizing:border-box;cursor:pointer;background:var(--surface-2);border-radius:12px;padding:13px 6px;text-align:center;font-size:16px;font-weight:700}
+.rows{display:flex;flex-direction:column;gap:8px}
+.rows .card{all:unset;box-sizing:border-box;cursor:pointer;background:var(--surface-2);border-radius:12px;padding:14px 16px;font-size:16px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rows .card i{font-style:normal;color:var(--muted);font-size:20px;font-weight:400}
 .card:hover{background:#2E323A}.card:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.card i,.dlg .lo{display:flex;align-items:center;height:40px}
-.card img,.dlg .lo img{max-height:40px;max-width:110px;object-fit:contain}
-.bd{font-family:var(--num);font-weight:700;font-size:17px;letter-spacing:.04em;background:#3A3E47;color:#fff;border-radius:8px;padding:4px 9px;line-height:1.3}
-.card b{font-size:15px;line-height:1.4}
-.card span{color:var(--muted);font-size:13px;line-height:1.45}
+.dlg .lo{display:flex;align-items:center;min-height:0}
+.dlg .lo img{max-height:44px;max-width:140px;object-fit:contain;margin-bottom:6px}
 dialog.dlg{background:var(--surface);color:var(--fg);border:0;border-radius:20px;padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100% - 32px)}
 dialog.dlg::backdrop{background:rgba(0,0,0,.65)}
 .dlg .in{padding:20px;display:flex;flex-direction:column;gap:12px}
 .dlg .hd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-.dlg .st{font-size:13px;color:var(--accent);font-weight:700}
+.dlg .st{font-size:14px;color:var(--accent);font-weight:700}
 .dlg h3{font-size:21px;margin:2px 0 0;line-height:1.35}
 .dlg .x{all:unset;cursor:pointer;font-size:22px;line-height:1;padding:6px 10px;border-radius:10px;background:var(--surface-2)}
 .dlg .x:focus-visible{outline:2px solid #fff}
 .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .facts div{background:var(--surface-2);border-radius:12px;padding:8px 10px}
-.facts small{display:block;color:var(--muted);font-size:12px}
-.facts b{font-size:15px}
-.dlg h4{font-size:14px;color:var(--muted);margin:4px 0 -4px;font-weight:500}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips span{background:var(--surface-2);border-radius:10px;padding:5px 9px;font-size:14px;display:inline-flex;align-items:center;gap:6px}
-.chips img{height:18px;width:18px;object-fit:contain}
-.chips em{font-style:normal;color:var(--muted);font-size:12px}
+.facts small{display:block;color:#B9BEC8;font-size:13px}
+.facts b{font-size:16px}
+.dlg p{font-size:16px;line-height:1.7}
+.dlg h4{font-size:15px;color:#C3C7CF;margin:6px 0 -2px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{background:var(--surface-2);border-radius:10px;padding:7px 11px;font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.chips img{height:20px;width:20px;object-fit:contain}
+.chips em{font-style:normal;color:#B9BEC8;font-size:13px}
 </style>
 <script data-goatcounter="https://lchanwoo05.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
