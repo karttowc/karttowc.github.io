@@ -2880,7 +2880,7 @@ function finishSeason(){
   // head to head
   let h2h=null;
   if(mate&&me.starts>0){let qW=0,qT=0,rW=0,rT=0;for(let i=0;i<races;i++){if(me.qi[i]==null||mate.qi[i]==null)continue;qT++;if(me.qi[i]<mate.qi[i])qW++;rT++;if(me.fp[i]<mate.fp[i])rW++}
-    h2h={q:[qW,qT-qW],r:[rW,rT-rW],mate:mate.no?`#${mate.no} ${mate.name}`:mate.name,tp:[me.pts,me.pts+mate.pts]}}
+    h2h={q:[qW,qT-qW],r:[rW,rT-rW],mate:mate.no?`#${mate.no} ${mate.name}`:mate.name,mk:oppKey(mate),tp:[me.pts,me.pts+mate.pts]}}
   // totals
   if(p.series==='F1'&&me.starts>0){const T=p.tot;T.starts+=me.starts;T.wins+=me.wins;T.podiums+=me.pod;T.poles+=me.poles;T.points+=me.pts;p.f1Teams[p.team.id]=(p.f1Teams[p.team.id]||0)+1}
   let titled=false;
@@ -2953,7 +2953,9 @@ function finishSeason(){
     if(sid==='FE'){const fl=Z.orders.filter(o=>o.fl==='me').length;if(fl)rec.fl=fl}
     if(sid==='SF'||sid==='GT3'){let qp=0;Z.orders.forEach(o=>{if(o.sf||o.dt){const i=o.q.indexOf('me');if(i>=0&&i<3)qp+=SF_QP[i]}});if(qp)rec.qpt=qp}
     if(sid==='WEC'&&A&&A.teams[0]&&A.teams[0].me)rec.mk=1;if(titled&&S.altPrev&&S.altPrev[sid]&&S.altPrev[sid].n!=='\u0001me'){rec.king=S.altPrev[sid].n;rec.kingK=S.altPrev[sid].k}}
-  rec.rv=rvRes;if(p.series==='F1'&&pos>1&&st[0]){rec.cp=st[0].pts;rec.cn=st[0].name}if(p.tcY===S.year)rec.tc=true;if(S.hunt&&S.hunt.y===S.year)rec.hunt=S.hunt.d;if(homeW)rec.homeW=homeW;if(yrNew.length)rec.yr=yrNew;if(awake)rec.awake=awake;
+  rec.rv=rvRes;if(p.series==='F1'&&pos>1&&st[0]){rec.cp=st[0].pts;rec.cn=st[0].name;rec.ck=oppKey(st[0])}
+  if(pos&&me.starts>0){const O=st.slice(Math.max(0,pos-3),pos+2).filter(e=>e!==me);if(mate&&!O.includes(mate))O.push(mate);// who I fought this season: ±2 in the standings and my teammate
+    const op=O.map(e=>{let a=0,b=0;me.fp.forEach((x,i)=>{const y=e.fp[i];if(x==null||y==null||(x>=99&&y>=99))return;if(x<y)a++;else b++});return[oppKey(e),e.name,a,b]}).filter(x=>x[2]+x[3]>0&&!x[1].includes('·'));if(op.length)rec.opp=op}if(p.tcY===S.year)rec.tc=true;if(S.hunt&&S.hunt.y===S.year)rec.hunt=S.hunt.d;if(homeW)rec.homeW=homeW;if(yrNew.length)rec.yr=yrNew;if(awake)rec.awake=awake;
   if(C.why0&&pos&&me.starts>0){const fin=me.fp.filter(x=>x&&x<99).sort((a,b)=>a-b),med=fin.length?fin[Math.floor(fin.length/2)]:fieldN,P=ptsTab(Z.orders[0]);
     const extra=me.dnf*(P[med-1]||0),myPts=me.pts+extra,rND=1+st.filter(e=>e!==me&&e.pts>myPts).length,W=C.why0;
     const r3a=W.r3a??W.r3;rec.why={r0:W.r0,drv:W.r0-W.r1,car:W.r1-W.r2,stam:W.r2-W.r3,adapt:W.r3-r3a,luck:r3a-rND,dnf:rND-pos,pos}}
@@ -4370,6 +4372,24 @@ function caseLine(R){const c=S.f1cases&&S.f1cases[R.year];if(!c||R.sid!=='F1'||R
   return pickFresh(L)}
 /* 실제 F1 최단 확정: 2002 슈마허, 6경기 남기고(2023 페르스타펜도 같은 6경기로 보는 곳이 많음) */
 const F1_CLINCH=6;
+/* rivals that grow on their own: the same teammate, the same champion, the same face around me in the standings */
+function oppKey(e){return/^a\d/.test(e.key)?'n:'+e.name:e.key}// generated field seats are per season, so those go by name
+function sameMate(a,b){const A=a&&a.h2h,B=b&&b.h2h;if(!A||!B)return false;return A.mk&&B.mk?A.mk===B.mk:A.mate===B.mate}
+function mateRun(R){const H=S.p.history,i=H.indexOf(R);if(i<0||!R.h2h)return null;let n=0;const q=[0,0],r=[0,0];
+  for(let j=i;j>=0&&sameMate(H[j],R);j--){const h=H[j].h2h;n++;q[0]+=h.q[0];q[1]+=h.q[1];r[0]+=h.r[0];r[1]+=h.r[1]}return n>=2?{n,q,r}:null}
+// F1 titles lost to the same driver in a row (I was in the top 3), counted back from season i
+function lostRun(H,i,k,cn){let n=0;for(let j=i;j>=0;j--){const h=H[j];if(!(h.sid==='F1'&&h.role==='race'&&h.pos>=2&&h.pos<=3&&h.cn&&(h.ck&&k?h.ck===k:h.cn===cn)))break;n++}return n}
+function titleRunLine(R){const H=S.p.history,i=H.indexOf(R);if(i<0||R.sid!=='F1'||R.role!=='race'||!R.pos)return'';
+  if(R.titled){const P=H[i-1];if(!P||!P.cn)return'';const n=lostRun(H,i-1,P.ck,P.cn);if(n<2)return'';
+    return pickFresh([`${n}년 연속 타이틀을 내줬던 ${jo(P.cn,'을','를')} 드디어 넘었어요.`,`${n}년 동안 앞을 막던 ${P.cn}, 올해는 내가 위였어요.`,`${P.cn}에게 ${n}번 내준 왕좌를 마침내 되찾았어요.`])}
+  if(R.pos>3||!R.cn)return'';const n=lostRun(H,i,R.ck,R.cn);if(n<2)return'';
+  return pickFresh([`${n}년 연속 ${R.cn}에게 타이틀을 내줬어요.`,`${n}년째 ${R.cn}에게 막혀 정상 문턱에서 멈췄어요.`,`${R.cn}의 벽, ${n}년째 넘지 못했어요.`])}
+// the career's biggest rival: the same face in my fights for the most seasons (3+)
+function bigRival(p){const M={};(p.history||[]).forEach(h=>(h.opp||[]).forEach(([k,n,a,b])=>{const m=M[k]||(M[k]={n,s:0,a:0,b:0,y0:h.year,y1:h.year});m.n=n;m.s++;m.a+=a;m.b+=b;m.y1=h.year}));
+  const r=Object.values(M).sort((x,y)=>y.s-x.s||(y.a+y.b)-(x.a+x.b))[0];return r&&r.s>=3?r:null}
+function rivalCard(){const r=bigRival(S.p);if(!r)return'';
+  return`<section class="card"><h3 class="h3">최대 라이벌</h3><div class="row"><span>${r.y0}–${r.y1} · ${r.s}시즌 경쟁</span><b style="font-size:18px">${esc(r.n)}</b></div>
+    <p class="muted" style="margin:0;font-size:14px">레이스 맞대결 <b style="color:var(--fg)">${r.a}:${r.b}</b> ${r.a>r.b?'· 내가 앞섬':r.a<r.b?'· 라이벌이 앞섬':'· 팽팽'}</p></section>`}
 function buildReact(R,x){
   const p=S.p,H=p.history,prev=H.length>1?H[H.length-2]:null,E=[],C=[];
   const name=p.name,Y=R.why,expP=Y?Math.max(1,Y.r0-Y.drv-Y.car-Y.stam-(Y.adapt||0)):null,diff=expP&&R.pos?expP-R.pos:0;
@@ -4388,6 +4408,7 @@ function buildReact(R,x){
   else if(R.mk&&R.pos)v+=` 팀은 제조사 타이틀을 따냈어요.`;
   if(R.clinch)v+=` ${R.clinch}라운드를 남기고 일찍 타이틀을 확정했어요.`+(R.sid==='F1'&&R.clinch>F1_CLINCH?' F1 역대 최단 확정 기록이에요.':R.sid==='F1'&&R.clinch===F1_CLINCH?' F1 역대 최단 확정 기록과 타이예요.':'');
   {const cl=caseLine(R);if(cl)v+=' '+cl}
+  {const tl=titleRunLine(R);if(tl)v+=' '+tl}
   // Ferrari fans (tifosi) notice only the good seasons
   if(R.sid==='F1'&&R.role==='race'&&R.tid==='ferrari'&&R.pos){const tp=R.h2h&&R.h2h.tp,ft=legTitles('ferrari',H.filter(h=>h.year<=R.year));
     const tf=R.titled&&ft>=3?`티포시에게 ${jo(name,'은','는')} 이미 전설이에요.`:R.titled?'티포시가 몬차를 붉게 물들였어요. 이탈리아가 새 영웅을 맞이했어요.':R.wins?`티포시의 붉은 깃발이 ${jo(name,'을','를')} 위해 휘날렸어요.`:R.podiums||tp&&tp[0]*2>tp[1]?`티포시가 ${name}의 이름을 연호하기 시작했어요.`:'';
@@ -4408,6 +4429,8 @@ function buildReact(R,x){
     else if(qs<=.2&&rs<=.3&&!R.first)t=`퀄리파잉 ${q[0]}:${q[1]}, 레이스 ${r[0]}:${r[1]}${pct}. ${m}에게 전부 밀린 건 뼈아파요.`;
     else if(!ahead)t=pick([`${jo(m,'이','가')} 퀄리파잉 ${q[1]}:${q[0]}, 레이스 ${r[1]}:${joRo(r[0])} 한발 앞섰어요. 아직 따라잡을 수 있는 차이예요.`,`팀 안 경쟁은 ${m} 쪽으로 기울었어요${ps!=null?` (내 포인트 비중 ${Math.round(ps*100)}%)`:''}.`]);
     else t=ahead?pick([`${jo(m,'을','를')} 근소하게 앞섰어요 (퀄리파잉 ${q[0]}:${q[1]}, 레이스 ${r[0]}:${r[1]}${pct}).`,`팀 안 경쟁은 내 쪽이 조금 앞섰어요 (퀄리파잉 ${q[0]}:${q[1]}, 레이스 ${r[0]}:${r[1]}).`]):`${jo(m,'과','와')} 팀 안 경쟁은 팽팽했어요 (퀄리파잉 ${q[0]}:${q[1]}, 레이스 ${r[0]}:${r[1]}).`;
+    const MR=mateRun(R);if(MR){const w=(MR.q[0]+MR.r[0])/Math.max(1,MR.q[0]+MR.q[1]+MR.r[0]+MR.r[1]),tot=`통산 퀄리파잉 ${MR.q[0]}:${MR.q[1]}, 레이스 ${MR.r[0]}:${MR.r[1]}`;
+      t+=' '+(MR.n>=3&&w<=.38?`${jo(m,'과','와')} ${MR.n}시즌째, 아직 벽을 못 넘었어요 (${tot}).`:MR.n>=3&&w>=.62?`${jo(m,'과','와')} ${MR.n}시즌째, 팀 안 우위를 지키고 있어요 (${tot}).`:`${jo(m,'과','와')} 함께한 지 ${MR.n}시즌째예요 (${tot}).`)}
     E.push(t)}
   else if(R.pos&&R.sid!=='F1'&&p.team&&p.team.tier){const tr=p.team.tier;
     if(tr==='bottom'&&R.pos<=R.field/2)E.push(pick(['하위팀 머신으로 이 순위면 드라이버 몫이 컸다는 뜻이에요.','약한 팀에서 거둔 성적이라 더 값져요.']));
@@ -5505,13 +5528,13 @@ function retiredView(){
     ${jrT.length?`<div class="tshelf jr">${jrT.map(j=>`<figure>${jrTrophy(j.series,40)}<figcaption>${esc(j.name)}<br>${j.year}</figcaption></figure>`).join('')}</div>`:''}
     ${raceW.length?`<div class="chips">${raceW.map(c=>`<span class="chip silver">${esc(c.name)} 우승 ${c.year}</span>`).join('')}</div>`:''}</section>`:'';
   if(arcS)return`<header class="top"><h1>커리어 결산</h1><button class="iconbtn" type="button" id="arcBack">닫기</button></header>
-  <section class="card"><div class="row"><span class="muted">${S.startYear}–${p.history.length?p.history.at(-1).year:S.year} · ${p.age}세 은퇴</span><b>${esc(p.name)}</b></div></section>${flagged(p)?`<section class="card"><p style="margin:0;line-height:1.6">${TAMP_MSG}</p></section>`:''}${similarCard(true)}${closestCard()}<section class="card"><div class="row"><span class="muted">통산 수익</span><b class="num" style="font-size:20px">${won(p.earn||0)}</b></div></section>
+  <section class="card"><div class="row"><span class="muted">${S.startYear}–${p.history.length?p.history.at(-1).year:S.year} · ${p.age}세 은퇴</span><b>${esc(p.name)}</b></div></section>${flagged(p)?`<section class="card"><p style="margin:0;line-height:1.6">${TAMP_MSG}</p></section>`:''}${similarCard(true)}${closestCard()}${rivalCard()}<section class="card"><div class="row"><span class="muted">통산 수익</span><b class="num" style="font-size:20px">${won(p.earn||0)}</b></div></section>
   <section class="card"><img class="cardimg" id="cardImg" alt="${esc(p.name)}의 커리어 카드">
     ${DL?'':'<p class="muted" style="margin:0;font-size:13px">이미지를 길게 눌러 저장할 수도 있어요.</p>'}
     <div class="grid2" style="grid-template-columns:1fr 1fr">${DL?'<button class="btn ghost" type="button" id="saveImg">이미지 저장</button>':''}<button class="btn ghost" type="button" id="shareBtn"${DL?'':' style="grid-column:1/-1"'}>공유하기</button></div>
     <button class="btn ghost" type="button" id="replayCer">은퇴식 보기</button>
   </section>${recordsBody()}`;
-  return`<header class="top"><h1>커리어 결산</h1><button class="iconbtn" type="button" id="toTitle">홈으로</button></header>${flagged(p)?`<section class="card"><p style="margin:0;line-height:1.6">${TAMP_MSG}</p>${TAMP_FB}</section>`:''}${similarCard(true)}${closestCard()}<section class="card"><div class="row"><span class="muted">통산 수익</span><b class="num" style="font-size:20px">${won(p.earn||0)}</b></div></section>
+  return`<header class="top"><h1>커리어 결산</h1><button class="iconbtn" type="button" id="toTitle">홈으로</button></header>${flagged(p)?`<section class="card"><p style="margin:0;line-height:1.6">${TAMP_MSG}</p>${TAMP_FB}</section>`:''}${similarCard(true)}${closestCard()}${rivalCard()}<section class="card"><div class="row"><span class="muted">통산 수익</span><b class="num" style="font-size:20px">${won(p.earn||0)}</b></div></section>
   <section class="card"><img class="cardimg" id="cardImg" alt="${esc(p.name)}의 커리어 카드">
     ${DL?'':'<p class="muted" style="margin:0;font-size:13px">이미지를 길게 눌러 저장할 수도 있어요.</p>'}
     <div class="grid2" style="grid-template-columns:1fr 1fr">${DL?'<button class="btn ghost" type="button" id="saveImg">이미지 저장</button>':''}<button class="btn ghost" type="button" id="shareBtn"${DL?'':' style="grid-column:1/-1"'}>공유하기</button></div>
@@ -5572,7 +5595,7 @@ function cerPage(i){const p=S.p,D=cerData(),T=p.tot,s=similarDriver();
         const sm=k=>A.reduce((a,h)=>a+(h[k]||0),0),lk=[...new Set(A.map(h=>h.lk))],nm=lk.length===1?(lk[0]==='WEC'?'WEC':lk[0]==='INDY'?'인디카':altDef(lk[0]).name):'다른 무대',big=p.challenges.filter(c=>c.res==='우승'&&(c.id==='LEMANS'||c.id==='INDY500')).length;
         return`<div class="cnum"><div class="gold"><b data-n="${A.filter(h=>h.titled).length}">0</b><span>${esc(nm)} 챔피언</span></div><div><b data-n="${sm('wins')}">0</b><span>${esc(nm)} 우승</span></div><div><b data-n="${sm('podiums')}">0</b><span>포디움</span></div><div${big?' class="gold"':''}><b data-n="${big}">0</b><span>르망·인디 500</span></div><div><b data-n="${sm('starts')}">0</b><span>출전</span></div><div><b data-n="${p.peak}">0</b><span>최고 OVR</span></div></div>`})()}
       ${p.jr.length||altTrophies().length||S.rival?`<div class="chips" style="justify-content:center">${p.jr.map(j=>`<span class="chip">${esc(j.name)} 챔피언</span>`).join('')}${altTrophies().map(j=>`<span class="chip silver">${esc(j.n)}</span>`).join('')}${S.rival?`<span class="chip">라이벌 ${esc(S.rival.name)} 맞대결 ${S.rival.h2h[0]}:${S.rival.h2h[1]}</span>`:''}</div>`:''}
-      ${b?`<div class="cbest"><span>최고의 시즌</span><b>${b.year} ${esc(b.series)}</b><em>${b.titled?'챔피언 · ':b.pos?b.pos+'위 · ':''}${b.wins}승 · 포디움 ${b.podiums}</em></div>`:''}</div>`}
+      ${b?`<div class="cbest"><span>최고의 시즌</span><b>${b.year} ${esc(b.series)}</b><em>${b.titled?'챔피언 · ':b.pos?b.pos+'위 · ':''}${b.wins}승 · 포디움 ${b.podiums}</em></div>`:''}${(r=>r?`<div class="cbest"><span>최대 라이벌</span><b>${esc(r.n)}</b><em>${r.y0}–${r.y1} · ${r.s}시즌 경쟁 · 맞대결 ${r.a}:${r.b}</em></div>`:'')(bigRival(p))}</div>`}
   if(i===3)return`<div class="cp c3"><div class="ck">THE TEAMS</div><h2>${D.teams.length?'함께한 F1 팀':'함께한 팀'}</h2>
       ${D.teams.length?`<div class="cteams">${D.teams.map(([id,n],j)=>`<div style="animation-delay:${.15+j*.15}s">${bigLogo(id,64)}<b>${esc(teamDef(id).name)}</b><span>${n}시즌</span></div>`).join('')}</div>
       <p>가장 오래 함께한 팀: ${esc(teamDef(D.teams[0][0]).name)} (${D.teams[0][1]}시즌)</p>${cerLegend()}`:

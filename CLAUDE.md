@@ -109,7 +109,7 @@ python3 tools/build.py && node --check build/game.js && node tools/test_render.j
 - 기록 삭제: 설정 '보낸 플레이 기록 삭제' → `logsheet.gs` `del(uid)`(키 없이, 무작위 ID라). 달 탭은 A열 남기고 B:E만 비움(`logs.py` 읽기 위치 안 밀리게). 지운 uid는 스크립트 속성 `d<uid>`, `logs.py`가 `?dels=1`로 받아 `play_logs.json`에서도 뺌. 의견으로 ID가 오면 `LOG_KEY=... python3 tools/logs.py --del UID`.
 - 방문 통계: GoatCounter(`lchanwoo05.goatcounter.com`) 스크립트를 `<head>`에 넣음. 방문자 수 추이·유입 경로·나라·기기는 거기 대시보드에서 본다. 로컬/file 실행은 자동 제외.
 - 랭킹(옛 명예의 전당): 은퇴 기록을 Supabase `ranking` 테이블에 올림(`rkPush`, 실패하면 다음 실행 때 다시), 전체 상위 100 `rkLoad`. 정렬 F1 월챔→F1 우승→다른 무대 트로피→포디움→주니어 챔피언→최고 OVR. 서버 쪽 check 제약으로 말 안 되는 숫자 거부, 욕설 이름 `badName`(막진 않고, 이름 정하고 다음 누를 때 랭킹 제외 토스트만).
-- 라이벌 제도는 **v0.18.0에서 제거**함(`S.rival`은 항상 null).
+- 라이벌 제도는 **v0.18.0에서 제거**함(`S.rival`은 항상 null, 카트부터 억지로 붙여 둔 라이벌이라 찬우가 뺌). 대신 v1.9.3-d10부터 저절로 생긴 구도만 짚음: 같은 팀메이트 2시즌+ 누적 맞대결 `mateRun`(전문가 분석 팀 안 경쟁 줄, `h2h.mk`), 같은 AI에게 F1 타이틀 2년+ 연속(나는 2~3위) `titleRunLine`(총평 끝, 끝내 이기면 '드디어 넘었어요'), 은퇴 '최대 라이벌' `bigRival`(시즌마다 순위표 ±2·팀메이트를 `rec.opp`에 저장, 3시즌+ 중 가장 많이 붙은 사람, 결산 `rivalCard`·은퇴식). 카트·F4·FRECA 상대는 매 시즌 새로 뽑혀서 이어지지 않음(F2·F3 실제 선수 풀부터 이어짐). WEC 다른 차(크루 이름)는 뺌.
 
 ## 내용 원칙
 
