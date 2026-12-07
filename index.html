@@ -6021,7 +6021,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.2-d11',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.2-d12',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
@@ -6559,7 +6559,11 @@ function showDecider(D,done){
 function enterGame(){title=false;titleAsk=false;render();window.scrollTo(0,0)}
 const root=document.getElementById('root'),tabsEl=document.getElementById('tabs');
 let rebSig='0';
-function render(){{const rs=JSON.stringify(S&&S.reb||0);if(rs!==rebSig){rebSig=rs;applyReb()}}
+/* 같은 시트(설정 등)를 다시 그릴 때 스크롤 위치 유지(v1.10.2-d12). 문자열 시트만, 설정 ↔ 새 커리어 확인은 같은 것으로 */
+const sheetGrp=x=>typeof x==='string'?(x==='confirm'?'menu':x):'';
+function render(){const g0=sheetGrp(sheet),c0=g0&&root.querySelector('#sheetBg>.card'),y0=c0?c0.scrollTop:0;render0();
+  if(y0&&g0===sheetGrp(sheet)){const c=root.querySelector('#sheetBg>.card');if(c)c.scrollTop=y0}}
+function render0(){{const rs=JSON.stringify(S&&S.reb||0);if(rs!==rebSig){rebSig=rs;applyReb()}}
   root.classList.toggle('bare',!!title);
   if(S&&S.p&&S.p.retired&&!arcS){hofAdd();arcAdd()}
   if(title){tabsEl.hidden=true;root.innerHTML=titleView()+(['fb','dev','notes','thx','prob'].includes(sheet)?sheetView():'');return}
@@ -6970,7 +6974,7 @@ root.addEventListener('click',e=>{
   if(id==='arcBack'){arcClose();return}
   if(id==='toTitle'){sheet=null;title=true;render();window.scrollTo(0,0);return}
   if(id==='closeSheet'){if(sheetBack){sheet=sheetBack;sheetBack=null;render();return}sheet=null;chain=false;evPick=null;render();return}
-  if(id==='askNew'){sheet='confirm';render();return}
+  if(id==='askNew'){sheet='confirm';render();const b=document.getElementById('sameNew');if(b)b.scrollIntoView({block:'nearest'});return}
   if(id==='cancelNew'){sheet='menu';render();return}
   /* 같은 드라이버로 바로(v1.10.2-d10): 이름·번호·국적·얼굴·슈트·헬멧·스타일 그대로, 드라이버 만들기 건너뜀 */
   if(id==='sameNew'&&S&&S.p){const p=S.p,st=B.styles.some(x=>x.id===p.style)?p.style:null;
