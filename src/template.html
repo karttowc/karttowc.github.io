@@ -412,6 +412,7 @@ label.lbl{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--
 .progrank{display:flex;align-items:baseline;gap:10px}
 .progrank b{font-family:var(--num);font-weight:700;font-size:64px;line-height:1}
 .feed{display:flex;flex-direction:column;gap:8px;margin-top:auto;max-height:38vh;overflow-y:auto}
+.prog #skipProg{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2;box-shadow:0 0 0 12px var(--bg),0 -10px 18px 10px var(--bg)}
 .feed div{background:var(--surface-2);border-radius:16px;padding:14px 16px;display:flex;gap:10px;align-items:center;font-size:15px}
 .feed div::before{content:"";width:22px;height:22px;border-radius:50%;flex:none;background:var(--good)}
 .feed div.gold::before{background:var(--gold)}.feed div.bad::before{background:var(--bad)}.feed div.blue::before{background:var(--accent)}
@@ -536,6 +537,11 @@ html,body{margin:0}
 .scene .flagrow{position:absolute;left:0;right:0;bottom:-14px;height:12px;background:conic-gradient(#fff 25%,#111 0 50%,#fff 0 75%,#111 0) 0 0/12px 12px;opacity:.9}
 .ttl .menu{width:100%;display:flex;flex-direction:column;gap:10px;margin-top:22px}
 .ttl .btn small{display:block;font-size:12px;font-weight:500;opacity:.8;margin-top:2px}
+.ttl .tico{display:flex;align-items:center;justify-content:center;gap:6px}
+.ttl .tico .ttro{height:32px;width:auto;margin:-6px 0}.ttl .tico .himg{width:26px;height:26px;object-fit:contain;image-rendering:pixelated}
+/* 낮은 화면(v1.9.3-d14): 글자·그림 크기는 그대로, 사이 간격만 줄여 메뉴가 한 화면에 */
+@media (max-height:780px){.ttl .in{padding-top:12px;gap:4px}.ttl.ban .in{padding-top:44px}.scene{margin:6px 0 4px calc(50% - 50vw)}
+ .ttl .menu{margin-top:8px;gap:8px}.ttl .menu .btn{padding-top:13px;padding-bottom:13px}.ttl .disc{padding-top:12px}}
 .ttl .disc{font-size:11px;color:#6B7290;text-align:center;margin:auto 0 0;padding-top:18px;line-height:1.5}
 .note{background:var(--surface-2);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
 .note summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer}
@@ -761,6 +767,12 @@ html,body{margin:0}
 .sumtop b{font-family:'Barlow Condensed',sans-serif;font-size:34px;line-height:1}.sumtop b i{font-style:normal;color:var(--dim);font-size:22px}.sumtop b em{font-style:normal;color:var(--accent)}
 .sumtop b.sm{font-size:22px}.sumtop .delta{font-size:13px}
 .hlchips{display:flex;flex-wrap:wrap;gap:6px}
+.duel{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.duel .dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}.duel .dh b{font-size:14px}.duel .dtip{font-size:12px;color:var(--muted);font-family:var(--num);display:flex;align-items:center;gap:5px}.duel .dsw{width:12px;height:3px;border-radius:2px}
+.duel svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.duel .dl{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:4px}.duel .dl i{width:14px;height:3px;border-radius:2px;flex:none}.duel .dl span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.duel .dl em{font-style:normal;color:var(--muted);font-family:var(--num);font-size:13px}
+.rvbars{margin-top:10px;display:grid;gap:5px}.rvbars div{display:grid;grid-template-columns:38px 1fr 40px;align-items:center;gap:8px;font-size:12px;color:var(--muted);font-family:var(--num)}
+.rvbars p{margin:0;display:flex;height:8px;gap:2px}.rvbars p i{display:block;height:100%;border-radius:2px}.rvbars p i:first-child{background:#3182F6}.rvbars p i:last-child{background:#E07A2E}.rvbars b{color:var(--fg);font-weight:500;text-align:right}.rvbars .rvk{display:flex;gap:14px;font-family:var(--body)}.rvk span{display:flex;align-items:center;gap:6px}.rvk i{width:12px;height:3px;border-radius:2px}
 .sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .sgh{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--dim)}.sgh em{font-style:normal;color:var(--accent)}
 .sg{background:#0A0B0D;border:1px solid #23262D;border-radius:10px;padding:7px 8px;display:grid;grid-template-columns:1fr auto;align-items:baseline;row-gap:1px}
@@ -886,6 +898,33 @@ const LGD={F4:{s:'F4',n:'이탈리아 F4',d:'F4 중 가장 치열한 무대',f1:
   F4ES:{s:'F4',n:'스페인 F4',d:'상대가 조금 약해요 · F1 팀 관심도는 덜 올라요',races:21,ai:-2,sc:.8,
     t:[['MP 모터스포츠','top'],['캄포스','top'],['로딘 모터스포츠','mid'],['GRS 팀','mid'],['몬라우 모터스포츠','bottom']],
     cal:{t:['에스토릴','스파','아라곤','나바라','발렌시아','헤레스','카탈루냐'],n:3}},
+  // French F4: one academy runs every car (FFSA), so all seats are equal; Alpine watches it
+  F4FR:{s:'F4',n:'프랑스 F4',d:'모두 같은 차(FFSA 아카데미) · 알핀이 지켜봐요',f1:['alpine'],races:21,ai:-1.5,sc:.85,
+    t:[['FFSA 아카데미','mid']],
+    cal:{t:['노가로','마니쿠르','르망 부가티','스파','레드농','폴 리카르','발드비엔'],n:3}},
+  // German F4: returns in 2027 with the DTM (the player reaches F4 in 2027 at the earliest); Audi and Mercedes watch it
+  F4DE:{s:'F4',n:'독일 F4',d:'DTM과 같이 열려요 · 아우디·메르세데스가 지켜봐요',f1:['audi','mercedes'],races:21,ai:-1,sc:.9,
+    t:[['반 아메르스포르트','top'],['US 레이싱','top'],['PHM 레이싱','mid'],['뮈케 모터스포츠','mid'],['R-ace GP','bottom']],
+    cal:{t:['오셔스레벤','라우지츠링','노리스링','뉘르부르크링','작센링','레드불링','호켄하임'],n:3}},
+  // Japan / US F4: first step of the home ladders; nx = the next-step league always among the step-up offers
+  F4JP:{s:'F4',n:'일본 F4',d:'일본 사다리 첫 계단 · 다음 단계 슈퍼포뮬러 라이츠 제안',f1:['astonmartin','haas'],races:14,ai:-1.5,sc:.8,nx:'SFL',
+    t:[['TGR-DC 레이싱 스쿨','top'],['HFDP 위드 B-Max','top'],['OTG 모터스포츠','mid'],['B-Max 엔지니어링','mid'],['드라고 코르세','bottom']],
+    cal:{t:['후지','스즈카','오토폴리스','스포츠랜드 SUGO','후지','모테기','스즈카'],n:2}},
+  F4US:{s:'F4',n:'미국 F4',d:'인디로 가는 사다리 첫 계단 · 다음 단계 인디 NXT 제안 · 캐딜락이 지켜봐요',f1:['cadillac'],races:15,ai:-2.5,sc:.6,nx:'NXT',
+    t:[['크로스링크 키위 모터스포츠','top'],['하우아니오','top'],['키위 모터스포츠','mid'],['벨로시티 레이싱','mid'],['퓨처 스타 레이싱','bottom']],
+    cal:{t:['NOLA 모터스포츠 파크','바버','미드오하이오','뉴저지 모터스포츠 파크','캐나디안 타이어 모터스포츠 파크'],n:3}},
+  // national kart championships: the first kart season of a player from that country (same field and strength as the European one,
+  // only the name and circuits change); a top-5 finish puts that country's F4 among the step-up offers (nxp)
+  KKOR:{s:'KART',n:'KARA 카팅 코리아 챔피언십',d:'내 나라 카트 대회',home:1,cal:{t:['인제스피디움 카트 센터','KIC 카트장','인제스피디움 카트 센터','파주 스피드파크'],n:2}},
+  KJPN:{s:'KART',n:'전일본 카트 선수권',d:'내 나라 카트 대회 · 5위 안이면 일본 F4 제안',home:1,nx:'F4JP',nxp:5,cal:{t:['모테기 카트 코스','스즈카 남코스','오토폴리스 카트','미즈나미 카트랜드'],n:2}},
+  KGBR:{s:'KART',n:'브리티시 카트 챔피언십',d:'내 나라 카트 대회 · 5위 안이면 영국 F4 제안',home:1,nx:'F4UK',nxp:5,cal:{t:['PFI','휠턴 밀','라이데일','래스톤'],n:2}},
+  KITA:{s:'KART',n:'ACI 카팅 이탈리아 챔피언십',d:'내 나라 카트 대회 · 5위 안이면 이탈리아 F4 제안',home:1,nx:'F4',nxp:5,cal:{t:['라 코니에라','로나토','사르노','카스텔레토'],n:2}},
+  KGER:{s:'KART',n:'독일 카트 마이스터샤프트',d:'내 나라 카트 대회 · 5위 안이면 독일 F4 제안',home:1,nx:'F4DE',nxp:5,cal:{t:['케르펜','바커스도르프','암핑','오셔스레벤'],n:2}},
+  KFRA:{s:'KART',n:'프랑스 카팅 챔피언십',d:'내 나라 카트 대회 · 5위 안이면 프랑스 F4 제안',home:1,nx:'F4FR',nxp:5,cal:{t:['르망 알랭 프로스트','앙제르빌','살봉','발랑스'],n:2}},
+  KESP:{s:'KART',n:'스페인 카팅 챔피언십',d:'내 나라 카트 대회 · 5위 안이면 스페인 F4 제안',home:1,nx:'F4ES',nxp:5,cal:{t:['수에라','발렌시아','캄피요스','알카니스'],n:2}},
+  KNED:{s:'KART',n:'네덜란드 카트 챔피언십',d:'내 나라 카트 대회',home:1,cal:{t:['베르헴','에먼','스피크니서','헬몬트'],n:2}},
+  KBRA:{s:'KART',n:'브라질 카트 챔피언십',d:'내 나라 카트 대회',home:1,cal:{t:['그란자 비아나','인테를라고스 카트','브라질리아','쿠리치바'],n:2}},
+  KUSA:{s:'KART',n:'SKUSA 프로 투어',d:'내 나라 카트 대회 · 5위 안이면 미국 F4 제안',home:1,nx:'F4US',nxp:5,cal:{t:['NOLA 모터스포츠 파크','뉴캐슬 모터스포츠 파크','라스베이거스','샬럿'],n:2}},
   FRECA:{s:'FRECA',n:'포뮬러 리저널 유럽',d:'F1 아카데미가 가장 많이 지켜보는 무대'},
   EFO:{s:'FRECA',n:'유로포뮬러 오픈',d:'F3와 같은 급의 차 · F3 첫 시즌 적응 없음',races:24,field:16,ai:-1.5,sc:.85,f3:1,
     t:[['모토파크','top'],['반 아메르스포르트','top'],['RP 모터스포츠','mid'],['BVM 레이싱','mid'],['드라이벡스','bottom']],
@@ -895,10 +934,10 @@ const LGD={F4:{s:'F4',n:'이탈리아 F4',d:'F4 중 가장 치열한 무대',f1:
     cal:{t:['스즈카','오토폴리스','스포츠랜드 SUGO','후지','오카야마','모테기'],n:3}},
   // Indy NXT: the American ladder's last step (F3-class field). Youngsters pick it at the FRECA step;
   // F3/F2 drivers stuck in the middle can switch to it (age up to 25). Top 3 -> IndyCar offer
-  NXT:{s:'FRECA',n:'인디 NXT',d:'인디카로 가는 미국 사다리 · 3위 안이면 인디카 제안',races:14,field:18,ai:3,sc:.6,ind:1,age:[16,25],
+  NXT:{s:'FRECA',n:'인디 NXT',d:'인디카로 가는 미국 사다리 · 3위 안이면 인디카 제안 · 캐딜락이 지켜봐요',f1:['cadillac'],races:14,field:18,ai:3,sc:.6,ind:1,age:[16,25],
     t:[['안드레티 글로벌','top'],['HMD 모터스포츠','top'],['아벨 모터스포츠','mid'],['케이프 모터스포츠','mid'],['턴 3 모터스포츠','bottom']],
     cal:{t:['세인트피터즈버그','바버','바버','인디애나폴리스 로드','디트로이트','디트로이트','로드 아메리카','미드오하이오','아이오와','포틀랜드','라구나 세카','밀워키','밀워키','내슈빌'],n:1}}};
-const LG_OF={F4:['F4','F4UK','F4ES'],FRECA:['FRECA','EFO','SFL','NXT']};
+const LG_OF={KART:['KART','KKOR','KJPN','KGBR','KITA','KGER','KFRA','KESP','KNED','KBRA','KUSA'],F4:['F4','F4UK','F4ES','F4FR','F4DE','F4JP','F4US'],FRECA:['FRECA','EFO','SFL','NXT']};
 // the player's league in this step (null outside F4/FRECA); old saves without p.lg are in the default league
 const lgOf=p=>LG_OF[p.series]?LGD[p.lg&&LGD[p.lg]&&LGD[p.lg].s===p.series?p.lg:LG_OF[p.series][0]]:null;
 const lgKey=p=>{const L=lgOf(p);return L?Object.keys(LGD).find(k=>LGD[k]===L):p.series==='ALT'?p.alt:p.series};
@@ -930,9 +969,36 @@ const NAME_POOL={
  ARG:{f:['산티아고','니콜라스','마티아스','이그나시오'],l:['곤살레스','로드리게스','페레스','디아스']},
  MEX:{f:['세바스티안','에밀리오','레오나르도','안드레스'],l:['에르난데스','마르티네스','토레스','라미레스']},
  FIN:{f:['미코','엘리아스','오토','에로','라우리'],l:['비르타넨','코르호넨','헤이키넨','마키넨']},
- CAN:{f:['리암','노아','에단','마티스'],l:['트랑블레','고티에','캠벨','로이']}
+ CAN:{f:['리암','노아','에단','마티스'],l:['트랑블레','고티에','캠벨','로이']},
+ AUT:{f:['루카스','다비트','토비아스','플로리안','시몬','파비안'],l:['그루버','후버','바우어','슈타이너','모저','호퍼']},
+ BEL:{f:['아르튀르','막심','윌럼','노아','토마','루이'],l:['얀선스','페이턴스','클라스','뒤퐁','르페브르','마르샬']},
+ HUN:{f:['벤체','도미니크','레벤테','마르톤','다니엘','아담'],l:['너지','코바치','토트','서보','호르바트','키시']},
+ SUI:{f:['루카','노엘','얀','레비','니코','파비오'],l:['마이어','켈러','브루너','바우만','프라이','짐머만']},
+ POR:{f:['주앙','티아구','디오구','미겔','페드루','안토니우'],l:['페레이라','코스타','마르틴스','소자','카르발류','로드리게스']},
+ CZE:{f:['야쿠프','얀','토마시','마테이','페트르','다비트'],l:['노바크','스보보다','드보르자크','체르니','프로하스카','쿠체라']},
+ EST:{f:['카스파르','마르쿠스','라스무스','시모','오토','로베르트'],l:['탐','사르','세프','카스크','랑','파울']},
+ CHI:{f:['벤하민','마티아스','비센테','아구스틴','토마스','호아킨'],l:['곤살레스','무뇨스','로하스','디아스','소토','콘트레라스']},
+ RSA:{f:['켈런','루크','타일러','조던','에단','다니엘'],l:['보타','판데르메르베','스미트','뒤플레시','반스','니콜스']},
+ MAS:{f:['아이만','하피즈','아디브','다니시','이르판','하이칼'],l:['자파르','라자크','이스마일','하산','오스만','라흐만']},
+ INA:{f:['리오','안디','부디','라마','디마스','아리오'],l:['하리안토','수산토','위자야','프라타마','구나완','세티아완']},
+ PHI:{f:['미겔','라파','조슈아','마르코','카를로','파올로'],l:['산토스','레예스','크루스','바우티스타','멘도사','가르시아']},
+ VIE:{f:['반 안','득 민','꽝 후이','타인 롱','민 투안','호앙 남'],l:['응우옌','쩐','레','팜','호앙','당'],rev:true},
+ TPE:{f:['자하오','청언','보위','관팅','쥔제','이천'],l:['천','린','황','장','리','왕'],kor:true},
+ MON:{f:['샤를','아르튀르','루이','위고','마티아스','로랑'],l:['베르나르','보리니','로시','팔메로','드보','마리오티']},
+ NZL:{f:['리엄','해리슨','올리버','캘럼','제이크','브로디'],l:['톰슨','앤더슨','캠벨','헌트','본드','스튜어트']},
+ THA:{f:['아논','니티','차이','타나','피차','솜차이'],l:['스리차이','분마','차이야','통디','캄싱','수완']},
+ PAR:{f:['호아킨','마티아스','세바스티안','디에고','브루노','루카스'],l:['곤살레스','베니테스','로페스','마르티네스','비야르','오르티스']},
+ BUL:{f:['게오르기','니콜라이','이반','디미타르','스테판','마르틴'],l:['이바노프','페트로프','디미트로프','게오르기예프','니콜로프','스토야노프']},
+ SWE:{f:['오스카르','루카스','빌헬름','엘리아스','후고','악셀'],l:['요한손','칼손','닐손','에릭손','라르손','린드크비스트']},
+ POL:{f:['야쿠프','카롤','미하우','바르토시','필리프','마테우시'],l:['노바크','코발스키','비시니에프스키','카민스키','레반도프스키','지엘린스키']},
+ COL:{f:['후안','세바스티안','다니엘','안드레스','카밀로','산티아고'],l:['오소리오','로드리게스','가르시아','레스트레포','고메스','바르가스']},
+ NOR:{f:['라르스','에밀','마그누스','시구르','올레','아다르'],l:['한센','요한센','올센','라르센','안데르센','베르그']},
+ IRL:{f:['코너','션','시어런','패트릭','오신','달러'],l:['머피','오브라이언','켈리','월시','번','라이언']},
+ IND:{f:['아르준','라훌','카룬','비크람','아르얀','로한'],l:['샤르마','파텔','쿠마르','레디','메타','차우드리']},
+ DEN:{f:['마그누스','프레데리크','라스무스','미켈','에밀','크리스티안'],l:['한센','라스무센','옌센','페데르센','닐센','크리스텐센']},
+ SRI:{f:['아샨','니말','루완','차민다','카순','디네시'],l:['페레라','실바','페르난도','디아스','멘디스','자야수리야']}
 };
-const genName=nat=>{const P=NAME_POOL[nat]||NAME_POOL[pick(Object.keys(NAME_POOL))];return P.kor?pick(P.l)+pick(P.f):pick(P.f)+' '+pick(P.l)};
+const genName=nat=>{const P=NAME_POOL[nat]||NAME_POOL[pick(Object.keys(NAME_POOL))];return P.kor?pick(P.l)+pick(P.f):P.rev?pick(P.l)+' '+pick(P.f):pick(P.f)+' '+pick(P.l)};
 
 function styleStats(base,styleId){
   const bias=B.styles.find(s=>s.id===styleId).bias;
@@ -972,15 +1038,22 @@ function acOf(teamId){return K.academies.find(a=>a.teams.includes(teamId))}
 function scoutInit(p){const sc={},base=clamp((ovrOf(p.stats)-50)*2,0,60);S.teams.forEach(t=>sc[t.id]=clamp(Math.round(base*.6+ri(0,12)),0,100));
   if(p.academy){const a=K.academies.find(x=>x.id===p.academy);if(a)a.teams.forEach(id=>sc[id]=Math.max(sc[id],62))}
   p.scout=sc;p.scoutD={};p.scoutM={}}
+const SF=B.career.scout_fit,fitOf=(p,id)=>{p.scFit=p.scFit||{};if(p.scFit[id]==null)p.scFit[id]=Math.round(rnd(SF.min,SF.max)*100)/100;return p.scFit[id]};
 function scoutUpdate(pos,field,titled,ev){const p=S.p;if(!p.scout)scoutInit(p);
   const perf=pos?Math.min(1,1-(pos-1)/Math.max(1,field-1)+(S.last&&S.last.rec&&S.last.rec.first?.06:0)):.15,W=SC_W[p.series]||.6,ageAdv=clamp((TYP_AGE[p.series]||20)-p.age,-3,3),tal=(p.potential-78)/7;
   const inF1=p.series==='F1'&&p.role==='race',myM=inF1?teamDef(p.team.id).machine:0,myAc=p.academy?K.academies.find(a=>a.id===p.academy):null,LGs=(lgOf(p)||{}).sc||1,LGf=(lgOf(p)||{}).f1||[];
+  // F4/FRECA-step leagues tied to F1 teams: a top-3 (Super Formula Lights: top-2) finish there gets those teams' eye straight away
+  const LK=B.career.lg_link,lgHit=(p.series==='F4'||p.series==='FRECA')&&LGf.length&&pos&&pos<=(LK.top_lg[lgKey(p)]||LK.top);
+  if(lgHit)ev.push(`${jo(LGf.map(id=>teamDef(id).name).join('·'),'이','가')} ${(lgOf(p)||{}).n} 성적을 눈여겨봐요 (관심도 +${LK.add})`);
   p.scoutD={};const rsv=p.series==='F1'&&p.role==='reserve'&&p.team,rr=(S.last&&S.last.rec)||{};
   S.teams.forEach(tm=>{if(inF1&&tm.id===p.team.id)return;
     let d;const jrChamp=titled&&(p.series==='F2'?20:p.series==='F3'?8:p.series==='ALT'&&(p.alt==='SF'||p.alt==='FE')&&p.age<=29&&!p.debutYear?22:0);
     if(inF1){const rank=S.teams.filter(x=>x.machine>myM).length,exp=rank*2+1.5,over=pos?(exp-pos)/field:-.3;
       d=over*45+(perf-.5)*10+ageAdv*1.5+tal*1.5+(titled?10:0)+gauss()*3-2}
     else{d=(perf-.5)*36*W+ageAdv*3+tal*3+(titled?8:0)+jrChamp+gauss()*3;if(d>0)d*=LGs*(LGf.includes(tm.id)?1.3:1)}
+    // each team has its own hidden taste for me (set once per career), and top teams are always pickier, so a strong season no longer pushes every team to 100 (before an F1 race seat; in F1 it works as before)
+    if(d>0&&!inF1)d*=fitOf(p,tm.id)*(tm.tier==='top'?SF.top:1);
+    if(lgHit&&LGf.includes(tm.id))d+=LK.add;
     if(tm.tier==='top'&&perf<.75)d-=3;if(tm.tier==='bottom')d+=1;
     if(p.series==='ALT'&&p.team&&p.team.f1===tm.id)d+=4+Math.max(0,perf-.5)*16;
     if(tm.id==='redbull'||tm.id==='racingbulls')d*=1.5;
@@ -992,7 +1065,7 @@ function scoutUpdate(pos,field,titled,ev){const p=S.p;if(!p.scout)scoutInit(p);
     if(rsv){const R=B.career.reserve_scout,pt=rr.points||0;
       if(tm.id===p.team.id){if(rr.starts)d+=R.sub+Math.min(R.max,pt*R.per_pt)}
       else if(pt>0)d+=Math.min(R.other_max,pt*R.other_per_pt)}
-    const v0=p.scout[tm.id]||0,v=clamp(Math.round(v0+d),0,100);p.scout[tm.id]=v;p.scoutD[tm.id]=v-v0;
+    const v0=p.scout[tm.id]||0;if(d>0&&!inF1)d*=clamp((100-v0)/SF.soft,SF.floor,1);const v=clamp(Math.round(v0+d),0,100);p.scout[tm.id]=v;p.scoutD[tm.id]=v-v0;
     const M=p.scoutM[tm.id]||0;
     if(v>=40&&M<40&&!inF1){p.scoutM[tm.id]=40;ev.push(`${jo(tm.name,'이','가')} 당신을 지켜보기 시작했어요 (관심도 ${v})`)}
     if(v>=60&&M<60){p.scoutM[tm.id]=60;ev.push(`${tm.name}의 관심이 뜨거워요! (관심도 ${v})`)}
@@ -1147,9 +1220,9 @@ function newGame(o){
   const pot=Math.round(clamp(B.driver.potential.mean+gauss()*B.driver.potential.sd,B.driver.potential.min,B.driver.potential.max));
   S={v:1,startYear:K.start_year,year:K.start_year,phase:'ready',train:'focus',prog:STYLE_PROG[o.style]||'craft',progYear:K.start_year,progFree:'first',
     teams:K.teams.map(t=>({id:t.id,name:t.name,short:t.short,color:t.color,machine:t.machine_2026,tier:t.tier})),
-    f1:K.drivers.map(d=>({id:d.id,name:d.name,nationality:d.nationality,age:K.start_year-d.birth_year,team:d.team,style:d.style,potential:d.potential,stats:{...d.stats}})),
+    f1:K.drivers.map(d=>({id:d.id,name:d.name,nationality:d.nationality,age:K.start_year-d.birth_year,team:d.team,style:d.style,potential:d.potential,stats:{...d.stats}})),bench:benchInit(),
     p:{name:o.name,num:o.num,nat:o.nat,avatar:o.avatar??avDefault(o.nat),helmet:o.helmet,style:o.style,stats:{...o.stats},potential:Math.max(pot,ovrOf(o.stats)+15),focus:[...progDef(STYLE_PROG[o.style]).st],
-      age:B.driver.start_age,series:'KART',team:{name:'파크 레이싱',tier:'mid'},role:'race',academy:null,academyBad:0,rep:50,sl:[],
+      age:B.driver.start_age,series:'KART',lg:LGD['K'+o.nat]?'K'+o.nat:null,team:{name:'파크 레이싱',tier:'mid'},role:'race',academy:null,academyBad:0,rep:50,sl:[],
       seriesSeasons:1,f2Seasons:0,noSeat:0,alt:null,
       tot:{starts:0,wins:0,podiums:0,poles:0,points:0,titles:0},jr:[],alts:[],f1Teams:{},peak:ovrOf(o.stats),debutYear:null,history:[],retired:false,fans:5,morale:80,rep:10,repBonus:0,val:0,valPeak:0,challenges:[],monaco:false},
     last:null,offers:[],events:[],challenge:null,news:null};
@@ -1204,9 +1277,13 @@ function updateMachines(ev){
       const h=HM&&HM[t.id];if(h&&HP){const[a,b]=B.machine.tiers[h];t.machine+=((a+b)/2-t.machine)*HP}
       t.machine+=rnd(-w,w)})}
   // keep the grid shape: 4 top, 3 mid, rest bottom, values rescaled into each tier band by order
-  const ts=[...S.teams].sort((a,b)=>b.machine-a.machine);let i=0;
+  const ts=[...S.teams].sort((a,b)=>b.machine-a.machine),HM0=B.machine.home;let i=0;
   // a top team falls one tier at most (top_max_drop 1): swap it up with the slowest mid team that wasn't top
   if(MR.top_max_drop===1)for(let k=7;k<ts.length;k++)if(before[ts[k].id]==='top'){let j=6;while(j>=4&&before[ts[j].id]==='top')j--;if(j<4)break;[ts[j],ts[k]]=[ts[k],ts[j]]}
+  // the big four (home 'top': budget, factory) never sink below the midfield: swap up with the slowest team in the top seven that isn't one of them
+  if(B.machine.home_floor&&HM0)for(let k=7;k<ts.length;k++)if(HM0[ts[k].id]==='top'){let j=6;while(j>=0&&HM0[ts[j].id]==='top')j--;if(j<0)break;[ts[j],ts[k]]=[ts[k],ts[j]]}
+  // after the swaps, order each band by speed again so the rescale below keeps every car inside its band
+  [[0,4],[4,7],[7,ts.length]].forEach(([a,b])=>ts.splice(a,b-a,...ts.slice(a,b).sort((x,y)=>y.machine-x.machine)));
   for(const[tier,cnt]of[['top',4],['mid',3],['bottom',ts.length-7]]){
     const[a,b]=B.machine.tiers[tier],g=ts.slice(i,i+cnt),hi=g[0].machine,lo=g.at(-1).machine;
     g.forEach(t=>{t.tier=tier;t.machine=r1(hi!==lo?a+(t.machine-lo)/(hi-lo)*(b-a):(a+b)/2)});i+=cnt;
@@ -1231,9 +1308,12 @@ function updateMachines(ev){
   // a top team falling or a team breaking into the top four is a headline; mid <-> bottom stays a plain line
   const moves=[];
   S.teams.forEach(t=>{if(t.tier!==before[t.id]){
-    const up=['bottom','mid','top'].indexOf(t.tier)>['bottom','mid','top'].indexOf(before[t.id]),n=t.name;
-    const h=before[t.id]==='top'?pick([`충격! ${n}, 머신 부진에 중위권 추락`,`${n} 휘청… 상위권에서 중위권으로 추락`,`이변! ${n}, 신차 부진 속 중위권 추락`,`${n}의 몰락? 머신 부진으로 중위권 추락`])
-      :t.tier==='top'?pick([`돌풍! ${n}, 상위권 진입`,`${n}의 반란, 상위권으로 도약`,`이변! ${jo(n,'이','가')} 빅팀들과 어깨 나란히… 상위권 진입`,`${n}, 비시즌 대약진으로 상위권 도약`])
+    const up=['bottom','mid','top'].indexOf(t.tier)>['bottom','mid','top'].indexOf(before[t.id]),n=t.name,big=(B.machine.home||{})[t.id]==='top';
+    // 빅팀(2026 상위 팀)은 올라오면 '복귀', 원래 중하위 팀은 '이변'. 떨어질 때는 반대로 빅팀만 '충격'
+    const h=before[t.id]==='top'?(big?pick([`충격! ${n}, 머신 부진에 중위권 추락`,`${n} 휘청… 상위권에서 중위권으로 추락`,`이변! ${n}, 신차 부진 속 중위권 추락`,`${n}의 몰락? 머신 부진으로 중위권 추락`])
+        :pick([`${n}, 반짝 돌풍 끝… 다시 중위권으로`,`${n}, 상위권 지키지 못하고 중위권으로`,`${n}의 돌풍 주춤, 중위권으로 내려가`]))
+      :t.tier==='top'?(big?pick([`${n} 부활… 다시 상위권으로`,`${n}, 상위권 복귀`,`제자리 찾은 ${n}, 다시 우승 경쟁`,`${n}, 부진 털고 상위권 복귀`])
+        :pick([`돌풍! ${n}, 상위권 진입`,`${n}의 반란, 상위권으로 도약`,`이변! ${jo(n,'이','가')} 빅팀들과 어깨 나란히… 상위권 진입`,`${n}, 비시즌 대약진으로 상위권 도약`]))
       :`${jo(n,'이','가')} ${TIER_LBL[t.tier].replace('팀','권')}으로 ${up?'올라섰어요':'내려갔어요'}.`;
     moves.push({id:t.id,from:before[t.id],to:t.tier,h});ev.push(h)}});
   return moves;
@@ -1400,7 +1480,7 @@ function finishSeason(){
    if(!fe){fe=S.f1.map(d=>{const t=teamDef(d.team);return entrant({key:d.id,name:d.name,team:t.short,teamId:t.id,color:t.color,car:t.machine,...fromStats(d.stats)})});simulate(fe,seriesDef('F1').races,null,F1W)}
    const fs=standingsOf(fe),cons={};f1st=fs;fe.forEach(e=>{cons[e.teamId]=(cons[e.teamId]||0)+e.pts});
    S.f1sum={year:S.year,champ:{name:fs[0].name,team:teamDef(fs[0].teamId).name,me:!!fs[0].isPlayer},
-     top:fs.slice(0,5).map(e=>({name:e.name,team:e.team,color:e.color,pts:e.pts,me:!!e.isPlayer})),
+     top:fs.slice(0,5).map(e=>({name:e.name,team:e.team,color:e.color,pts:e.pts,me:!!e.isPlayer})),all:fs.map(e=>({name:e.name,team:e.team,pts:e.pts,me:!!e.isPlayer})),
      cons:Object.entries(cons).sort((a,b)=>b[1]-a[1]).map(([id,pts])=>({id,name:teamDef(id).name,color:teamDef(id).color,pts}))}}
   altSeasons(Z,m);
   const pos=me.starts>0?st.indexOf(me)+1:null, fieldN=st.length;
@@ -1408,7 +1488,7 @@ function finishSeason(){
   // head to head
   let h2h=null;
   if(mate&&me.starts>0){let qW=0,qT=0,rW=0,rT=0;for(let i=0;i<races;i++){if(me.qi[i]==null||mate.qi[i]==null)continue;qT++;if(me.qi[i]<mate.qi[i])qW++;rT++;if(me.fp[i]<mate.fp[i])rW++}
-    h2h={q:[qW,qT-qW],r:[rW,rT-rW],mate:mate.no?`#${mate.no} ${mate.name}`:mate.name,tp:[me.pts,me.pts+mate.pts]}}
+    h2h={q:[qW,qT-qW],r:[rW,rT-rW],mate:mate.no?`#${mate.no} ${mate.name}`:mate.name,mk:oppKey(mate),tp:[me.pts,me.pts+mate.pts]}}
   // totals
   if(p.series==='F1'&&me.starts>0){const T=p.tot;T.starts+=me.starts;T.wins+=me.wins;T.podiums+=me.pod;T.poles+=me.poles;T.points+=me.pts;p.f1Teams[p.team.id]=(p.f1Teams[p.team.id]||0)+1}
   let titled=false;
@@ -1481,7 +1561,17 @@ function finishSeason(){
     if(sid==='FE'){const fl=Z.orders.filter(o=>o.fl==='me').length;if(fl)rec.fl=fl}
     if(sid==='SF'||sid==='GT3'){let qp=0;Z.orders.forEach(o=>{if(o.sf||o.dt){const i=o.q.indexOf('me');if(i>=0&&i<3)qp+=SF_QP[i]}});if(qp)rec.qpt=qp}
     if(sid==='WEC'&&A&&A.teams[0]&&A.teams[0].me)rec.mk=1;if(titled&&S.altPrev&&S.altPrev[sid]&&S.altPrev[sid].n!=='\u0001me'){rec.king=S.altPrev[sid].n;rec.kingK=S.altPrev[sid].k}}
-  rec.rv=rvRes;if(p.series==='F1'&&pos>1&&st[0]){rec.cp=st[0].pts;rec.cn=st[0].name}if(p.tcY===S.year)rec.tc=true;if(S.hunt&&S.hunt.y===S.year)rec.hunt=S.hunt.d;if(homeW)rec.homeW=homeW;if(yrNew.length)rec.yr=yrNew;if(awake)rec.awake=awake;
+  rec.rv=rvRes;if(p.series==='F1'&&pos>1&&st[0]){rec.cp=st[0].pts;rec.cn=st[0].name;rec.ck=oppKey(st[0])}
+  if(pos&&me.starts>0){const O=st.slice(Math.max(0,pos-3),pos+2).filter(e=>e!==me);if(mate&&!O.includes(mate))O.push(mate);// who I fought this season: ±2 in the standings and my teammate
+    const op=O.map(e=>{let a=0,b=0;me.fp.forEach((x,i)=>{const y=e.fp[i];if(x==null||y==null||(x>=99&&y>=99))return;if(x<y)a++;else b++});return[oppKey(e),e.name,a,b]}).filter(x=>x[2]+x[3]>0&&!x[1].includes('·'));if(op.length)rec.opp=op}
+  // '올해의 경쟁' chart: the closest points fights of the season (up to 2), running totals per round. 2nd only if we swapped places at some point
+  if(pos&&me.starts>0){const O=st.slice(Math.max(0,pos-3),pos+2).filter(e=>e!==me);if(mate&&!O.includes(mate))O.push(mate);if(p.series==='F1'&&st[0]&&st[0]!==me&&!O.includes(st[0]))O.push(st[0]);
+    const c=O.filter(e=>e.starts>0&&!String(e.name).includes('·')).sort((x,y)=>Math.abs(x.pts-me.pts)-Math.abs(y.pts-me.pts)||(y.pts>me.pts)-(x.pts>me.pts));
+    if(c.length){const T=Z.orders.map((o,r)=>tally(r)),run=k=>T.map(t=>t[k]?t[k].pts:0),my=run('me');
+      const crossed=v=>{let sg=0,ch=false;v.forEach((x,i)=>{const d=Math.sign(my[i]-x);if(!d)return;if(sg&&d!==sg)ch=true;sg=d});return ch};
+      const h2=e=>{let a=0,b=0;me.fp.forEach((x,i)=>{const y=e.fp[i];if(x==null||y==null||(x>=99&&y>=99))return;if(x<y)a++;else b++});return[a,b]};
+      const pk=[c[0]];if(c[1]&&crossed(run(c[1].key)))pk.push(c[1]);
+      rec.duel={m:my,o:pk.map(e=>{const[a,b]=h2(e);return{n:e.name,k:oppKey(e),t:e===mate?1:0,p:run(e.key),a,b}})}}}if(p.tcY===S.year)rec.tc=true;if(S.hunt&&S.hunt.y===S.year)rec.hunt=S.hunt.d;if(homeW)rec.homeW=homeW;if(yrNew.length)rec.yr=yrNew;if(awake)rec.awake=awake;
   if(C.why0&&pos&&me.starts>0){const fin=me.fp.filter(x=>x&&x<99).sort((a,b)=>a-b),med=fin.length?fin[Math.floor(fin.length/2)]:fieldN,P=ptsTab(Z.orders[0]);
     const extra=me.dnf*(P[med-1]||0),myPts=me.pts+extra,rND=1+st.filter(e=>e!==me&&e.pts>myPts).length,W=C.why0;
     const r3a=W.r3a??W.r3;rec.why={r0:W.r0,drv:W.r0-W.r1,car:W.r1-W.r2,stam:W.r2-W.r3,adapt:W.r3-r3a,luck:r3a-rND,dnf:rND-pos,pos}}
@@ -1553,21 +1643,26 @@ function grow(p,played,poor){
   return p.morale<SL.tired_below?'tired':!played&&!rsv?'norace':poor?'poor':'random';
 }
 
-function ageF1Grid(){
-  const keep=[];S.paddock=[];S.f1Out=[];S.seatFrom={};const gone=(d,w)=>(S.seatFrom[d.team]=S.seatFrom[d.team]||[]).push({n:d.name,w});
-  for(const d of S.f1){
+function ageAI(d){
     d.age++;let delta=0;
     if(d.age<24)delta=ri(1,3);else if(d.age<=28)delta=ri(0,1);else if(d.age<=32)delta=0;else if(d.age<=35)delta=-ri(0,2);else if(d.age<=38)delta=-ri(1,2);else delta=-ri(2,3);// same gentle aging as the player (growth_by_age)
     const o=ovrOf(d.stats);if(delta>0&&o+delta>d.potential)delta=Math.max(0,d.potential-o);
-    const AD=B.driver.age_decline_by_stat||{},VT=B.driver.veteran,vg=VT&&d.age>=VT.from&&d.age<=VT.to?VT.gain:null;STATS.forEach(k=>d.stats[k]=clamp(vg&&vg[k]?d.stats[k]+ri(...vg[k]):d.stats[k]+(delta<0?Math.round(delta*(AD[k]??1)):delta)+ri(-1,1),1,99));
+    const AD=B.driver.age_decline_by_stat||{},VT=B.driver.veteran,vg=VT&&d.age>=VT.from&&d.age<=VT.to?VT.gain:null;STATS.forEach(k=>d.stats[k]=clamp(vg&&vg[k]?d.stats[k]+ri(...vg[k]):d.stats[k]+(delta<0?Math.round(delta*(AD[k]??1)):delta)+ri(-1,1),1,99))}
+// real F1 drivers without a 2026 race seat (2026 reserves: 쓰노다 Red Bull, 두한 Haas, 저우 Cadillac). [id,name,nat,birth,ovr,pot,style,last F1 race season]
+const BENCH0=[['b01','유키 쓰노다','JPN',2000,79,81,'qualifier',2025],['b02','잭 두한','AUS',2003,75,80,'racer',2025],['b03','저우관위','CHN',1999,76,77,'manager',2024]];
+const benchInit=()=>BENCH0.map(([id,name,nationality,by,o,potential,style,outY])=>({id,name,nationality,age:K.start_year-by,team:null,style,potential,stats:styleStats(o,style),outY}));
+function ageF1Grid(){
+  const keep=[];S.paddock=[];S.f1Out=[];S.seatFrom={};const gone=(d,w)=>(S.seatFrom[d.team]=S.seatFrom[d.team]||[]).push({n:d.name,w});
+  for(const d of S.f1){
+    ageAI(d);
     const rc=B.career.retire_chance_by_age[String(Math.min(d.age,41))]||0;
     const tier=teamDef(d.team).tier;
     if(Math.random()<rc||d.age>=B.career.ai_max_age){S.paddock.push(`${d.name}, ${d.age}세에 은퇴 발표`);gone(d,'retire');continue}
     if(ovrOf(d.stats)<B.career.f1_seat_ovr[tier]-4){S.paddock.push(`${d.name}, ${teamDef(d.team).name} 시트를 잃어`);S.f1Out.push(d);gone(d,'out');continue}
-    if(Math.random()<(tier==='top'?.03:.09)){S.paddock.push(`${d.name}, ${jo(teamDef(d.team).name,'과','와')} 계약 만료로 결별`);S.f1Out.push(d);gone(d,'out');continue}
+    {const PW=B.career.f1_part_ways||{top:.03,other:.09};if(Math.random()<(tier==='top'?PW.top:PW.other)){S.paddock.push(`${d.name}, ${jo(teamDef(d.team).name,'과','와')} 계약 만료로 결별`);S.f1Out.push(d);gone(d,'out');continue}}
     keep.push(d);
   }
-  S.f1=keep;fixedMoves();
+  S.f1=keep;fixedMoves();(S.bench||[]).forEach(ageAI);
   // open seats stay open until the transfer market closes (filled in applyOffer)
   S.vacancies=[];
   for(const t of S.teams){for(let i=seatsTaken(t.id);i<2;i++){S.vacancies.push(t.id);S.paddock.push(`${t.name}, ${S.year+1} 시즌 시트 공석`)}}
@@ -1620,13 +1715,27 @@ function jrMove(){if(!S.jr)return;S.jrNews=[];
 }
 // F1 vacancies go to the best real F2 graduate first, then to generated rookies
 function newcomer(teamId){const c=(S.jr||[]).filter(d=>d.st==='on'&&d.series==='F2'&&ovrOf(d.stats)>=76).sort((a,b)=>ovrOf(b.stats)+(b.last&&b.last.pos<=3?3:0)-ovrOf(a.stats)-(a.last&&a.last.pos<=3?3:0))[0];
-  if(!c){const r=rookie(teamId),tn=teamDef(teamId).name,ro=ovrOf(r.stats),b=r.prodigy?null:(S.f1Out||[]).filter(d=>!d.toAlt&&!d.back&&d.team!==teamId&&/^[dj]\d/.test(d.id)&&ovrOf(d.stats)>=ro+3&&ovrOf(d.stats)<=88&&d.age<=32&&!S.f1.includes(d)).sort((a,b)=>Math.abs(ovrOf(a.stats)-ro-3)-Math.abs(ovrOf(b.stats)-ro-3))[0];
-    if(b){const from=teamDef(b.team).name;b.back=1;b.team=teamId;b.rookie=false;if(S.news&&S.news.heads)S.news.heads.push({t:`${b.name}, ${from}에서 ${joRo(tn)} 이적`,c:''});return b}
+  // a real driver who left F1 can come back (Hülkenberg, Albon, Magnussen): one a season, not to a top team
+  const CB=B.career.f1_comeback,T=teamDef(teamId);
+  if(CB&&T.tier!=='top'&&S.cbY!==S.year){const b=(S.bench||[]).filter(d=>!d.toAlt&&!S.f1.includes(d)&&d.team!==teamId&&S.year-d.outY<=CB.years&&d.age<=CB.max_age&&ovrOf(d.stats)>=B.career.f1_seat_ovr[T.tier]-CB.below&&(!c||ovrOf(d.stats)>=ovrOf(c.stats))).sort((a,b)=>ovrOf(b.stats)-ovrOf(a.stats))[0];
+    if(b&&Math.random()<CB.chance){S.cbY=S.year;S.bench=S.bench.filter(x=>x!==b);b.team=teamId;b.rookie=false;b.back=1;S.paddock=S.paddock||[];S.paddock.push(`${b.name}, ${joRo(T.name)} F1 복귀`);if(S.news&&S.news.heads)S.news.heads.push({t:`${b.name}, ${S.year-b.outY+1}년 만에 ${joRo(T.name)} F1 복귀`,c:''});return b}}
+  if(!c){const r=rookie(teamId),tn=teamDef(teamId).name,ro=ovrOf(r.stats),b=r.prodigy?null:(S.f1Out||[]).filter(d=>!d.toAlt&&!d.back&&d.team!==teamId&&/^[djb]\d/.test(d.id)&&ovrOf(d.stats)>=ro+3&&ovrOf(d.stats)<=88&&d.age<=32&&!S.f1.includes(d)).sort((a,b)=>Math.abs(ovrOf(a.stats)-ro-3)-Math.abs(ovrOf(b.stats)-ro-3))[0];
+    if(b){const from=teamDef(b.team).name;b.back=1;if(S.bench)S.bench=S.bench.filter(x=>x!==b);b.team=teamId;b.rookie=false;if(S.news&&S.news.heads)S.news.heads.push({t:`${b.name}, ${from}에서 ${joRo(tn)} 이적`,c:''});return b}
     return r}
   c.st='f1';
   if(S.news&&S.news.heads)S.news.heads.push({t:`${c.name}, F2를 거쳐 ${teamDef(teamId).name}에서 F1 데뷔`,c:''});
   return{id:c.id,name:c.name,nationality:c.nationality,birth_year:0,age:c.age,team:teamId,style:c.style,potential:c.potential,stats:{...c.stats},rookie:true,nm2:1}}
-function fillVacancies(){for(const t of S.teams)for(let i=seatsTaken(t.id);i<2;i++){const r=newcomer(t.id);S.f1.push(r);if(r.prodigy)S.p.rivalNote=`${r.name}, ${t.name}에서 데뷔하는 천재 신인`};S.vacancies=[]}
+// drivers who left F1 this year wait on the bench (unless they went to another series)
+function benchUpdate(){const CB=B.career.f1_comeback||{years:3,max_age:32};S.bench=S.bench||[];
+  for(const d of (S.f1Out||[]))if(!d.toAlt&&!S.f1.includes(d)&&!S.bench.includes(d)&&!S.bench.some(x=>x.id===d.id)){d.outY=S.year;S.bench.push(d)}
+  S.bench=S.bench.filter(d=>!d.toAlt&&!S.f1.includes(d)&&S.year-d.outY<=CB.years&&d.age<=CB.max_age)}
+// when the market closes a faster team fills its open seat from a slower team first (Hamilton → Ferrari, Sainz → Williams)
+function aiMoves(){const MV=B.career.f1_ai_move;if(!MV||S.mvY===S.year)return;S.mvY=S.year;const tried=new Set();let n=0,topN=0;
+  while(n<MV.max){const t=S.teams.filter(x=>!tried.has(x.id)&&seatsTaken(x.id)<2).sort((a,b)=>teamDef(b.id).machine-teamDef(a.id).machine)[0];if(!t)break;tried.add(t.id);
+    const T=teamDef(t.id),d=S.f1.filter(x=>x.id!=='rival'&&x.team!==t.id&&teamDef(x.team).machine<T.machine&&x.age<=MV.max_age&&ovrOf(x.stats)>=B.career.f1_seat_ovr[T.tier]).sort((a,b)=>ovrOf(b.stats)-ovrOf(a.stats))[0];
+    const top=T.tier==='top';if(!d||(top&&topN>=(MV.top_max??1))||Math.random()>=(top?MV.top_chance??MV.chance:MV.chance))continue;const from=teamDef(d.team).name;d.team=t.id;n++;if(top)topN++;// a top team signs a proven driver only now and then
+    S.paddock=S.paddock||[];S.paddock.push(`${d.name}, ${from}에서 ${joRo(T.name)} 이적`);if(S.news&&S.news.heads)S.news.heads.push({t:`${d.name}, ${from}에서 ${joRo(T.name)} 이적`,c:''})}}
+function fillVacancies(){benchUpdate();aiMoves();for(const t of S.teams)for(let i=seatsTaken(t.id);i<2;i++){const r=newcomer(t.id);S.f1.push(r);if(r.prodigy)S.p.rivalNote=`${r.name}, ${t.name}에서 데뷔하는 천재 신인`};S.vacancies=[]}
 // the defending F1 champion gets hunted: the strongest AI drivers move into the fastest cars
 // team leader: a race driver who stays (2nd season+) and beats the teammate feeds the development, the car leans a little better
 function teamLead(rec,ev){const L=B.career.team_lead,p=S.p;S.lead=null;if(!L||!rec||p.retired||rec.sid!=='F1'||rec.role!=='race'||!rec.tid||!rec.h2h)return;
@@ -1782,7 +1891,7 @@ const oldPen=()=>Math.max(0,S.p.age-B.career.old_seat_from+1)*B.career.old_seat_
 function f1SeatThr(t,c=seatCtx()){const p=S.p,ac=p.academy?K.academies.find(a=>a.id===p.academy):null,mine=ac&&ac.teams.includes(t.id);
   const resBonus=c.inF1Race?0:c.champF2?10:c.f2Top?5:c.altRet===2?B.career.alt_return.champ:c.altRet?B.career.alt_return.top3:0;
   const agePen=c.inF1Race?0:Math.max(0,p.age-B.career.debut_age_penalty_from+1)*B.career.debut_age_penalty_per_year*(c.altRet===2?.5:c.altRet?.75:1);
-  const si=scv(t.id);return oldPen()+B.career.f1_seat_ovr[t.tier]+(t.tier==='top'?B.career.f1_top_extra||0:0)+agePen+(c.inF1Race?0:(B.career.f1_debut_extra||0))-repAdj()-fanAdj(t)-(mine?3:0)-(si>=90?5:si>=80?3:si>=60?1:0)-resBonus-rsvBoost(t)}
+  const si=scv(t.id);return oldPen()+B.career.f1_seat_ovr[t.tier]+(t.tier==='top'?B.career.f1_top_extra||0:0)+agePen+(c.inF1Race?0:(B.career.f1_debut_extra||0))-repAdj()-fanAdj(t)-(mine?3:0)-(si>=80?5:si>=70?3:si>=50?1:0)-resBonus-rsvBoost(t)}
 // real 2026 teams in the other series; f1 = the F1 team they feed (same manufacturer or engine partner)
 const ALT_TEAMS={
  WEC:[{n:'토요타 가주 레이싱',tier:'top'},{n:'페라리 AF 코르세',tier:'top',f1:'ferrari'},{n:'캐딜락 팀 JOTA',tier:'mid',f1:'cadillac'},{n:'BMW 팀 WRT',tier:'mid'},{n:'푸조 토탈에너지',tier:'mid'},
@@ -1952,9 +2061,9 @@ function makeOffers(pos,field,h2h){
   if(p.age>=(vetAge||B.career.player_max_age))return[{kind:'retire',title:'은퇴',sub:'커리어를 마무리해요'}];
   const slOK=p.age>=B.super_licence.min_age&&(slPoints()>=B.super_licence.points_needed||altRet===2);
   const inJunior=ORDER.includes(p.series);
-  const juniorOffer=(series,tier,extra={})=>{const lg=LG_OF[series]?extra.lg||LG_OF[series][0]:null,t=jTeam(series,tier,lg);return{kind:'junior',series,lg,team:{name:t.name,tier:t.tier},
+  const juniorOffer=(series,tier,extra={})=>{const lg0=LG_OF[series]?extra.lg||LG_OF[series][0]:null,lg=LGD[lg0]?lg0:null,t=jTeam(series,tier,lg);return{kind:'junior',series,lg,team:{name:t.name,tier:t.tier},
     title:extra.title||t.name,sub:extra.sub||`${lg?LGD[lg].n:seriesDef(series).name} · ${TIER_LBL[t.tier]}`,tag:extra.tag,academy:extra.academy}};
-  const myLgK=lgOf(p)?lgKey(p):null,stepAge=p.series==='KART'&&B.career.kart_late?B.career.kart_late.max_age:(lgOf(p)&&lgOf(p).age||(seriesDef(p.series)||{}).age||[0,99])[1];
+  const homeK=lgOf(p)&&lgOf(p).home,myLgK=lgOf(p)&&!homeK?lgKey(p):null,stepAge=p.series==='KART'&&B.career.kart_late?B.career.kart_late.max_age:(lgOf(p)&&lgOf(p).age||(seriesDef(p.series)||{}).age||[0,99])[1];
   // came to Indy NXT from F3/F2: the European ladder is behind, only IndyCar (or other stages) ahead
   const nxtPivot=!!(lgOf(p)&&lgOf(p).ind&&p.history.some(h=>h.sid==='F3'||h.sid==='F2'));
   // junior ladder
@@ -1964,17 +2073,18 @@ function makeOffers(pos,field,h2h){
     if(pt&&p.rep>=80)pt=up(pt);
     const sponsor=p.fans>=25&&pt&&pt!=='top';if(sponsor)pt=up(pt);
     if(p.academy){pt=pt?up(pt):(r<=.66?'bottom':null)}
-    // F4 and FRECA: seats come from the leagues of the step. A top-10% season gets all three,
-    // otherwise two at random, leaning to leagues whose F1 teams already watch me
+    // F4 and FRECA: seats come from the leagues of the step. A top-10% season gets three,
+    // otherwise two, at random leaning to leagues whose F1 teams already watch me
     if(next&&pt&&!nxtPivot&&p.age>=seriesDef(next).age[0]){let L=LG_OF[next]||[null];
-      if(L.length>2&&r>.1){const w=lg=>1+Math.max(0,...(LGD[lg].f1||[]).map(scv))/50;L=[...L].map(lg=>({lg,k:Math.random()**(1/w(lg))})).sort((a,b)=>b.k-a.k).slice(0,2).map(x=>x.lg).sort((a,b)=>LG_OF[next].indexOf(a)-LG_OF[next].indexOf(b))}
+      const nL=r>.1?2:3;if(L.length>nL){const w=lg=>1+Math.max(0,...(LGD[lg].f1||[]).map(scv))/50;L=[...L].map(lg=>({lg,k:Math.random()**(1/w(lg))})).sort((a,b)=>b.k-a.k).slice(0,nL).map(x=>x.lg).sort((a,b)=>LG_OF[next].indexOf(a)-LG_OF[next].indexOf(b))}
+      {const L0=lgOf(p),nx=L0&&L0.nx;if(nx&&LG_OF[next].includes(nx)&&!L.includes(nx)&&(!L0.nxp||pos&&pos<=L0.nxp))L=[...L.slice(0,L.length-1),nx]}// home ladder: Japan F4 -> SFL, US F4 -> Indy NXT, home kart top 5 -> that country's F4
       L.forEach(lg=>o.push(juniorOffer(next,pt,{tag:sponsor?'승격 · 스폰서 지원':'승격',lg,lgd:1})))}
     if(next2&&!nxtPivot&&pos===1&&p.seriesSeasons===1&&p.age>=seriesDef(next2).age[0]-1)o.push(juniorOffer(next2,'top',{tag:'월반',sub:`${joRo(seriesDef(next2).name)} 한 단계 건너뛰기 · ${TIER_LBL.top}`}));
     // late from karts (Räikkönen, Button): a top-3 kart season at 16+ skips F4
     {const KL=B.career.kart_late;if(KL&&p.series==='KART'&&p.age>=KL.freca_from&&pos&&pos<=KL.freca_pos&&!o.some(x=>x.series==='FRECA'))o.push(juniorOffer('FRECA',pos===1?'mid':'bottom',{tag:'월반',sub:`${joRo(seriesDef('FRECA').name)} 바로 올라가기 · ${TIER_LBL[pos===1?'mid':'bottom']}`}))}
     const canStay=champF2?false:p.series==='F2'?p.f2Seasons<B.career.f2_max_seasons:p.age<=stepAge;
     if(!canStay)S.leaveNote=champF2?'F2 챔피언은 규정상 다음 시즌 F2에 나올 수 없어요. F1이나 다른 무대를 골라야 해요.':p.series==='F2'?`F2에서 뛸 수 있는 ${B.career.f2_max_seasons}시즌을 다 채웠어요. 이제 F2를 떠나야 해요.`:`나이 제한으로 ${serName(p)}에 더 남을 수 없어요. 다음 무대를 찾아야 해요.`;
-    if(canStay)o.push(juniorOffer(p.series,r<=.2?'top':r<=.5?'mid':'bottom',{tag:p.series==='F2'&&(p.f2Seasons>=2||p.age>=24)?'마지막 도전':'잔류',lg:myLgK}));
+    if(canStay)o.push(juniorOffer(p.series,r<=.2?'top':r<=.5?'mid':'bottom',{tag:p.series==='F2'&&(p.f2Seasons>=2||p.age>=24)?'마지막 도전':homeK?'유럽 무대 진출':'잔류',lg:myLgK}));
     // Super Formula Lights top 3: Super Formula teams call (the Japanese road to F1)
     if(lgOf(p)&&lgOf(p).sf&&pos&&pos<=3&&p.age>=18){const a=altDef('SF'),tm=altPick('SF',pos===1?'mid':'bottom')||altTeam('SF',pos===1?'mid':'bottom');
       if(a&&tm)o.push({kind:'alt',altId:'SF',tier:tm.tier,altTeam:tm.n,altF1:tm.f1||null,title:tm.n,sub:`${a.name} · ${TIER_LBL[tm.tier]}${tm.f1?` · ${teamDef(tm.f1).name} F1과 연결`:''}`,tag:'일본 루트'})}
@@ -2588,7 +2698,7 @@ const SLOGO=__SLOGO__;
 const AVATAR=__AVATAR__;
 const AVWIN=__AVWIN__;
 const HELMETS=__HELMETS__;
-const AV_NAT={KOR:11,JPN:7,CHN:5,THA:5,IND:2,SRI:2,BRA:2,ESP:2,ITA:2,MEX:2,ARG:2,COL:2,PAR:2,MON:10,FRA:10,GBR:8,IRL:6,NED:4,DEN:4,FIN:4,SWE:4,NOR:4,GER:1,POL:1,BUL:1,USA:0,CAN:0,AUS:0,NZL:0};
+const AV_NAT={KOR:11,JPN:7,CHN:5,THA:5,IND:2,SRI:2,BRA:2,ESP:2,ITA:2,MEX:2,ARG:2,COL:2,PAR:2,MON:10,FRA:10,GBR:8,IRL:6,NED:4,DEN:4,FIN:4,SWE:4,NOR:4,GER:1,POL:1,BUL:1,USA:0,CAN:0,AUS:0,NZL:0,AUT:1,BEL:10,HUN:1,SUI:1,POR:2,CZE:1,EST:4,CHI:2,RSA:0,MAS:5,INA:5,PHI:5,VIE:5,TPE:5};
 const avDefault=nat=>AV_NAT[nat]??0;
 /* avatar sprites: green suit -> helmet base, magenta stripes -> helmet sec (lightness kept). Cached per combo. */
 const AVIMG=[],AWIMG=[],AVC={};let spriteWait=false;
@@ -2665,7 +2775,7 @@ const trRatio=k=>JR_TR[k]||(k==='INDY'?.42:TROPHY[k]?.55:.42); // INDY base is w
 /* full-body trophy pose; size = figure height. Trophy sits behind the gloves so they look like they grip it */
 function avatarWin(i,h,size,k,num,floor){const th=Math.round(size*trRatio(k)),top=th-Math.round(size*.08);
   return`<div class="avwin" style="width:${Math.round(size*.62)}px;height:${size+top}px"><span class="awt">${trophyArt(k,th)}</span><img class="avfull" ${avAttr(i,h,true,num)} alt="" style="height:${size}px">${floor?floorHelm(h,Math.round(size*.24)):''}</div>`}
-function sLogo(sid,h=14){if(LGD[sid]&&LGD[sid].s==='F4')sid='F4';return SLOGO[sid]?`<img src="${SLOGO[sid]}" alt="" style="height:${h}px;width:auto;vertical-align:-2px;margin-right:6px">`:''}
+function sLogo(sid,h=14){if(LGD[sid]&&(LGD[sid].s==='F4'||LGD[sid].s==='KART'))sid=LGD[sid].s;return SLOGO[sid]?`<img src="${SLOGO[sid]}" alt="" style="height:${h}px;width:auto;vertical-align:-2px;margin-right:6px">`:''}
 const TROPHY_IMG={};for(const k in TROPHY){const i=new Image();i.src=TROPHY[k];TROPHY_IMG[k]=i}
 const LOGO_IMG={};K.teams.forEach(k=>{if(k.logo){const i=new Image();i.src=k.logo;LOGO_IMG[k.id]=i}});
 const kTeam=id=>K.teams.find(x=>x.id===id);
@@ -2879,6 +2989,25 @@ function caseLine(R){const c=S.f1cases&&S.f1cases[R.year];if(!c||R.sid!=='F1'||R
   return pickFresh(L)}
 /* 실제 F1 최단 확정: 2002 슈마허, 6경기 남기고(2023 페르스타펜도 같은 6경기로 보는 곳이 많음) */
 const F1_CLINCH=6;
+/* rivals that grow on their own: the same teammate, the same champion, the same face around me in the standings */
+function oppKey(e){return/^a\d/.test(e.key)?'n:'+e.name:e.key}// generated field seats are per season, so those go by name
+function sameMate(a,b){const A=a&&a.h2h,B=b&&b.h2h;if(!A||!B)return false;return A.mk&&B.mk?A.mk===B.mk:A.mate===B.mate}
+function mateRun(R){const H=S.p.history,i=H.indexOf(R);if(i<0||!R.h2h)return null;let n=0;const q=[0,0],r=[0,0];
+  for(let j=i;j>=0&&sameMate(H[j],R);j--){const h=H[j].h2h;n++;q[0]+=h.q[0];q[1]+=h.q[1];r[0]+=h.r[0];r[1]+=h.r[1]}return n>=2?{n,q,r}:null}
+// F1 titles lost to the same driver in a row (I was in the top 3), counted back from season i
+function lostRun(H,i,k,cn){let n=0;for(let j=i;j>=0;j--){const h=H[j];if(!(h.sid==='F1'&&h.role==='race'&&h.pos>=2&&h.pos<=3&&h.cn&&(h.ck&&k?h.ck===k:h.cn===cn)))break;n++}return n}
+function titleRunLine(R){const H=S.p.history,i=H.indexOf(R);if(i<0||R.sid!=='F1'||R.role!=='race'||!R.pos)return'';
+  if(R.titled){const P=H[i-1];if(!P||!P.cn)return'';const n=lostRun(H,i-1,P.ck,P.cn);if(n<2)return'';
+    return pickFresh([`${n}년 연속 타이틀을 내줬던 ${jo(P.cn,'을','를')} 드디어 넘었어요.`,`${n}년 동안 앞을 막던 ${P.cn}, 올해는 내가 위였어요.`,`${P.cn}에게 ${n}번 내준 왕좌를 마침내 되찾았어요.`])}
+  if(R.pos>3||!R.cn)return'';const n=lostRun(H,i,R.ck,R.cn);if(n<2)return'';
+  return pickFresh([`${n}년 연속 ${R.cn}에게 타이틀을 내줬어요.`,`${n}년째 ${R.cn}에게 막혀 정상 문턱에서 멈췄어요.`,`${R.cn}의 벽, ${n}년째 넘지 못했어요.`])}
+// the career's biggest rival: the same face in my fights for the most seasons (3+)
+function bigRival(p){const M={};(p.history||[]).forEach(h=>(h.opp||[]).forEach(([k,n,a,b])=>{const m=M[k]||(M[k]={n,s:0,a:0,b:0,y0:h.year,y1:h.year,ys:[]});m.n=n;m.s++;m.a+=a;m.b+=b;m.y1=h.year;m.ys.push([h.year,a,b])}));
+  const r=Object.values(M).sort((x,y)=>y.s-x.s||(y.a+y.b)-(x.a+x.b))[0];return r&&r.s>=3?r:null}
+function rivalCard(){const r=bigRival(S.p);if(!r)return'';
+  return`<section class="card"><h3 class="h3">최대 라이벌</h3><div class="row"><span>${r.y0}–${r.y1} · ${r.s}시즌 경쟁</span><b style="font-size:18px">${esc(r.n)}</b></div>
+    <p class="muted" style="margin:0;font-size:14px">레이스 맞대결 <b style="color:var(--fg)">${r.a}:${r.b}</b> ${r.a>r.b?'· 내가 앞섬':r.a<r.b?'· 라이벌이 앞섬':'· 팽팽'}</p>
+    <div class="rvbars" aria-label="시즌별 맞대결"><div class="rvk"><span><i style="background:#3182F6"></i>나</span><span><i style="background:#E07A2E"></i>${esc(r.n)}</span></div>${r.ys.map(([y,a,b])=>`<div><span>${y}</span><p><i style="flex:${a||.001}"></i><i style="flex:${b||.001}"></i></p><b>${a}:${b}</b></div>`).join('')}</div></section>`}
 function buildReact(R,x){
   const p=S.p,H=p.history,prev=H.length>1?H[H.length-2]:null,E=[],C=[];
   const name=p.name,Y=R.why,expP=Y?Math.max(1,Y.r0-Y.drv-Y.car-Y.stam-(Y.adapt||0)):null,diff=expP&&R.pos?expP-R.pos:0;
@@ -2897,6 +3026,11 @@ function buildReact(R,x){
   else if(R.mk&&R.pos)v+=` 팀은 제조사 타이틀을 따냈어요.`;
   if(R.clinch)v+=` ${R.clinch}라운드를 남기고 일찍 타이틀을 확정했어요.`+(R.sid==='F1'&&R.clinch>F1_CLINCH?' F1 역대 최단 확정 기록이에요.':R.sid==='F1'&&R.clinch===F1_CLINCH?' F1 역대 최단 확정 기록과 타이예요.':'');
   {const cl=caseLine(R);if(cl)v+=' '+cl}
+  {const tl=titleRunLine(R);if(tl)v+=' '+tl}
+  // Ferrari fans (tifosi) notice only the good seasons
+  if(R.sid==='F1'&&R.role==='race'&&R.tid==='ferrari'&&R.pos){const tp=R.h2h&&R.h2h.tp,ft=legTitles('ferrari',H.filter(h=>h.year<=R.year));
+    const tf=R.titled&&ft>=3?`티포시에게 ${jo(name,'은','는')} 이미 전설이에요.`:R.titled?'티포시가 몬차를 붉게 물들였어요. 이탈리아가 새 영웅을 맞이했어요.':R.wins?`티포시의 붉은 깃발이 ${jo(name,'을','를')} 위해 휘날렸어요.`:R.podiums||tp&&tp[0]*2>tp[1]?`티포시가 ${name}의 이름을 연호하기 시작했어요.`:'';
+    if(tf)v+=' '+tf}
   if(R.sid==='F1'&&R.hunt>=1.5&&R.pos){const T=p.history.filter(h=>h.sid==='F1'&&h.titled&&h.year<R.year).length;
     if(T>=(B.career.champ_hunt.vet_from||99))v+=' '+pickFresh([`통산 ${T}회 챔피언을 막으려고 패독 전체가 개발을 쏟아부었어요.`,`왕조를 끝내려는 라이벌들의 견제가 매서웠어요. 머신 우위가 ${R.hunt}만큼 줄어든 채 싸웠어요.`,`챔피언이 많아질수록 견제도 세져요. 올해는 모두가 ${name}의 차를 따라잡는 데 집중했어요.`,`${T}번의 타이틀이 만든 무게예요. 다른 팀들이 ${name} 하나를 보고 차를 만들었어요.`,`이길수록 표적이 돼요. 견제로 차의 우위가 ${R.hunt}만큼 깎인 시즌이었어요.`])}
   if(R.king)v+=` ${R.kingK}연패 중이던 ${R.king}의 시대를 끝낸 우승이에요.`;
@@ -2913,6 +3047,8 @@ function buildReact(R,x){
     else if(qs<=.2&&rs<=.3&&!R.first)t=`퀄리파잉 ${q[0]}:${q[1]}, 레이스 ${r[0]}:${r[1]}${pct}. ${m}에게 전부 밀린 건 뼈아파요.`;
     else if(!ahead)t=pick([`${jo(m,'이','가')} 퀄리파잉 ${q[1]}:${q[0]}, 레이스 ${r[1]}:${joRo(r[0])} 한발 앞섰어요. 아직 따라잡을 수 있는 차이예요.`,`팀 안 경쟁은 ${m} 쪽으로 기울었어요${ps!=null?` (내 포인트 비중 ${Math.round(ps*100)}%)`:''}.`]);
     else t=ahead?pick([`${jo(m,'을','를')} 근소하게 앞섰어요 (퀄리파잉 ${q[0]}:${q[1]}, 레이스 ${r[0]}:${r[1]}${pct}).`,`팀 안 경쟁은 내 쪽이 조금 앞섰어요 (퀄리파잉 ${q[0]}:${q[1]}, 레이스 ${r[0]}:${r[1]}).`]):`${jo(m,'과','와')} 팀 안 경쟁은 팽팽했어요 (퀄리파잉 ${q[0]}:${q[1]}, 레이스 ${r[0]}:${r[1]}).`;
+    const MR=mateRun(R);if(MR){const w=(MR.q[0]+MR.r[0])/Math.max(1,MR.q[0]+MR.q[1]+MR.r[0]+MR.r[1]),tot=`통산 퀄리파잉 ${MR.q[0]}:${MR.q[1]}, 레이스 ${MR.r[0]}:${MR.r[1]}`;
+      t+=' '+(MR.n>=3&&w<=.38?`${jo(m,'과','와')} ${MR.n}시즌째, 아직 벽을 못 넘었어요 (${tot}).`:MR.n>=3&&w>=.62?`${jo(m,'과','와')} ${MR.n}시즌째, 팀 안 우위를 지키고 있어요 (${tot}).`:`${jo(m,'과','와')} 함께한 지 ${MR.n}시즌째예요 (${tot}).`)}
     E.push(t)}
   else if(R.pos&&R.sid!=='F1'&&p.team&&p.team.tier){const tr=p.team.tier;
     if(tr==='bottom'&&R.pos<=R.field/2)E.push(pick(['하위팀 머신으로 이 순위면 드라이버 몫이 컸다는 뜻이에요.','약한 팀에서 거둔 성적이라 더 값져요.']));
@@ -3561,6 +3697,22 @@ function resultBoard(){
   if(so.pts==null){so.pts=R.points;so.h2=R.h2h||null}
   const V=R.rv;
   return`<section class="notice"><div class="flag"></div><div class="nb">${noticeTiles(so)}${V?`<div class="rvres ${V.ahead?'win':'lose'}"><span class="rvb">라이벌</span><span class="t"><b>${esc(V.name)}</b> · ${sLogo(V.lk,14)}${V.pos?'P'+V.pos:'-'}${V.field?'/'+V.field:''}</span><span class="r">${V.ahead?'내가 앞섬 ✓':'라이벌 승'} · ${V.h2h[0]}:${V.h2h[1]}</span></div>`:''}${S.last.standings&&S.last.standings.length?`<button class="nmore" type="button" data-sheet="stand">순위표 보기 <span>›</span></button>`:''}</div></section>`}
+// '올해의 경쟁': my running points vs up to 2 close rivals. colors checked for colour-blind separation on the dark card
+const DUEL_COL=['#3182F6','#E07A2E','#A078E8'];
+function duelChart(R){const D=R&&R.duel;if(!D||!D.o||!D.o.length||D.m.length<2)return'';
+  const L=[D.m,...D.o.map(o=>o.p)],N=D.m.length,mx=Math.max(1,...L.flat()),W=320,H=100,pl=28,pr=8,pt=6,pb=14,
+    X=i=>pl+(W-pl-pr)*i/(N-1),Y=v=>pt+(H-pt-pb)*(1-v/mx),st=mx>300?150:mx>120?60:mx>60?30:mx>30?15:10,g=[];
+  for(let v=0;v<=mx;v+=st)g.push(`<line x1="${pl}" x2="${W-pr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)" stroke-width="1"/><text x="${pl-5}" y="${(Y(v)+3.5).toFixed(1)}" text-anchor="end" fill="var(--dim)" font-size="10">${v}</text>`);
+  const path=(v,j)=>`<polyline points="${v.map((x,i)=>X(i).toFixed(1)+','+Y(x).toFixed(1)).join(' ')}" fill="none" stroke="${DUEL_COL[j]}" stroke-width="${j?2:2.5}" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(N-1).toFixed(1)}" cy="${Y(v[N-1]).toFixed(1)}" r="3.5" fill="${DUEL_COL[j]}" stroke="var(--surface)" stroke-width="2"/>`;
+  const me=D.m[N-1],row=(o,j)=>{const d=me-o.p[N-1];return`<div class="dl"><i style="background:${DUEL_COL[j+1]}"></i><span>${esc(o.n)}${o.t?' <em>팀메이트</em>':''}</span><em>${d?`최종 ${Math.abs(d)}점 ${d>0?'앞섬':'뒤짐'}`:'동점'} · 맞대결 ${o.a}:${o.b}</em></div>`};
+  return`<div class="duel" data-duel="1"><div class="dh"><b>올해의 경쟁</b><span class="dtip" id="dTip"><i class="dsw" style="background:${DUEL_COL[0]}"></i>나 ${me}점</span></div>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="올해의 경쟁 누적 포인트 그래프">${g.join('')}<text x="${pl}" y="${H-4}" fill="var(--dim)" font-size="10">R1</text><text x="${W-pr}" y="${H-4}" text-anchor="end" fill="var(--dim)" font-size="10">R${N}</text>
+    <line id="dX" x1="0" x2="0" y1="${pt}" y2="${H-pb}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>${[...L].reverse().map((v,i)=>path(v,L.length-1-i)).join('')}</svg>
+    ${D.o.map(row).join('')}</div>`}
+function duelTip(e){const box=e.target.closest&&e.target.closest('.duel svg');if(!box)return;const D=S.last&&S.last.rec&&S.last.rec.duel;if(!D)return;
+  const rc=box.getBoundingClientRect(),N=D.m.length,W=320,pl=28,pr=8,x=(e.clientX-rc.left)/rc.width*W,i=clamp(Math.round((x-pl)/(W-pl-pr)*(N-1)),0,N-1),cx=pl+(W-pl-pr)*i/(N-1);
+  const ln=box.querySelector('#dX'),tp=document.getElementById('dTip');if(ln){ln.setAttribute('x1',cx);ln.setAttribute('x2',cx);ln.setAttribute('visibility','visible')}
+  if(tp)tp.textContent=`R${i+1} · 나 ${D.m[i]} · `+D.o.map(o=>`${String(o.n).split(' ').pop()} ${o.p[i]}`).join(' · ')}
 function hlList(R){const H=R.hl||[];if(!H.length)return'';
   const lim=hlMore?H:H.slice(0,5);
   return`<div class="hl"><h3 class="h3">주요 경기</h3>${lim.map(x=>`<div class="hlrow"><span class="hln">${esc(x.n)}</span><span class="hlb">${x.pole?'<span class="hp">폴</span>':''}${x.wet?'<span class="hw">빗속</span>':''}${x.fp&&x.fp<=3?`<span class="hpos p${x.fp}">${x.fp===1?'우승':'P'+x.fp}</span>`:x.fp===99?'<span class="hw">리타이어</span>':x.fp?`<span class="hw">P${x.fp}</span>`:''}</span></div>`).join('')}
@@ -3593,7 +3745,7 @@ function resultCard(){
     ${R.earn?`<div class="earn">${R.earn.sal||R.earn.prize?`<span>올해 수익</span><b class="num">${won(R.earn.sal+R.earn.prize)}</b>${R.earn.prize?`<em>상금 ${won(R.earn.prize)} 포함</em>`:''}`:`<span>올해 수익</span><b>스폰서 지원으로 레이스 중</b>`}<i>통산 ${won(S.p.earn||0)}</i></div>`:''}
     <div class="sgrid"><div class="sgh"><span>능력치 변화</span>${R.train?`<em>훈련: ${esc(R.train)}</em>`:''}</div>${STATS.map(k=>{const v=dm[k]||0;return`<div class="sg${fo.includes(k)?' f':''}"><span>${LBL[k]}</span><b class="num">${S.p.stats[k]}</b><i class="${v>0?'up':v<0?'down':''}">${v>0?'+'+v:v<0?v:'–'}</i></div>`}).join('')}</div>
     ${mine.length?`<div class="mynews">${mine.slice(0,3).map(e=>`<div class="${tone(e)}">${withLogos(esc(e))}</div>`).join('')}</div>`:''}
-    ${ex?`<div class="quote"><span>패독 분석가 J</span>${withLogos(esc(ex))}</div>`:''}
+    ${ex?`<div class="quote"><span>패독 분석가 J</span>${withLogos(esc(ex))}</div>`:''}${duelChart(R)}
     <button class="more2" type="button" data-resmore="1">${resMore?'접기 ▴':'자세히 보기 ▾'}</button>
     ${resMore?`<div class="kv">
       <div class="row"><span>출전 · 포인트</span><span class="num">${R.starts}경기${R.dnf?` · DNF ${R.dnf}`:''} · ${R.points}점</span></div></div>
@@ -3710,7 +3862,7 @@ function paddockTab(){
     ${newsBody(N)}
     <button class="btn ghost" type="button" data-sheet="news">컨스트럭터 순위·머신 판도</button></section>`:''}
   ${F?`<section class="card"><div class="row"><h3 class="h3">${F.year} F1 드라이버 순위</h3><span class="muted" style="font-size:12px">상위 5명</span></div>
-    <table class="tbl"><tbody>${F.top.map((e,i)=>`<tr class="${e.me?'me':''}"><td class="num" style="width:24px">${i+1}</td><td>${e.team&&teamByShort(e.team)?logo(teamByShort(e.team).id,22):''}${esc(e.name)}</td><td class="r num">${e.pts}</td></tr>`).join('')}</tbody></table></section>`:''}
+    <table class="tbl"><tbody>${F.top.map((e,i)=>`<tr class="${e.me?'me':''}"><td class="num" style="width:24px">${i+1}</td><td>${e.team&&teamByShort(e.team)?logo(teamByShort(e.team).id,22):''}${esc(e.name)}</td><td class="r num">${e.pts}</td></tr>`).join('')}</tbody></table>${F.all?`<button class="btn ghost" type="button" data-sheet="f1st">전체 순위 (${F.all.length}명)</button>`:''}</section>`:''}
   ${!N&&!F?`<section class="card"><p class="muted" style="margin:0">첫 시즌을 마치면 패독 소식이 여기에 떠요.</p></section>`:''}`;
   // one tab per league, my league open first; my team news sits in my league
   const my=myLg(),lg=padLg&&lgShown().some(([k])=>k===padLg)?padLg:my,mt=lg===my?tn:'';
@@ -3969,7 +4121,7 @@ function myShape(){const p=S.p,T=p.tot,H=p.history,f1=H.filter(h=>h.sid==='F1'&&
   const d=p.debutYear?p.debutYear-S.startYear+B.driver.start_age:null,s=f1.length,m=Object.keys(p.f1Teams).length;
   if(s>=17)tg.push('long');if(p.age>=40&&s)tg.push('old');if(d!=null&&d<=19)tg.push('young');if(d!=null&&d>=24)tg.push('late');if(m===1&&s>=5)tg.push('oneTeam');
   if(yrs.some((y,i)=>i&&y-yrs[i-1]>1))tg.push('comeback');
-  const STG={KART:0,F4:1,F4UK:1,F4ES:1,FRECA:2,EFO:2,F3:3,SFL:3,F2:4};
+  const STG={KART:0,F4:1,F4UK:1,F4ES:1,F4FR:1,F4DE:1,F4JP:1,F4US:1,FRECA:2,EFO:2,F3:3,SFL:3,F2:4};
   const st=Math.max(0,...H.map(h=>h.sid==='F1'?(h.role==='race'?6:5):STG[h.lk]??0));
   return{t:T.titles,w:T.wins,p:T.podiums,d,s,m,tg,st}}
 const SIM_TIE=8,STG_KO=['카트에서 마무리','F4까지','지역 포뮬러까지','F3까지','F2까지','F1 리저브까지'];
@@ -4010,13 +4162,13 @@ function retiredView(){
     ${jrT.length?`<div class="tshelf jr">${jrT.map(j=>`<figure>${jrTrophy(j.series,40)}<figcaption>${esc(j.name)}<br>${j.year}</figcaption></figure>`).join('')}</div>`:''}
     ${raceW.length?`<div class="chips">${raceW.map(c=>`<span class="chip silver">${esc(c.name)} 우승 ${c.year}</span>`).join('')}</div>`:''}</section>`:'';
   if(arcS)return`<header class="top"><h1>커리어 결산</h1><button class="iconbtn" type="button" id="arcBack">닫기</button></header>
-  <section class="card"><div class="row"><span class="muted">${S.startYear}–${p.history.length?p.history.at(-1).year:S.year} · ${p.age}세 은퇴</span><b>${esc(p.name)}</b></div></section>${flagged(p)?`<section class="card"><p style="margin:0;line-height:1.6">${TAMP_MSG}</p></section>`:''}${similarCard(true)}${closestCard()}<section class="card"><div class="row"><span class="muted">통산 수익</span><b class="num" style="font-size:20px">${won(p.earn||0)}</b></div></section>
+  <section class="card"><div class="row"><span class="muted">${S.startYear}–${p.history.length?p.history.at(-1).year:S.year} · ${p.age}세 은퇴</span><b>${esc(p.name)}</b></div></section>${flagged(p)?`<section class="card"><p style="margin:0;line-height:1.6">${TAMP_MSG}</p></section>`:''}${similarCard(true)}${closestCard()}${rivalCard()}<section class="card"><div class="row"><span class="muted">통산 수익</span><b class="num" style="font-size:20px">${won(p.earn||0)}</b></div></section>
   <section class="card"><img class="cardimg" id="cardImg" alt="${esc(p.name)}의 커리어 카드">
     ${DL?'':'<p class="muted" style="margin:0;font-size:13px">이미지를 길게 눌러 저장할 수도 있어요.</p>'}
     <div class="grid2" style="grid-template-columns:1fr 1fr">${DL?'<button class="btn ghost" type="button" id="saveImg">이미지 저장</button>':''}<button class="btn ghost" type="button" id="shareBtn"${DL?'':' style="grid-column:1/-1"'}>공유하기</button></div>
     <button class="btn ghost" type="button" id="replayCer">은퇴식 보기</button>
   </section>${recordsBody()}`;
-  return`<header class="top"><h1>커리어 결산</h1><button class="iconbtn" type="button" id="toTitle">홈으로</button></header>${flagged(p)?`<section class="card"><p style="margin:0;line-height:1.6">${TAMP_MSG}</p>${TAMP_FB}</section>`:''}${similarCard(true)}${closestCard()}<section class="card"><div class="row"><span class="muted">통산 수익</span><b class="num" style="font-size:20px">${won(p.earn||0)}</b></div></section>
+  return`<header class="top"><h1>커리어 결산</h1><button class="iconbtn" type="button" id="toTitle">홈으로</button></header>${flagged(p)?`<section class="card"><p style="margin:0;line-height:1.6">${TAMP_MSG}</p>${TAMP_FB}</section>`:''}${similarCard(true)}${closestCard()}${rivalCard()}<section class="card"><div class="row"><span class="muted">통산 수익</span><b class="num" style="font-size:20px">${won(p.earn||0)}</b></div></section>
   <section class="card"><img class="cardimg" id="cardImg" alt="${esc(p.name)}의 커리어 카드">
     ${DL?'':'<p class="muted" style="margin:0;font-size:13px">이미지를 길게 눌러 저장할 수도 있어요.</p>'}
     <div class="grid2" style="grid-template-columns:1fr 1fr">${DL?'<button class="btn ghost" type="button" id="saveImg">이미지 저장</button>':''}<button class="btn ghost" type="button" id="shareBtn"${DL?'':' style="grid-column:1/-1"'}>공유하기</button></div>
@@ -4077,7 +4229,7 @@ function cerPage(i){const p=S.p,D=cerData(),T=p.tot,s=similarDriver();
         const sm=k=>A.reduce((a,h)=>a+(h[k]||0),0),lk=[...new Set(A.map(h=>h.lk))],nm=lk.length===1?(lk[0]==='WEC'?'WEC':lk[0]==='INDY'?'인디카':altDef(lk[0]).name):'다른 무대',big=p.challenges.filter(c=>c.res==='우승'&&(c.id==='LEMANS'||c.id==='INDY500')).length;
         return`<div class="cnum"><div class="gold"><b data-n="${A.filter(h=>h.titled).length}">0</b><span>${esc(nm)} 챔피언</span></div><div><b data-n="${sm('wins')}">0</b><span>${esc(nm)} 우승</span></div><div><b data-n="${sm('podiums')}">0</b><span>포디움</span></div><div${big?' class="gold"':''}><b data-n="${big}">0</b><span>르망·인디 500</span></div><div><b data-n="${sm('starts')}">0</b><span>출전</span></div><div><b data-n="${p.peak}">0</b><span>최고 OVR</span></div></div>`})()}
       ${p.jr.length||altTrophies().length||S.rival?`<div class="chips" style="justify-content:center">${p.jr.map(j=>`<span class="chip">${esc(j.name)} 챔피언</span>`).join('')}${altTrophies().map(j=>`<span class="chip silver">${esc(j.n)}</span>`).join('')}${S.rival?`<span class="chip">라이벌 ${esc(S.rival.name)} 맞대결 ${S.rival.h2h[0]}:${S.rival.h2h[1]}</span>`:''}</div>`:''}
-      ${b?`<div class="cbest"><span>최고의 시즌</span><b>${b.year} ${esc(b.series)}</b><em>${b.titled?'챔피언 · ':b.pos?b.pos+'위 · ':''}${b.wins}승 · 포디움 ${b.podiums}</em></div>`:''}</div>`}
+      ${b?`<div class="cbest"><span>최고의 시즌</span><b>${b.year} ${esc(b.series)}</b><em>${b.titled?'챔피언 · ':b.pos?b.pos+'위 · ':''}${b.wins}승 · 포디움 ${b.podiums}</em></div>`:''}${(r=>r?`<div class="cbest"><span>최대 라이벌</span><b>${esc(r.n)}</b><em>${r.y0}–${r.y1} · ${r.s}시즌 경쟁 · 맞대결 ${r.a}:${r.b}</em></div>`:'')(bigRival(p))}</div>`}
   if(i===3)return`<div class="cp c3"><div class="ck">THE TEAMS</div><h2>${D.teams.length?'함께한 F1 팀':'함께한 팀'}</h2>
       ${D.teams.length?`<div class="cteams">${D.teams.map(([id,n],j)=>`<div style="animation-delay:${.15+j*.15}s">${bigLogo(id,64)}<b>${esc(teamDef(id).name)}</b><span>${n}시즌</span></div>`).join('')}</div>
       <p>가장 오래 함께한 팀: ${esc(teamDef(D.teams[0][0]).name)} (${D.teams[0][1]}시즌)</p>${cerLegend()}`:
@@ -4251,7 +4403,7 @@ function obView(){
     <section class="card"><div class="lbl" style="margin-bottom:8px">얼굴</div><div class="avgrid">${AVATAR.map((_,i)=>`<button class="avopt" type="button" data-av="${i}" aria-pressed="${i===ob.av}" aria-label="드라이버 ${i+1}">${avatar(i,ob.helmet,64)}</button>`).join('')}</div></section>
     <section class="card"><div class="grid2"><label class="lbl" for="obName">이름<input class="field" id="obName" maxlength="12" placeholder="이름" value="${esc(ob.name)}"></label>
       <label class="lbl" for="obNum">차량 번호<input class="field num" id="obNum" type="number" min="2" max="99" value="${ob.num}"></label></div>
-      <label class="lbl" for="obNat" style="margin-top:10px">국적<select class="field" id="obNat">${Object.entries(K.nationalities).map(([k,v])=>`<option value="${k}"${k===ob.nat?' selected':''}>${v}</option>`).join('')}</select></label></section>
+      <label class="lbl" for="obNat" style="margin-top:10px">국적<select class="field" id="obNat">${Object.entries(K.nationalities).sort((a,b)=>a[1].localeCompare(b[1],'ko')).map(([k,v])=>`<option value="${k}"${k===ob.nat?' selected':''}>${v}</option>`).join('')}</select></label></section>
     <button class="btn" type="button" id="obNext2" ${ob.name.trim()?'':'disabled'}>다음</button>`;
   return`<header class="top obtop"><button class="iconbtn" type="button" id="obBack">이전</button>${steps}<button class="iconbtn" type="button" id="toTitle">홈으로</button></header>
     <div><div class="eyebrow">네 후보 모두 능력치 합은 ${B.driver.start_stat_sum}이고, 분포만 달라요.</div><h2 class="h2">드라이버 스타일을 골라 주세요</h2></div>
@@ -4321,6 +4473,7 @@ const FUEL_URL='https://qr.kakaopay.com/FR5iI9U5C';
 // 선택지 확률 정확도 공지 표: [구간, 표시 평균, 실제] (11-15 플레이 기록)
 const PROB=[[10,15.6,15.3],[20,24.4,24.3],[30,34.7,34.8],[40,44.1,43.9],[50,53.9,54.2],[60,62.9,62.8],[70,73.9,73.4],[80,84.0,84.0]].map(r=>[r[0],r[1].toFixed(1),r[2].toFixed(1)]);
 const NOTES=[
+ {v:'1.10.0',d:'2026.12.07',hot:true,t:'새 F4 리그·국적, 라이벌 구도',items:['일본·미국·프랑스·독일 F4가 생겼습니다. 리그마다 연결된 F1 팀이 있고, 좋은 성적을 내면 그 팀이 더 주목합니다','첫 카트 시즌에 나라별 카트 대회가 열립니다. 상위권에 들면 그 나라 F4 제안이 옵니다','고를 수 있는 국적이 14개 늘었습니다','같은 팀메이트와의 누적 맞대결, 같은 선수에게 타이틀을 연달아 놓친 이야기가 분석에 나옵니다. 은퇴하면 커리어 최대 라이벌을 보여 줍니다','시즌 결과에 올해의 경쟁 포인트 그래프가 생겼습니다','패독에서 F1 드라이버 전체 순위를 볼 수 있습니다','팀 관심도 방식을 개선했습니다']},
  {v:'1.9.1',d:'2026.12.01',t:'헬멧 갤러리 개편',items:['헬멧 갤러리가 새로워졌습니다. 헬멧을 누르면 크게 볼 수 있고, 좋아요와 사용자수가 표시됩니다','갤러리를 최신순, 좋아요순, 사용자순으로 정렬할 수 있습니다','헬멧을 올릴 때 만든 사람 이름을 함께 적을 수 있고, 올린 뒤에도 이름을 고칠 수 있습니다','오로라 바이저의 색이 더 자연스러워졌습니다','팀 레전드가 되는 기준이 같은 팀 연속 12시즌 또는 그 팀으로 월드 챔피언 3회로 높아졌습니다','카트에서 19세까지 뛸 수 있고, 늦게라도 카트 3위 안에 들면 FRECA 월반 제안이 옵니다','커리어 결산 카드 이미지에 게임 주소가 들어갑니다','보내 주신 의견이 이번 업데이트에 반영됐습니다. 감사합니다']},
  {v:'1.9.0',d:'2026.11.30',t:'F1 판도 개편',items:['위닝카를 받으면 같은 규정 시대 동안 우위가 유지됩니다','대규정 때 지난 시대 챔피언 팀의 운명이 실제 사례처럼 갈립니다. 시대가 끝나기도 하고, 양강이 되기도 하고, 왕조가 이어지기도 합니다','규정 사이에도 추격 시즌, 혼전 시즌, 반등 시즌이 찾아옵니다','대규정 1년 전 이적 시장에 새 규정 소문이 돕니다. 틀릴 때도 있습니다','챔피언을 다섯 번 넘게 차지하면 다른 팀들의 견제가 다시 강해집니다','시즌 총평에 그해 판도와 견제 이유가 함께 나옵니다','상위 팀 머신은 고장이 덜 나고, 리타이어 원인(고장·사고)이 표시됩니다','챔피언을 조기에 확정하면 남은 라운드 수와 함께 알려 줍니다','헬멧 보관함이 6칸으로 늘었습니다','각종 오류를 고쳤습니다','보내 주신 의견이 이번 업데이트에 반영됐습니다. 감사합니다']},
  {v:'1.8.21',d:'2026.11.27',t:'시즌 중 포인트 차이, 부상·팀 인수 줄임',items:['시즌 진행 중 순위 아래에 앞 선수·1위와의 포인트 차이가 표시됩니다. 1위일 때는 2위와의 차이가 표시됩니다','F1에서 이유 없이 다치는 일이 줄었고, 다쳐도 1~2경기만 빠집니다','F1 팀 인수가 덜 자주 일어납니다','보내 주신 의견이 이번 업데이트에 반영됐습니다. 감사합니다']},
@@ -4349,7 +4502,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.9.2',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.0',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
@@ -4534,7 +4687,7 @@ function titleView(){
       ${titleAsk?`<div class="ask"><b>${p&&p.retired?'은퇴한 커리어 카드가 지워져요. 새로 시작할까요?':'지금 커리어가 지워져요. 새로 시작할까요?'}</b><div class="grid2" style="grid-template-columns:1fr 1fr"><button class="btn ghost" type="button" id="tNo">취소</button><button class="btn" type="button" id="tYes" style="background:var(--bad)">새로 시작</button></div></div>`:`
       ${p?`<button class="btn" type="button" id="tCont">이어하기<small>${cur}</small></button>`:''}
       <button class="btn${p?' ghost':''}" type="button" id="tNew">새 커리어</button>
-      <div class="grid2" style="grid-template-columns:1fr 1fr"><button class="btn ghost" type="button" id="tHof">랭킹</button><button class="btn ghost" type="button" id="tHzg">헬멧 갤러리</button></div>`}
+      <div class="grid2" style="grid-template-columns:1fr 1fr"><button class="btn ghost tico" type="button" id="tHof"><img class="ttro" src="${TROPHY.F1}" alt="">랭킹</button><button class="btn ghost tico" type="button" id="tHzg">${helmetImg('#F4F4F6')}헬멧 갤러리</button></div>`}
     </div>
     <p class="disc">비공식 팬 게임이에요. 수익을 내지 않으며 F1·FIA·각 팀과 관련이 없어요.<br>팀명·로고·선수명 등 상표는 각 소유자의 것이에요.</p>
     <nav class="tfoot"><button type="button" id="fbOpen">의견 보내기</button><i>·</i><button type="button" data-sheet="dev">개발자의 말</button><i>·</i><a href="privacy.html">개인정보 처리방침</a><i>·</i><a href="guide.html">게임 가이드</a><i>·</i><a href="guides/">공략</a>
@@ -4640,7 +4793,7 @@ function contractInfo(o){const p=S.p,y=S.year,W=seatWho(o),N=a=>a.map(esc).join(
   if(o.kind==='f1'){const t=teamDef(o.teamId),db=!p.debutYear,yrs=S.year-S.startYear,LR=p.history.at(-1),
     rl=LR&&LR.sid==='ALT'&&(LR.titled||LR.pos&&LR.pos<=3)?(LR.titled?`${LR.series} 챔피언, F1으로`:`${LR.series} ${LR.pos}위, F1의 문을 열다`):'';// coming back up from another league
     return{big:true,debut:db,ret:!db&&!!rl,dline:db?`카트에서 시작해 ${yrs}년 만에 F1`:rl,color:t.color,logo:teamLogo(t.id),name:t.name,en:TEAM_EN[t.id]||t.name,line:`${y} 시즌부터 ${t.name} 드라이버`,terms:`${o.years}년 · ${won(o.sal)}${o.option?' · +1년 옵션':''}`,
-    who:W&&W.t,news:N([...(db?[`${p.name}, 카트에서 시작해 ${yrs}년 만에 F1 데뷔`]:[]),...(rl?[`${p.name}, ${rl}`]:[]),...(W?[`${p.name}, ${W.t}`]:[]),`${p.name}, ${jo(t.name,"과","와")} ${o.years}년 계약 체결`,`연봉 ${won(o.sal)} · ${y} 시즌부터 레이스 시트`,`${t.name} 팬들 "드디어 왔다"`])}}
+    who:W&&W.t,news:N([...(db?[`${p.name}, 카트에서 시작해 ${yrs}년 만에 F1 데뷔`]:[]),...(rl?[`${p.name}, ${rl}`]:[]),...(W?[`${p.name}, ${W.t}`]:[]),`${p.name}, ${jo(t.name,"과","와")} ${o.years}년 계약 체결`,`연봉 ${won(o.sal)} · ${y} 시즌부터 레이스 시트`,(t.id==='ferrari'?'티포시(페라리 팬)의 기대가 쏠린다':`${t.name} 팬들 "드디어 왔다"`)])}}
   if(o.kind==='reserve'){const t=teamDef(o.teamId);return{color:t.color,logo:teamLogo(t.id),name:t.name,line:`${y} 시즌 ${t.name} 리저브 드라이버`,terms:'FP1 · 시뮬레이터 작업'}}
   if(o.kind==='alt'){const a=altDef(o.altId),T=ALT_TS[o.altTeam],tl=o.altId==='GT3'?SLOGO.GT3:T&&(o.altId==='WEC'&&altW(T[0])&&K.alt_logos[altW(T[0])]||K.alt_logos&&K.alt_logos[T[0]]||(teamByShort(T[0])?teamLogo(teamByShort(T[0]).id):null));return{alt:true,who:W&&W.t,color:o.altF1?teamDef(o.altF1).color:T?T[1]:'#3182F6',logo:tl||SLOGO[o.altId]||null,badge:tl||SLOGO[o.altId]?null:a.name,name:o.altTeam||a.name,line:`${y} 시즌 ${a.name} · ${o.altTeam||''}`,terms:`${TIER_LBL[o.tier]||''} 시트`}}
   const ac=o.academy?K.academies.find(a=>a.id===o.academy):null,lgD=o.lg&&LGD[o.lg],sd=lgD||seriesDef(o.series),lk=lgD&&lgD.s==='F4'?'F4':lgD?o.lg:o.series;
@@ -4855,7 +5008,8 @@ function deciderInfo(){const Z=S.season,L=Z.races-1;if(Z.races<2)return null;
   return{me,riv,gap,bm:bon('me'),br:bon(riv.key),win:ch&&ch.key==='me',champ:ch,fmPts:fm_.me.pts,fm:pos('me'),fr:pos(riv.key),qm:qpos('me')||10,qr:qpos(riv.key)||10,P,name:Z.ctx.f1||ALTCAL[Z.ctx.sid]?roundName(L).replace(/^R\d+ · /,''):'최종전'}}
 function showDecider(D,done){
   const Z=S.season,col=Z.ctx.teamColor||'#3182F6',rc=D.riv.color||'#9AA0AE',pts=(p_)=>p_&&p_<=D.P.length?D.P[p_-1]:0;
-  const car=c=>px(F1_MAP,{...CAR_PAL,R:c},96);
+  const kart=S.p.series==='KART',hyp=!kart&&!Z.ctx.f1&&(CXW[Z.ctx.sid]||{}).car==='h';
+  const car=c=>kart?px(KART_MAP,{...CAR_PAL,R:c},60):hyp?px(HYPER_MAP,{...CAR_PAL,R:c,Y:'#FFF4C2',V:'#10131C'},100):px(F1_MAP,{...CAR_PAL,R:c},96);
   const el=document.createElement('div');el.className='dec';
   el.innerHTML=`<div class="dbox"><div class="dk">TITLE DECIDER</div><h2>타이틀 결정전</h2><div class="dn">${esc(D.name)}</div>
     <div class="dpts"><div><span>나</span><b>${D.me.pts}</b></div><i>vs</i><div><span>${esc(D.riv.name)}</span><b>${D.riv.pts}</b></div></div>
@@ -4872,7 +5026,7 @@ function showDecider(D,done){
   const paint=()=>{const [pm,pr]=seq[i],lap=Math.round(1+57*i/N),cm=el.querySelector('.dcar.me'),cr=el.querySelector('.dcar.rv'),xs=p_=>p_?clamp(78-(p_-1)*5,10,78):6;
     const base=20+56*i/N,diff=clamp(((pr||25)-(pm||25))*3,-14,14);cm.style.left=(base+diff/2)+'%';cr.style.left=(base-diff/2)+'%';
     cm.querySelector('em').textContent='나 '+(pm?'P'+pm:'DNF');cr.querySelector('em').textContent=pr?'P'+pr:'DNF';
-    el.querySelector('.dlap').textContent=i===N?'CHEQUERED FLAG':i===N-1?'FINAL LAP':`LAP ${lap} / 58`;el.classList.toggle('final',i===N-1);
+    el.querySelector('.dlap').textContent=i===N?'CHEQUERED FLAG':i===N-1?'FINAL LAP':kart?`LAP ${Math.round(1+19*i/N)} / 20`:hyp?'GREEN FLAG':`LAP ${lap} / 58`;el.classList.toggle('final',i===N-1);
     const ok=status(pm,pr),s=el.querySelector('.dstat');s.className='dstat '+(ok?'ok':'no');s.textContent=ok?'지금 이대로면 챔피언 ✓':'지금 이대로면 타이틀을 놓쳐요 ✗'};
   const end=()=>{if(fin)return;fin=true;clearTimeout(T);i=N;const ok=D.win;paint();el.classList.add('done',ok?'win':'lose');
     if(!ok){const g=D.champ.pts-D.fmPts;el.querySelector('.dstat').textContent=g>0?`단 ${g}점 차로 타이틀을 놓쳤어요`:'포인트는 같았지만 타이틀을 놓쳤어요'}
@@ -4899,7 +5053,7 @@ function render(){{const rs=JSON.stringify(S&&S.reb||0);if(rs!==rebSig){rebSig=r
   tabsEl.hidden=false;
   tabsEl.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false');b.classList.toggle('new',b.dataset.tab==='react'&&S.react&&!S.react.seen&&tab!=='react')});
   root.innerHTML=(tab==='home'?homeTab():tab==='react'?reactTab():tab==='paddock'?paddockTab():tab==='driver'?driverTab():recordsTab())+(sheet?sheetView():'');
-  if(sheet==='stand'){const r=root.querySelector('#sheetBg tr.me');let c=r&&r.parentElement;while(c&&c.id!=='sheetBg'&&c.scrollHeight<=c.clientHeight+2)c=c.parentElement;if(c&&c.id!=='sheetBg'){const y=r.getBoundingClientRect().top-c.getBoundingClientRect().top;if(y>c.clientHeight*.7)c.scrollTop=y-c.clientHeight/2}}
+  if(sheet==='stand'||sheet==='f1st'){const r=root.querySelector('#sheetBg tr.me');let c=r&&r.parentElement;while(c&&c.id!=='sheetBg'&&c.scrollHeight<=c.clientHeight+2)c=c.parentElement;if(c&&c.id!=='sheetBg'){const y=r.getBoundingClientRect().top-c.getBoundingClientRect().top;if(y>c.clientHeight*.7)c.scrollTop=y-c.clientHeight/2}}
 }
 function newsBody(N){const LIM=4;
   if(newsTab==='team'){const g=teamGroups(N);if(!g.length)return'<p class="muted" style="margin:0">올해는 팀 소식이 없어요.</p>';
@@ -5033,6 +5187,8 @@ function sheetView(){
     <div class="row"><span>아무도 안 오면</span>${hasClause()?'<span class="up">손해 없음</span>':effChips({rep:-4,fans:-3})}</div></div>
     <p class="muted" style="margin:0;font-size:12px;text-align:center">선택 사항이에요 · 안 해도 돼요</p>
     <button class="btn" type="button" id="xferYes">이적을 요청한다</button><button class="btn ghost" type="button" id="xferNo">${chain?'요청 안 하고 다음':'뒤로'}</button></section></div>`;
+  if(sheet==='f1st'&&S.f1sum&&S.f1sum.all){const F=S.f1sum;return`<div class="sheet" id="sheetBg"><section class="card" style="max-height:85vh;overflow:auto"><div class="eyebrow">${F.year} ${sLogo('F1')}</div><h3 class="h2">드라이버 순위</h3>
+    <table class="tbl"><tbody>${F.all.map((e,i)=>`<tr class="${e.me?'me':''}"><td class="num" style="width:24px">${i+1}</td><td>${e.team&&teamByShort(e.team)?logo(teamByShort(e.team).id,22):''}${esc(e.name)}</td><td class="r num">${e.pts}</td></tr>`).join('')}</tbody></table><button class="btn" type="button" id="closeSheet">닫기</button></section></div>`}
   if(sheet==='stand'&&S.last&&S.last.standings)return`<div class="sheet" id="sheetBg"><section class="card" style="max-height:85vh;overflow:auto"><div class="eyebrow">${S.last.rec.year} ${sLogo(S.last.rec.lk||S.last.rec.sid)}${esc(S.last.rec.series)}</div><h3 class="h2">최종 순위</h3>
     <div style="overflow-x:auto"><table class="tbl"><tbody>${standRows()}</tbody></table></div><button class="btn" type="button" id="closeSheet">닫기</button></section></div>`;
   if(sheet&&sheet.type==='tbrief')return`<div class="sheet" id="sheetBg"><section class="card" style="max-height:85vh;overflow:auto"><div class="eyebrow">${S.year} 시즌 팀 브리핑</div>${teamBrief(sheet.id,S.offers.find(o=>o.teamId===sheet.id)||null)}
@@ -5185,6 +5341,7 @@ root.addEventListener('input',e=>{
   if(e.target.id==='obName'){ob.name=e.target.value;ob.nameAuto=false;const t=document.querySelector('.obname');if(t)t.textContent=ob.name.trim()||'이름 없음';const b=document.getElementById('obNext2');if(b)b.disabled=!ob.name.trim()}
   if(e.target.id==='obNum'){ob.num=clamp(parseInt(e.target.value)||2,2,99)}
 });
+root.addEventListener('pointerdown',duelTip);root.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='mouse')duelTip(e)});
 root.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('hcust'))hcustOpen=e.target.open},true);
 root.addEventListener('change',e=>{if(e.target.id==='obNat'){ob.nat=e.target.value;if(!ob.avPick)ob.av=avDefault(ob.nat);if(ob.nameAuto)ob.name=genName(ob.nat);render()}if(e.target.id==='obNum'){ob.num=clamp(parseInt(e.target.value)||2,2,99);render()}});
 root.addEventListener('click',e=>{

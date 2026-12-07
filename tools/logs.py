@@ -11,13 +11,15 @@ Usage: LOG_KEY=... python3 tools/logs.py [--old] [--since VER] [log files...]
   --del UID  wipe what that device sent (same as the game's '보낸 플레이 기록 삭제'; needs the logsheet.gs with del), and drop it from play_logs.json.
   Every normal run also drops devices deleted from the game (GET dels).
   --devs FROM [TO]  devices first seen FROM~TO (YYYY-MM-DD, Seoul) and how many still come back: reads only the hidden '기기' tab (seconds). Needs logsheet.gs with devs=1.
+  Cache (private repo karttowc/karttowc-logs cloned next to this repo): pulled when play_logs.json is missing, pushed after new records (--cache-push: push anyway). --no-cache skips.
   --stats-init  (once) fill the '통계'·'기기' tabs from all records fetched so far (needs the new logsheet.gs deployed).
 """
 import os,sys,json,urllib.request,urllib.parse,collections
 URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec'  # v2 sheet (tools/logsheet.gs)
 OLD_URL='https://script.google.com/macros/s/AKfycbwQLNST9m47Rbh9GRou9a2Yrl0L0cYt8ImopVt-ZC0TKSZcxVAWrTCNkuFCChwJuKIE/exec'
 DB,ST='play_logs.json','play_logs_state.json'
-PATCH='1.9.2'  # latest balance patch: update this whenever a balance change goes public (CLAUDE.md)
+PATCH='1.10.0'  # latest balance patch: update this whenever a balance change goes public (CLAUDE.md)
+WINS=['1.8.10','1.9.0','1.9.2','1.10.0']  # balance windows for the main tables (start of each; add PATCH here too when it changes, CLAUDE.md)
 key=os.environ.get('LOG_KEY');args=sys.argv[1:];old='--old' in args
 if '--since' in args:i=args.index('--since');PATCH=args[i+1];del args[i:i+2]
 FBN=0
@@ -84,6 +86,33 @@ if '--del' in args:
     sys.exit()
 if '--fb' in args:i=args.index('--fb');FBN=int(args[i+1]);del args[i:i+2]
 files=[a for a in args if not a.startswith('--')]
+# cache: a new cloud session has no play_logs.json, and the full sheet download takes minutes. The private repo
+# karttowc/karttowc-logs (cloned next to this repo, or LOG_CACHE=path) keeps play_logs.json (xz, 90MB parts) + the state file:
+# pulled in when play_logs.json is missing, pushed back (one orphan commit, force) after a run that got new records. --no-cache skips both.
+import glob,subprocess,shutil
+CACHE=os.environ.get('LOG_CACHE') or os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','karttowc-logs')
+DBF=DB  # DB is reused below as a set (F1 debut careers)
+CACHE_ON=os.path.isdir(os.path.join(CACHE,'.git')) and '--no-cache' not in args
+def cache_pull():
+    P=sorted(glob.glob(os.path.join(CACHE,'play_logs.json.xz.*')))
+    if not P:return
+    subprocess.run('cat '+' '.join(map(shlex_q,P))+' | xz -dc > '+shlex_q(DB),shell=True,check=True)
+    if os.path.exists(os.path.join(CACHE,ST)):shutil.copy(os.path.join(CACHE,ST),ST)
+    print(f"cache: play_logs.json from {CACHE} ({len(P)} part(s))")
+def cache_push():
+    for f in glob.glob(os.path.join(CACHE,'play_logs.json.xz.*')):os.remove(f)
+    subprocess.run(f'xz -T0 -6 -c {shlex_q(DBF)} | split -b 90m -d - {shlex_q(os.path.join(CACHE,"play_logs.json.xz."))}',shell=True,check=True)
+    shutil.copy(ST,os.path.join(CACHE,ST))
+    g=lambda *a:subprocess.run(['git','-C',CACHE,*a],check=True,capture_output=True)
+    g('checkout','-q','--orphan','tmp');g('add','-A');g('commit','-q','-m',f'play logs {len(recs)} records');g('branch','-M','main')
+    for k in range(4):
+        r=subprocess.run(['git','-C',CACHE,'push','-q','-f','origin','main'],capture_output=True,text=True)
+        if r.returncode==0:print('cache: pushed to',CACHE);return
+        import time;time.sleep(2**(k+1))
+    print('cache: push failed',r.stderr.strip()[-300:],file=sys.stderr)
+def shlex_q(x):
+    import shlex;return shlex.quote(x)
+if CACHE_ON and not os.path.exists(DB):cache_pull()
 recs=json.load(open(DB)) if os.path.exists(DB) else []
 n0=len(recs)
 if key and old:recs+=parse(get(OLD_URL,{'key':key}))
@@ -100,6 +129,7 @@ if key and URL:
         if c>=7e6:print('!! 시트 용량 70% 넘음: 새 시트 파일로 바꿀 때예요 (CLAUDE.md 남은 할 일)')
     json.dump({**st0,**cur},open(ST,'w'))
 for f in files:recs+=json.load(open(f))
+nA=len(recs)
 if not recs:sys.exit('no records (LOG_KEY env var or log files needed)')
 if key:
     # devices that deleted their records (game settings or --del): drop the local copy too
@@ -107,7 +137,8 @@ if key:
     except Exception:dels=set()
     if dels:k0=len(recs);recs=[d for d in recs if str(d.get('uid') or '') not in dels];print(f"deleted devices {len(dels)} ({k0-len(recs)} records dropped)") if k0>len(recs) else None
 seen=set();recs=[d for d in recs if not((d.get('uid'),d.get('t'),d.get('kind')) in seen or seen.add((d.get('uid'),d.get('t'),d.get('kind'))))]
-json.dump(recs,open(DB,'w'),ensure_ascii=False)
+CHG=nA>n0 or len(recs)!=nA  # rewrite the 700MB file (~30s) only when records came in or were dropped
+if CHG:json.dump(recs,open(DB,'w'),ensure_ascii=False)
 if '--stats-init' in args:
     # rebuild the sheet's '통계' (per day, hourly) and '기기' (first/last day, hours on last day) tabs from every record, Seoul time
     import datetime
@@ -148,6 +179,38 @@ if R:
         pc=lambda c:f"{100*sum(1 for d in G if c(d))/n:.0f}%"
         print(f"  {lb} {n}: F1 debut {pc(lambda d:d['debut'])} · champ1+ {pc(lambda d:d['titles']>=1)} · champ5+ {pc(lambda d:d['titles']>=5)} · avg age {sum(d['age'] for d in G)/n:.1f}")
     ac=sum(1 for c in cv if vt(cv[c])>=vt(PATCH));print(f"  careers started from v{PATCH}: {ac} (retired ones above; unfinished ones not counted)")
+# main yardsticks (CLAUDE.md 밸런스 목표): retired-only counts keep just the careers that went well, so
+# (1) every started career by start version (unfinished ones count what they have so far: the newest window reads low until careers end)
+# (2) title rate of top-team F1 race seasons by career titles before that season, by the version the season was played in
+FX={d['cid'] for d in K['flag']};RC={d['cid'] for d in R};WT=[vt(w) for w in WINS]
+win=lambda v:next((WINS[i] for i in range(len(WT)-1,-1,-1) if vt(v)>=WT[i]),None)
+SB=collections.defaultdict(list)
+for d in K['season']:SB[d['cid']].append(d)
+TT=collections.Counter();DB=set()
+for c,L in SB.items():
+    for d in L:
+        if d.get('lk')=='F1' and d.get('role')=='race':DB.add(c);TT[c]+=bool(d.get('titled'))
+print("all started careers by start version (flagged out; titles so far):")
+for w in WINS:
+    G=[c for c in cv if win(cv[c])==w and c not in FX];n=len(G)
+    if not n:continue
+    pc=lambda k:f"{100*sum(TT[c]>=k for c in G)/n:.1f}%"
+    print(f"  v{w}~ {n} (not retired {sum(c not in RC for c in G)}): F1 debut {100*sum(c in DB for c in G)/n:.0f}% · champ1+ {pc(1)} · champ5+ {pc(5)} · champ10+ {pc(10)}")
+TS=collections.defaultdict(lambda:[0,0])
+for c,L in SB.items():
+    if c in FX:continue
+    L=sorted(L,key=lambda d:d.get('year',0));T=0;prev=False
+    for d in L:
+        f1=d.get('lk')=='F1' and d.get('role')=='race';w=win(d.get('v'))
+        if f1 and w and d.get('tier')=='top':
+            b='0' if T==0 else '1-4' if T<5 else '5-9' if T<10 else '10+'
+            for k in [(b,'all',w)]+([] if T==0 else [(b,'after title' if prev else 'not',w)]):TS[k][0]+=1;TS[k][1]+=bool(d.get('titled'))
+        t=f1 and bool(d.get('titled'));T+=t;prev=t
+print("top-team F1 season title rate by career titles before it (season version; n seasons):")
+for b in ['0','1-4','5-9','10+']:
+    for s2 in ['all','after title','not']:
+        if not any((b,s2,w) in TS for w in WINS):continue
+        print(f"  {b:>4} {s2:<11}"+''.join(f" | v{w}~ "+(f"{100*TS[b,s2,w][1]/TS[b,s2,w][0]:.1f}% ({TS[b,s2,w][0]})" if TS[b,s2,w][0] else "-") for w in WINS))
 S=K['season']
 if S:
     print('seasons by series:',dict(collections.Counter(d['lk'] for d in S)))
@@ -180,7 +243,7 @@ if S:
 # where careers stop: last series of careers with no retire record
 last={}
 for d in S:last[d['cid']]=d['lk']
-stop=collections.Counter(v for c,v in last.items() if c not in {d['cid'] for d in R})
+stop=collections.Counter(v for c,v in last.items() if c not in RC)
 if stop:print('unfinished careers stopped at:',dict(stop))
 # --- 점검: feedback with the sender's situation, flagged careers (only what's new since the last check) ---
 import datetime
@@ -260,3 +323,4 @@ def hz_jumps():
     st['hzCnt']={str(r['id']):[r['likes'],r['uses']] for r in A};st['hzCntT']=now
 hz_jumps()
 json.dump(st,open(ST,'w'))
+if CACHE_ON and (CHG or '--cache-push' in args):cache_push()

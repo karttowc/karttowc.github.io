@@ -297,6 +297,7 @@
   "minor_change_top": 2,
   "home": {"mercedes": "top", "ferrari": "top", "redbull": "top", "mclaren": "top", "astonmartin": "mid", "audi": "mid", "alpine": "mid", "racingbulls": "bottom", "haas": "bottom", "williams": "bottom", "cadillac": "bottom"},
   "home_pull": 0.2,
+  "home_floor": true,
   "rebrand": {"chance": {"haas": 0.1, "alpine": 0.1, "racingbulls": 0.04, "williams": 0.04, "cadillac": 0.04}, "min_year": 2029},
   "major_regulation": {
    "first_year": 2026,
@@ -357,6 +358,8 @@
     "reserve_promote_chance": 0.4,
     "reserve_promote_max_age": 34,
     "reserve_promote_gap": 5,
+    "scout_fit": {"min": 0.3, "max": 1.0, "top": 0.7, "soft": 30, "floor": 0.15},
+    "lg_link": {"note": "F1 팀과 연결된 F4·FRECA 단계 리그(이탈리아 F4: 페라리·하스, 영국 F4: 맥라렌·윌리엄스·애스턴마틴, 슈퍼포뮬러 라이츠·일본 F4: 애스턴마틴·하스, 프랑스 F4: 알핀, 독일 F4: 아우디·메르세데스, 미국 F4·인디 NXT: 캐딜락) top위 안(리그별 top_lg)이면 연결 팀 관심도 +add (곱하기 배율 1.3은 그대로). SFL은 14대·슈퍼포뮬러 제안 혜택이 이미 있어 2위 안", "top": 3, "top_lg": {"SFL": 2}, "add": 7},
     "reserve_scout": {"sub": 4, "per_pt": 1.5, "max": 15, "other_per_pt": 0.5, "other_max": 6},
     "reserve_rule": {"note": "리저브 제안은 그 팀 또는 그 팀이 드라이버를 보내는 고객 팀(같은 엔진, 상위 팀 아님)의 F1 시트 기준에서 OVR gap 안쪽이거나 리저브 승격 기준(f1_seat_ovr-평판-3)에서 promo_gap 안쪽일 때만(F1 레이스 경험자는 예외). 관심도 hot 이상 팀·아카데미·내 팀이 후보. 리저브 연속 max_run시즌이면 레이스 시즌을 뛰기 전까지 리저브 제안 없음", "gap": 6, "promo_gap": 3, "hot": 60, "max_run": 3, "works": ["mercedes", "ferrari", "redbull"]},
     "rb_route": {"want_gap": 4, "chance": 0.7, "beat_mate": 0.5, "pos": 8, "gap": 2, "thr_off": 3, "max_age": 30},
@@ -369,7 +372,7 @@
    "mw_gap": 0, "mw_poach": 0.3, "mc_cut": 12
   },
   "fe_promo": {"note": "페라리 아카데미 출신(p.feJr) 하스 레이스 드라이버가 팀메이트를 이기거나 pos위 안이면 chance로 페라리 승격", "chance": 0.7, "beat_mate": 0.5, "pos": 8, "gap": 2, "thr_off": 3, "max_age": 30},
-    "f1_debut_extra": 16.5,
+    "f1_debut_extra": 17.5,
   "debut_age_penalty_from": 27,
   "alt_return": {"note": "다른 리그 성적으로 F1 문이 다시 열림: max_age세 이하, 마지막 F1 레이스 시즌 뒤 다른 리그 최고 성적(계속 남음)이 챔피언이면 시트 기준 -champ·나이 벌점 절반·슈퍼라이선스 통과, 3위 안이면 -top3·나이 벌점 0.75배. F1 경험자도 포함", "max_age": 31, "champ": 10, "top3": 5},
   "prospect": {"note": "유망주 보정: max_age세 이하 F1 드라이버는 재계약·조기 해지 판정에서 OVR에 (max_age+1-나이) x per_year(최대 max)를 더해 봄", "max_age": 25, "per_year": 1, "max": 4},
@@ -381,6 +384,9 @@
    "GT3": 50
   },
   "ai_max_age": 46,
+  "f1_part_ways": {"note": "AI가 실력과 상관없이 계약 만료로 F1 팀과 결별할 확률(시즌당). v1.9.3-d4 전 top 0.03 / 나머지 0.09", "top": 0.015, "other": 0.045},
+  "f1_ai_move": {"note": "이적 시장이 닫힐 때 빈 시트를 차가 더 느린 팀의 AI가 먼저 채움(시즌당 최대 max건, 빈 자리마다 chance, 그 팀 시트 기준 이상, max_age 이하. 상위 팀으로는 시즌당 top_max건·top_chance)", "chance": 0.6, "max": 3, "max_age": 34, "top_chance": 0.25, "top_max": 1},
+  "f1_comeback": {"note": "F1을 떠난 실제 선수(대기 명단 S.bench)가 상위 팀이 아닌 빈 시트로 복귀. 시즌당 1명, 떠난 지 years년 안, max_age 이하, 시트 기준 -below 이상, F2 후보보다 OVR이 같거나 높을 때 chance", "chance": 0.5, "years": 3, "max_age": 32, "below": 2},
   "old_seat_from": 40,
   "old_seat_per_year": 5,
   "rookie_adapt": 3,
