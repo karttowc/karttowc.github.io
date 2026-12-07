@@ -8,5 +8,6 @@ play_logs.json
 play_logs_state.json
 !og.png
 !favicon.png
+!leagues/img/*.png
 !favicon-32.png
 !apple-touch-icon.png
