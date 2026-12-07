@@ -326,6 +326,7 @@ details.hcust[open]>summary{margin-bottom:10px}
 .hsuit{display:flex;align-items:flex-end;gap:2px}
 .obsuit{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}
 .oblast{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:16px;padding:8px 14px 8px 8px;font-size:15px;text-align:left}.oblast span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.oblast i{font-style:normal;color:var(--dim);font-size:20px}
+.obid{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;padding:14px;align-items:center}.obidav .avface{border-radius:18px}.obidf{display:flex;flex-direction:column;gap:8px}.obidf .lbl{margin:0}.obidr{display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:8px}.obid .field{padding-left:12px;padding-right:8px}.obid select.field{padding-right:4px}
 .obav{padding:10px}.obav .avgrid{gap:6px}
 .obsw{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;padding:4px 2px 8px}.obsw .sw{width:100%;height:auto;aspect-ratio:1;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)}.obpick .lbl{margin:0}
 .obhel{min-width:0;display:flex;flex-direction:column;gap:8px}.obhel .lbl{margin:2px 0 0}
@@ -4421,9 +4422,9 @@ function obView(){
     return`${top}${head('드라이버를 골라요')}
     ${L?`<button class="oblast" type="button" id="obLast">${avatar(L.av,ob.pend?ob.helmet:L.helmet,36)}<span><b>${esc(L.name)}</b> #${esc(L.num)}로 바로 시작</span><i>›</i></button>`:''}
     <section class="card obav"><div class="avgrid">${AVATAR.map((_,i)=>`<button class="avopt" type="button" data-av="${i}" aria-pressed="${i===ob.av}" aria-label="드라이버 ${i+1}">${avatar(i,ob.helmet,64)}</button>`).join('')}</div></section>
-    <section class="card"><div class="grid2"><label class="lbl" for="obName">이름<input class="field" id="obName" maxlength="12" placeholder="이름" value="${esc(ob.name)}"></label>
-      <label class="lbl" for="obNum">차량 번호<input class="field num" id="obNum" type="number" min="2" max="99" value="${ob.num}"></label></div>
-      <label class="lbl" for="obNat" style="margin-top:10px">국적<select class="field" id="obNat">${Object.entries(K.nationalities).sort((a,b)=>a[1].localeCompare(b[1],'ko')).map(([k,v])=>`<option value="${k}"${k===ob.nat?' selected':''}>${v}</option>`).join('')}</select></label></section>
+    <section class="card obid"><div class="obidav">${avatar(ob.av,ob.helmet,76)}</div><div class="obidf"><label class="lbl" for="obName">이름<input class="field" id="obName" maxlength="12" placeholder="이름" value="${esc(ob.name)}"></label>
+      <div class="obidr"><label class="lbl" for="obNat">국적<select class="field" id="obNat">${Object.entries(K.nationalities).sort((a,b)=>a[1].localeCompare(b[1],'ko')).map(([k,v])=>`<option value="${k}"${k===ob.nat?' selected':''}>${v}</option>`).join('')}</select></label>
+      <label class="lbl" for="obNum">차량 번호<input class="field num" id="obNum" type="number" min="2" max="99" value="${ob.num}"></label></div></div></section>
     <button class="btn" type="button" id="obNext" ${ob.name.trim()?'':'disabled'}>다음</button>${note}`}
   if(ob.step===2){const h=normHelmet(ob.helmet),tm=obSuitTeam(h),own=!tm||ob.suitOpen;
     return`${top}${head('슈트 색을 골라요')}
@@ -4540,7 +4541,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.2-d1',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.2-d2',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
