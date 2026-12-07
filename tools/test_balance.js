@@ -45,7 +45,7 @@ if(process.env.TOPX)B.career.f1_top_extra=+process.env.TOPX;// TOPX=6: try anoth
 if(process.env.SKB!=null)B.driver.skip_growth.bonus=+process.env.SKB;// SKB=0: 월반 growth bonus off
 if(process.env.F2AI)AI_MEAN.F2=+process.env.F2AI;// F2AI=73: try another F2 AI mean
 for(let i=0;i<300;i++){smart=i%2===0;
-  const st=styleStats(45,'racer');newGame({name:'T',num:7,nat:'KOR',helmet:'#fff',style:'racer',stats:st,focus:['race','quali']});
+  const st=styleStats(45,'racer');newGame({name:'T',num:7,nat:process.env.NAT||'KOR',helmet:'#fff',style:'racer',stats:st,focus:['race','quali']});
   if(process.env.ACAD){S.p.academy=process.env.ACAD;S.p.academyBad=0}// ACAD=mercedes: every career starts in that academy (route check)
   let guard=0,skOff=0,skNo=process.env.SKIP50?Math.random()<.5:false;// SKIP50=1: half the careers decline 월반 (compare took vs declined)
   while(!S.p.retired&&guard++<40){quickSeason();
@@ -64,7 +64,8 @@ for(let i=0;i<300;i++){smart=i%2===0;
   if(skOff){const k=skNo?'declined':'took',g=(res.sk=res.sk||{})[k]=res.sk[k]||{n:0,f1:0,c1:0,c5:0,pk:0};g.n++;if(S.p.debutYear)g.f1++;if(S.p.tot.titles>=1)g.c1++;if(S.p.tot.titles>=5)g.c5++;g.pk+=S.p.peak}
   if(S.p.tot.titles>=1)res.ch1++;if(S.p.tot.titles>=5)res.ch5++;if(S.p.tot.titles>=10)res.ch10=(res.ch10||0)+1;if(S.p.tot.titles>=8)res.ch8=(res.ch8||0)+1;if(S.p.tot.titles>=12)res.ch12=(res.ch12||0)+1;res.tmax=Math.max(res.tmax||0,S.p.tot.titles);(res.rage=res.rage||[]).push(S.p.age);
   if(process.env.DUMP)(res.dump=res.dump||[]).push({pot:S.p.pot0??S.p.potential,t:S.p.tot.titles,h:S.p.history.map(h=>[h.age,h.sid==='F1'?(h.role==='race'?'F':'R'):h.sid==='ALT'?'A':'J',h.pos||0,h.ovrAfter,h.titled?1:0,h.wins||0])});
-  {const G=res.lgs=res.lgs||{};new Set(S.p.history.map(h=>h.lk).filter(k=>['F4','F4UK','F4ES','F4FR','F4JP','F4US','FRECA','EFO','SFL','NXT'].includes(k))).forEach(k=>{const g=G[k]=G[k]||{n:0,f1:0,c:0};g.n++;if(S.p.debutYear)g.f1++;if(S.p.tot.titles)g.c++})}
+  {const h0=S.p.history[0];if(h0&&LGD[h0.lk]&&LGD[h0.lk].home){const k=res.hk=res.hk||{n:0,t5:0,nx:0};k.n++;if(h0.pos&&h0.pos<=5)k.t5++;const f4=S.p.history.find(h=>h.sid==='F4');if(f4&&f4.lk===LGD[h0.lk].nx)k.nx++}}
+  {const G=res.lgs=res.lgs||{};new Set(S.p.history.map(h=>h.lk).filter(k=>['F4','F4UK','F4ES','F4FR','F4DE','F4JP','F4US','FRECA','EFO','SFL','NXT'].includes(k))).forEach(k=>{const g=G[k]=G[k]||{n:0,f1:0,c:0};g.n++;if(S.p.debutYear)g.f1++;if(S.p.tot.titles)g.c++})}
   {const P=S.p.pot0??S.p.potential,b=P<70?'<70':P<75?'70-74':P<80?'75-79':'80+',G=res.pb=res.pb||{};const g=G[b]=G[b]||{n:0,f1:0,ov:{}};g.n++;if(S.p.debutYear)g.f1++;
    S.p.history.forEach(h=>{(g.ov[h.age]=g.ov[h.age]||[]).push(h.ovrAfter)})}
 }
@@ -74,6 +75,7 @@ const q=(a,p)=>[...a].sort((x,y)=>x-y)[Math.floor(a.length*p)];console.log('peak
 if(res.sk)console.log('skip (n debut champ1+ 5+ peak)',Object.entries(res.sk).map(([k,g])=>k+' '+g.n+' '+(g.f1/g.n*100).toFixed(0)+'% '+(g.c1/g.n*100).toFixed(0)+'% '+(g.c5/g.n*100).toFixed(0)+'% '+(g.pk/g.n).toFixed(1)).join(' · '));
 if(res.tg)console.log('route/promo offers',JSON.stringify(res.tg));
 if(res.dt)console.log('debut team',JSON.stringify(res.dt),'academy origin',JSON.stringify(res.af||{}));
+if(res.hk)console.log('home kart n',res.hk.n,'top5',(res.hk.t5/res.hk.n*100).toFixed(0)+'%','went to home F4',(res.hk.nx/res.hk.n*100).toFixed(0)+'%');
 if(res.lgs)console.log('league (n debut champ1+)',Object.entries(res.lgs).map(([k,g])=>k+' '+g.n+' '+(g.f1/g.n*100).toFixed(0)+'% '+(g.c/g.n*100).toFixed(0)+'%').join(' | '));
 if(res.f2c)console.log('F2 careers',res.f2c,'champ',(res.f2w/res.f2c*100).toFixed(0)+'%','season title',(res.f2t/res.f2s*100).toFixed(1)+'%','debut champ/not',(res.f2wd/res.f2w*100).toFixed(0)+'%',((res.f2nd||0)/(res.f2c-res.f2w)*100).toFixed(0)+'%');
 console.log('F1 debut',res.f1/res.n,'champ1+',res.ch1/res.n,'champ5+',res.ch5/res.n,'debut age avg',avg(res.debut).toFixed(1));
