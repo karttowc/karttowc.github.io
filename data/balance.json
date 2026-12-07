@@ -359,7 +359,7 @@
     "reserve_promote_max_age": 34,
     "reserve_promote_gap": 5,
     "scout_fit": {"min": 0.3, "max": 1.0, "top": 0.7, "soft": 30, "floor": 0.15},
-    "lg_link": {"note": "F4에서 F1 팀과 연결된 리그(이탈리아 F4: 페라리·하스, 영국 F4: 맥라렌·윌리엄스·애스턴마틴) top위 안이면 연결 팀 관심도 +add (곱하기 배율 1.3은 그대로)", "top": 3, "add": 7},
+    "lg_link": {"note": "F1 팀과 연결된 F4·FRECA 단계 리그(이탈리아 F4: 페라리·하스, 영국 F4: 맥라렌·윌리엄스·애스턴마틴, 슈퍼포뮬러 라이츠: 애스턴마틴·하스) top위 안(리그별 top_lg)이면 연결 팀 관심도 +add (곱하기 배율 1.3은 그대로). SFL은 14대·슈퍼포뮬러 제안 혜택이 이미 있어 2위 안", "top": 3, "top_lg": {"SFL": 2}, "add": 7},
     "reserve_scout": {"sub": 4, "per_pt": 1.5, "max": 15, "other_per_pt": 0.5, "other_max": 6},
     "reserve_rule": {"note": "리저브 제안은 그 팀 또는 그 팀이 드라이버를 보내는 고객 팀(같은 엔진, 상위 팀 아님)의 F1 시트 기준에서 OVR gap 안쪽이거나 리저브 승격 기준(f1_seat_ovr-평판-3)에서 promo_gap 안쪽일 때만(F1 레이스 경험자는 예외). 관심도 hot 이상 팀·아카데미·내 팀이 후보. 리저브 연속 max_run시즌이면 레이스 시즌을 뛰기 전까지 리저브 제안 없음", "gap": 6, "promo_gap": 3, "hot": 60, "max_run": 3, "works": ["mercedes", "ferrari", "redbull"]},
     "rb_route": {"want_gap": 4, "chance": 0.7, "beat_mate": 0.5, "pos": 8, "gap": 2, "thr_off": 3, "max_age": 30},
