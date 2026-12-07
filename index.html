@@ -6020,7 +6020,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.2-d13',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.2-d14',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
@@ -6060,7 +6060,7 @@ function fbSend(){const text=fbText.trim().slice(0,300);if(!text){toast('내용�
   const p=S&&S.p,d={uid:logUid(),cid:S&&S.cid||'',kind:'fb',v:LOG_VER,t:Date.now(),text,
     lk:p?p.series+(p.role&&p.role!=='race'?':'+p.role:''):null,phase:S?S.phase:'title',seasons:p&&p.history?p.history.length:0,year:S?S.year:null,...(p&&flagged(p)?{x:p.x||1}:{})};
   fbLast=Date.now();
-  logPost([d]).then(()=>{fbText='';sheet=null;render();toast('보냈어요. 고마워요!')}).catch(()=>{fbLast=0;toast('보내지 못했어요. 잠시 후 다시 시도해 주세요.')})}
+  logPost([d]).then(()=>{fbText='';sheet=sheetBack||null;sheetBack=null;render();toast('보냈어요. 고마워요!')}).catch(()=>{fbLast=0;toast('보내지 못했어요. 잠시 후 다시 시도해 주세요.')})}
 // delete everything this device sent (logsheet.gs ?del=1 clears its rows), then start over with a new ID and an empty queue
 let logDelBusy=false;
 function logDel(){if(logDelBusy)return;if(!rkNet()){toast('인터넷이 연결돼 있지 않아요');return}
@@ -6843,13 +6843,13 @@ function privSheet(){
 function menuSheet(){
   const yn=(msg,no,go,lab,red)=>`<p style="margin:0">${msg}</p><div class="grid2" style="grid-template-columns:1fr 1fr"><button class="btn ghost" type="button" id="${no}">취소</button><button class="btn" type="button" id="${go}"${red?' style="background:var(--bad)"':''}>${lab}</button></div>`;
   return`<div class="sheet" id="sheetBg"><section class="card"><h3 class="h3">설정</h3>
-    <div class="mgrp">게임</div>
+    <div class="mgrp">기본 설정</div>
     <button class="btn ghost" type="button" id="toTitle">홈으로</button>
-    ${sheet==='retire'?yn('지금 은퇴하고 커리어 카드를 받을까요? 되돌릴 수 없어요.','cancelNew','confirmRetire','은퇴하기'):S&&S.phase!=='progress'?'<button class="btn ghost" type="button" id="askRetire">은퇴하기</button>':''}
     <button class="btn ghost" type="button" id="fbOpen">의견 보내기</button>
     <button class="btn ghost" type="button" id="privOpen">개인정보 설정</button>
-    <div class="mgrp"></div>
-    ${sheet==='confirm'?`<p style="margin:0">지금 커리어를 지우고 새로 시작할까요?</p><div class="grid2" style="grid-template-columns:1fr 1fr"><button class="btn ghost" type="button" id="confirmNew" style="color:var(--bad)">새로 만들기</button><button class="btn" type="button" id="sameNew">같은 드라이버로</button></div><button class="oblink" type="button" id="cancelNew" style="margin:0;color:var(--muted)">취소</button>`:'<button class="btn ghost" type="button" id="askNew" style="color:var(--bad)">새 커리어 시작</button>'}
+    <div class="mgrp">커리어</div>
+    ${sheet==='retire'?yn('지금 은퇴하고 커리어 카드를 받을까요? 되돌릴 수 없어요.','cancelNew','confirmRetire','은퇴하기'):S&&S.phase!=='progress'?'<button class="btn ghost" type="button" id="askRetire">은퇴하기</button>':''}
+    ${sheet==='confirm'?`<p style="margin:0">지금 커리어는 지워져요. 어떻게 새로 시작할까요?</p><div class="grid2" style="grid-template-columns:1fr 1fr"><button class="btn ghost" type="button" id="confirmNew" style="color:var(--bad)">새로 만들기</button><button class="btn" type="button" id="sameNew" style="background:var(--bad)">같은 드라이버로</button></div><button class="oblink" type="button" id="cancelNew" style="margin:0;color:var(--muted)">취소</button>`:'<button class="btn ghost" type="button" id="askNew" style="color:var(--bad)">새 커리어 시작</button>'}
     <button class="btn" type="button" id="closeSheet">닫기</button>
     <p class="muted" style="margin:0;font-size:11px;text-align:center">v${LOG_VER}</p></section></div>`;
 }
@@ -6974,7 +6974,7 @@ root.addEventListener('click',e=>{
   if(id==='logDel'){sheet='logdel';render();return}
   if(id==='logDelGo'){logDel();return}
   if(id==='tampI'){tampI();return}
-  if(id==='fbOpen'){sheet='fb';render();setTimeout(()=>{const x=document.getElementById('fbText');if(x)x.focus()},50);return}
+  if(id==='fbOpen'){if(sheet==='menu')sheetBack='menu';sheet='fb';render();setTimeout(()=>{const x=document.getElementById('fbText');if(x)x.focus()},50);return}
   if(id==='fbSend'){fbSend();return}
   if(id==='fuelGo'){window.open(FUEL_URL,'_blank','noopener');return}
   if(id==='logToggle'){if(logOff())lsSet('k2wc-log-off','0');else{lsSet('k2wc-log-off','1');lsSet(KEYL,'[]')}render();return}
