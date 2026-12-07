@@ -4428,7 +4428,6 @@ function obView(){
   const top=`<header class="top obtop">${ob.step>1?'<button class="iconbtn" type="button" id="obBack">이전</button>':'<span class="obtl"></span>'}${steps}<button class="iconbtn" type="button" id="toTitle">홈으로</button></header>`;
   const head=t=>`<div class="obh"><h2 class="h2">${t}</h2><button class="iconbtn" type="button" id="obRandom">랜덤</button></div>`;
   const sw=(k,v)=>`<div class="obsw">${HCOL.map(c=>`<button class="sw" type="button" data-${k}="${c}" aria-label="${c}" aria-pressed="${c===v}" style="background:${c}"></button>`).join('')}</div>`;
-  const note=`<p class="muted" style="margin:4px 0 0;font-size:12px;text-align:center">비공식 팬 게임이에요. 수익을 내지 않으며 F1·FIA·각 팀과 관련이 없어요. 팀명·로고·선수명 등 상표는 각 소유자의 것이에요.</p>`;
   if(ob.step===1){const L=ob.last;
     return`${top}${head('드라이버를 골라요')}
     ${L?`<button class="oblast" type="button" id="obLast">${avatar(L.av,ob.pend?ob.helmet:L.helmet,36)}<span><b>${esc(L.name)}</b> #${esc(L.num)}로 바로 시작</span><i>›</i></button>`:''}
@@ -4436,7 +4435,7 @@ function obView(){
     <section class="card obid"><div class="obidav">${avatar(ob.av,ob.helmet,76)}</div><div class="obidf"><label class="lbl" for="obName">이름<input class="field" id="obName" maxlength="12" placeholder="이름" value="${esc(ob.name)}"></label>
       <div class="obidr"><label class="lbl" for="obNat">국적<select class="field" id="obNat">${Object.entries(K.nationalities).sort((a,b)=>a[1].localeCompare(b[1],'ko')).map(([k,v])=>`<option value="${k}"${k===ob.nat?' selected':''}>${v}</option>`).join('')}</select></label>
       <label class="lbl" for="obNum">차량 번호<input class="field num" id="obNum" type="number" min="2" max="99" value="${ob.num}"></label></div></div></section>
-    <button class="btn" type="button" id="obNext" ${ob.name.trim()?'':'disabled'}>다음</button>${note}`}
+    <button class="btn" type="button" id="obNext" ${ob.name.trim()?'':'disabled'}>다음</button>`}
   if(ob.step===2){const h=normHelmet(ob.helmet),tm=obSuitTeam(h),os=obOwn('k2wc-own-suit'),own=ob.suitOpen||!tm&&!!os&&h.base===os.b&&h.sec===os.s;
     return`${top}${head('슈트 색을 골라요')}
     <section class="card obsuit"><div class="obworn">${avatar(ob.av,ob.helmet,240,true)}</div><div class="obteams"><div class="tcgrid">${K.teams.filter(t=>TEAM_COL[t.id]).map(t=>{const[b,c]=TEAM_COL[t.id];
@@ -4510,11 +4509,11 @@ function arcOpen(cid){const x=arcLoad().find(y=>y.cid===cid);if(!x)return;if(xOk
   arcS={s:S,title};S=x.s;title=false;hofOpen=false;sheet=null;render();window.scrollTo(0,0)}
 function arcClose(){if(!arcS)return;S=arcS.s;title=arcS.title;arcS=null;hofOpen=true;sheet=null;render();window.scrollTo(0,0)}
 /* ---------- anonymous play log (Google Apps Script -> Sheet) ---------- */
-// 개발자의 말 (찬우가 쓴 글, 고칠 땐 그대로 옮길 것). DEV_NOTE는 개발자의 말 창과 게임 소식에 같이 쓰고, 안내 문구 DEV_DISC는 창에만
+// 개발자의 말 (찬우가 쓴 글, 고칠 땐 그대로 옮길 것). DEV_NOTE는 개발자의 말 창과 게임 소식에 같이 씀
 const DEV_NOTE=`      <p>안녕하세요, ‘카트부터 월챔까지’ 개발자입니다.</p>
       <p>평소 F1을 좋아해서 직접 만들게 됐습니다. 처음에는 친구들끼리만 하려고 만든 게임인데, 생각보다 재밌어서 다른 분들과도 함께하고 싶어 공개하게 됐습니다.</p>
       <p>이 게임은 수익을 내지 않는 개인 팬 프로젝트이며, 현재 활발히 업데이트 중입니다. 새로운 기능과 밸런스 조정이 계속 추가되고 있으니, 업데이트 소식도 기대해 주세요. 버그나 아이디어가 있다면 언제든 알려 주세요. <button class="dlink" type="button" id="fbOpen">의견 보내러 가기 ›</button></p>
-`,DEV_DISC=`<p class="muted" style="font-size:12px">※ 본 게임은 Formula 1 및 각 팀과 관련 없는 비공식 팬 게임입니다. F1 및 팀 명칭·상표는 각 권리자에게 있습니다.</p>`;
+`;
 // 개발자 연료 넣어주기: 카카오페이 코드송금 링크 (계좌번호 안 들어 있음). 커리어 결산 맨 아래에서만 연다
 const FUEL_URL='https://qr.kakaopay.com/FR5iI9U5C';
 // 게임 소식 (새 버전을 맨 위에 추가)
@@ -4597,7 +4596,7 @@ function logDel(){if(logDelBusy)return;if(!rkNet()){toast('인터넷이 연결�
   const uid=lsGet('k2wc-uid');if(!uid){sheet='menu';render();toast('보낸 기록이 없어요');return}
   logDelBusy=true;render();
   fetch(LOG_URL+'?del=1',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({uid})}).then(r=>r.json()).then(j=>{if(!(j&&j.ok))throw 0;
-    try{localStorage.removeItem('k2wc-uid')}catch(e){}lsSet(KEYL,'[]');logDelBusy=false;sheet='menu';render();toast('보낸 기록을 지웠어요')})
+    try{localStorage.removeItem('k2wc-uid')}catch(e){}lsSet(KEYL,'[]');logDelBusy=false;sheet='priv';render();toast('보낸 기록을 지웠어요')})
   .catch(()=>{logDelBusy=false;render();toast('지우지 못했어요. 잠시 후 다시 시도해 주세요.')})}
 setTimeout(logFlush,3000);
 /* ---------- online ranking (Supabase) ---------- */
@@ -5326,7 +5325,6 @@ function sheetView(){
       <div class="hsuit" style="justify-content:center">${helmet(S.p.helmet,S.p.num,130)}${avatar(pAv(S.p),S.p.helmet,170,true)}</div><div class="lbl" style="margin:4px 0 8px">팀 컬러</div>${teamColors(S.p.helmet)}<div style="margin-top:14px">${hedHead(S.p.helmet)}</div>${helmetEditor(S.p.helmet)}<button class="btn" type="button" id="closeSheet">완료</button></section></div>`;
   if(sheet==='dev')return`<div class="sheet" id="sheetBg"><section class="card devnote" style="max-height:85vh;overflow:auto"><div class="eyebrow">개발자의 말</div>
       ${DEV_NOTE}
-      ${DEV_DISC}
       <button class="btn" type="button" id="closeSheet">닫기</button></section></div>`;
   if(sheet==='fuel')return`<div class="sheet" id="sheetBg"><section class="card devnote"><h3 class="h3">개발자 연료 넣어주기</h3>
       <div class="fuel"><span class="pump">⛽</span><span class="gauge"><i></i></span></div><div class="fuel-ef"><span>E</span><span>F</span></div>
@@ -5358,7 +5356,18 @@ function sheetView(){
       <textarea class="field" id="fbText" maxlength="300" rows="5" placeholder="불편한 점, 어려운 구간, 바랐던 기능 등 뭐든 좋아요" style="resize:none">${esc(fbText)}</textarea>
       <p class="muted" style="margin:0;font-size:12px">이름 없이 익명으로 가요.</p>
       <div class="grid2" style="grid-template-columns:1fr 1fr"><button class="btn ghost" type="button" id="closeSheet">닫기</button><button class="btn" type="button" id="fbSend">보내기</button></div></section></div>`;
+  if(sheet==='priv'||sheet==='logdel')return privSheet();
   return menuSheet();
+}
+// 개인정보 설정 창: 익명 기록 켜기/끄기·기록 ID·보낸 기록 삭제·처리방침 (설정에서 열고 닫기는 설정으로)
+function privSheet(){
+  return`<div class="sheet" id="sheetBg"><section class="card"><h3 class="h3">개인정보 설정</h3>
+    <button class="btn ghost mtog" type="button" id="logToggle" aria-pressed="${!logOff()}"><span>익명 플레이 기록 보내기</span><i class="tgl${logOff()?'':' on'}"></i></button>
+    <p class="muted" style="margin:0;font-size:12px">시즌 결과·선택 같은 플레이 기록을 이름 없이 익명으로 모아 밸런스 조정에 써요.<br>내 기록 ID <b class="num" style="user-select:all">${esc(logUid())}</b></p>
+    ${sheet==='logdel'?`<p style="margin:0">이 기기에서 보낸 플레이 기록과 의견을 모두 지울까요? 되돌릴 수 없어요. 랭킹 기록은 랭킹의 '내 기록'에서 따로 지워요.</p><div class="grid2" style="grid-template-columns:1fr 1fr"><button class="btn ghost" type="button" id="privBack">취소</button><button class="btn" type="button" id="logDelGo" style="background:var(--bad)">${logDelBusy?'지우는 중…':'지우기'}</button></div>`:
+    `<button class="mlink" type="button" id="logDel">보낸 플레이 기록 삭제</button>`}
+    <a class="muted" href="privacy.html" style="font-size:13px">개인정보 처리방침</a>
+    <button class="btn" type="button" id="closeSheet">닫기</button></section></div>`;
 }
 function menuSheet(){
   const yn=(msg,no,go,lab,red)=>`<p style="margin:0">${msg}</p><div class="grid2" style="grid-template-columns:1fr 1fr"><button class="btn ghost" type="button" id="${no}">취소</button><button class="btn" type="button" id="${go}"${red?' style="background:var(--bad)"':''}>${lab}</button></div>`;
@@ -5367,11 +5376,7 @@ function menuSheet(){
     <button class="btn ghost" type="button" id="toTitle">홈으로</button>
     ${sheet==='retire'?yn('지금 은퇴하고 커리어 카드를 받을까요? 되돌릴 수 없어요.','cancelNew','confirmRetire','은퇴하기'):S&&S.phase!=='progress'?'<button class="btn ghost" type="button" id="askRetire">은퇴하기</button>':''}
     <button class="btn ghost" type="button" id="fbOpen">의견 보내기</button>
-    <div class="mgrp">플레이 기록</div>
-    <button class="btn ghost mtog" type="button" id="logToggle" aria-pressed="${!logOff()}"><span>익명 플레이 기록 보내기</span><i class="tgl${logOff()?'':' on'}"></i></button>
-    <p class="muted" style="margin:0;font-size:12px">시즌 결과·선택 같은 플레이 기록을 이름 없이 익명으로 모아 밸런스 조정에 써요.<br>내 기록 ID <b class="num" style="user-select:all">${esc(logUid())}</b></p>
-    ${sheet==='logdel'?yn('이 기기에서 보낸 플레이 기록과 의견을 모두 지울까요? 되돌릴 수 없어요. 랭킹 기록은 랭킹의 \'내 기록\'에서 따로 지워요.','cancelNew','logDelGo',logDelBusy?'지우는 중…':'지우기',1):
-    `<button class="mlink" type="button" id="logDel">보낸 플레이 기록 삭제</button>`}
+    <button class="btn ghost" type="button" id="privOpen">개인정보 설정</button>
     <div class="mgrp"></div>
     ${sheet==='confirm'?`<p style="margin:0">지금 커리어를 지우고 새로 시작할까요?</p><div class="grid2" style="grid-template-columns:1fr 1fr"><button class="btn ghost" type="button" id="confirmNew" style="color:var(--bad)">새로 만들기</button><button class="btn" type="button" id="sameNew">같은 드라이버로</button></div><button class="oblink" type="button" id="cancelNew" style="margin:0;color:var(--muted)">취소</button>`:'<button class="btn ghost" type="button" id="askNew" style="color:var(--bad)">새 커리어 시작</button>'}
     <button class="btn" type="button" id="closeSheet">닫기</button>
@@ -5493,6 +5498,8 @@ root.addEventListener('click',e=>{
   if(id==='rkRetry'){rkLoad(rkKey());render();return}
   if(id==='rkInfo'){rkInfo=!rkInfo;render();return}
   if(id==='hofClose'){hofOpen=false;render();return}
+  if(id==='privOpen'){sheet='priv';sheetBack='menu';render();return}
+  if(id==='privBack'){sheet='priv';render();return}
   if(id==='logDel'){sheet='logdel';render();return}
   if(id==='logDelGo'){logDel();return}
   if(id==='tampI'){tampI();return}
