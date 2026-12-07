@@ -898,11 +898,15 @@ const LGD={F4:{s:'F4',n:'이탈리아 F4',d:'F4 중 가장 치열한 무대',f1:
   F4ES:{s:'F4',n:'스페인 F4',d:'상대가 조금 약해요 · F1 팀 관심도는 덜 올라요',races:21,ai:-2,sc:.8,
     t:[['MP 모터스포츠','top'],['캄포스','top'],['로딘 모터스포츠','mid'],['GRS 팀','mid'],['몬라우 모터스포츠','bottom']],
     cal:{t:['에스토릴','스파','아라곤','나바라','발렌시아','헤레스','카탈루냐'],n:3}},
+  // French F4: one academy runs every car (FFSA), so all seats are equal; Alpine watches it
+  F4FR:{s:'F4',n:'프랑스 F4',d:'모두 같은 차(FFSA 아카데미) · 알핀이 지켜봐요',f1:['alpine'],races:21,ai:-1.5,sc:.85,
+    t:[['FFSA 아카데미','mid']],
+    cal:{t:['노가로','마니쿠르','르망 부가티','스파','레드농','폴 리카르','발드비엔'],n:3}},
   // Japan / US F4: first step of the home ladders; nx = the next-step league always among the step-up offers
   F4JP:{s:'F4',n:'일본 F4',d:'일본 사다리 첫 계단 · 다음 단계 슈퍼포뮬러 라이츠 제안',f1:['astonmartin','haas'],races:14,ai:-1.5,sc:.8,nx:'SFL',
     t:[['TGR-DC 레이싱 스쿨','top'],['HFDP 위드 B-Max','top'],['OTG 모터스포츠','mid'],['B-Max 엔지니어링','mid'],['드라고 코르세','bottom']],
     cal:{t:['후지','스즈카','오토폴리스','스포츠랜드 SUGO','후지','모테기','스즈카'],n:2}},
-  F4US:{s:'F4',n:'미국 F4',d:'인디로 가는 사다리 첫 계단 · 다음 단계 인디 NXT 제안 · F1 팀 관심도는 덜 올라요',races:15,ai:-2.5,sc:.6,nx:'NXT',
+  F4US:{s:'F4',n:'미국 F4',d:'인디로 가는 사다리 첫 계단 · 다음 단계 인디 NXT 제안 · 캐딜락이 지켜봐요',f1:['cadillac'],races:15,ai:-2.5,sc:.6,nx:'NXT',
     t:[['크로스링크 키위 모터스포츠','top'],['하우아니오','top'],['키위 모터스포츠','mid'],['벨로시티 레이싱','mid'],['퓨처 스타 레이싱','bottom']],
     cal:{t:['NOLA 모터스포츠 파크','바버','미드오하이오','뉴저지 모터스포츠 파크','캐나디안 타이어 모터스포츠 파크'],n:3}},
   FRECA:{s:'FRECA',n:'포뮬러 리저널 유럽',d:'F1 아카데미가 가장 많이 지켜보는 무대'},
@@ -914,10 +918,10 @@ const LGD={F4:{s:'F4',n:'이탈리아 F4',d:'F4 중 가장 치열한 무대',f1:
     cal:{t:['스즈카','오토폴리스','스포츠랜드 SUGO','후지','오카야마','모테기'],n:3}},
   // Indy NXT: the American ladder's last step (F3-class field). Youngsters pick it at the FRECA step;
   // F3/F2 drivers stuck in the middle can switch to it (age up to 25). Top 3 -> IndyCar offer
-  NXT:{s:'FRECA',n:'인디 NXT',d:'인디카로 가는 미국 사다리 · 3위 안이면 인디카 제안',races:14,field:18,ai:3,sc:.6,ind:1,age:[16,25],
+  NXT:{s:'FRECA',n:'인디 NXT',d:'인디카로 가는 미국 사다리 · 3위 안이면 인디카 제안 · 캐딜락이 지켜봐요',f1:['cadillac'],races:14,field:18,ai:3,sc:.6,ind:1,age:[16,25],
     t:[['안드레티 글로벌','top'],['HMD 모터스포츠','top'],['아벨 모터스포츠','mid'],['케이프 모터스포츠','mid'],['턴 3 모터스포츠','bottom']],
     cal:{t:['세인트피터즈버그','바버','바버','인디애나폴리스 로드','디트로이트','디트로이트','로드 아메리카','미드오하이오','아이오와','포틀랜드','라구나 세카','밀워키','밀워키','내슈빌'],n:1}}};
-const LG_OF={F4:['F4','F4UK','F4ES','F4JP','F4US'],FRECA:['FRECA','EFO','SFL','NXT']};
+const LG_OF={F4:['F4','F4UK','F4ES','F4FR','F4JP','F4US'],FRECA:['FRECA','EFO','SFL','NXT']};
 // the player's league in this step (null outside F4/FRECA); old saves without p.lg are in the default league
 const lgOf=p=>LG_OF[p.series]?LGD[p.lg&&LGD[p.lg]&&LGD[p.lg].s===p.series?p.lg:LG_OF[p.series][0]]:null;
 const lgKey=p=>{const L=lgOf(p);return L?Object.keys(LGD).find(k=>LGD[k]===L):p.series==='ALT'?p.alt:p.series};
@@ -2053,10 +2057,10 @@ function makeOffers(pos,field,h2h){
     if(pt&&p.rep>=80)pt=up(pt);
     const sponsor=p.fans>=25&&pt&&pt!=='top';if(sponsor)pt=up(pt);
     if(p.academy){pt=pt?up(pt):(r<=.66?'bottom':null)}
-    // F4 and FRECA: seats come from the leagues of the step. A top-10% season gets all of them,
-    // otherwise two at random, leaning to leagues whose F1 teams already watch me
+    // F4 and FRECA: seats come from the leagues of the step. A top-10% season gets three,
+    // otherwise two, at random leaning to leagues whose F1 teams already watch me
     if(next&&pt&&!nxtPivot&&p.age>=seriesDef(next).age[0]){let L=LG_OF[next]||[null];
-      if(L.length>2&&r>.1){const w=lg=>1+Math.max(0,...(LGD[lg].f1||[]).map(scv))/50;L=[...L].map(lg=>({lg,k:Math.random()**(1/w(lg))})).sort((a,b)=>b.k-a.k).slice(0,2).map(x=>x.lg).sort((a,b)=>LG_OF[next].indexOf(a)-LG_OF[next].indexOf(b))}
+      const nL=r>.1?2:3;if(L.length>nL){const w=lg=>1+Math.max(0,...(LGD[lg].f1||[]).map(scv))/50;L=[...L].map(lg=>({lg,k:Math.random()**(1/w(lg))})).sort((a,b)=>b.k-a.k).slice(0,nL).map(x=>x.lg).sort((a,b)=>LG_OF[next].indexOf(a)-LG_OF[next].indexOf(b))}
       {const nx=lgOf(p)&&lgOf(p).nx;if(nx&&LG_OF[next].includes(nx)&&!L.includes(nx))L=[...L.slice(0,L.length-1),nx]}// home ladder: Japan F4 -> SFL, US F4 -> Indy NXT
       L.forEach(lg=>o.push(juniorOffer(next,pt,{tag:sponsor?'승격 · 스폰서 지원':'승격',lg,lgd:1})))}
     if(next2&&!nxtPivot&&pos===1&&p.seriesSeasons===1&&p.age>=seriesDef(next2).age[0]-1)o.push(juniorOffer(next2,'top',{tag:'월반',sub:`${joRo(seriesDef(next2).name)} 한 단계 건너뛰기 · ${TIER_LBL.top}`}));
@@ -4101,7 +4105,7 @@ function myShape(){const p=S.p,T=p.tot,H=p.history,f1=H.filter(h=>h.sid==='F1'&&
   const d=p.debutYear?p.debutYear-S.startYear+B.driver.start_age:null,s=f1.length,m=Object.keys(p.f1Teams).length;
   if(s>=17)tg.push('long');if(p.age>=40&&s)tg.push('old');if(d!=null&&d<=19)tg.push('young');if(d!=null&&d>=24)tg.push('late');if(m===1&&s>=5)tg.push('oneTeam');
   if(yrs.some((y,i)=>i&&y-yrs[i-1]>1))tg.push('comeback');
-  const STG={KART:0,F4:1,F4UK:1,F4ES:1,F4JP:1,F4US:1,FRECA:2,EFO:2,F3:3,SFL:3,F2:4};
+  const STG={KART:0,F4:1,F4UK:1,F4ES:1,F4FR:1,F4JP:1,F4US:1,FRECA:2,EFO:2,F3:3,SFL:3,F2:4};
   const st=Math.max(0,...H.map(h=>h.sid==='F1'?(h.role==='race'?6:5):STG[h.lk]??0));
   return{t:T.titles,w:T.wins,p:T.podiums,d,s,m,tg,st}}
 const SIM_TIE=8,STG_KO=['카트에서 마무리','F4까지','지역 포뮬러까지','F3까지','F2까지','F1 리저브까지'];
@@ -4481,7 +4485,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.9.3-d21',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.9.3-d22',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
