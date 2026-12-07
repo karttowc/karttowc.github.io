@@ -832,7 +832,7 @@ button.hc{all:unset;box-sizing:border-box;font-size:12px;font-weight:700;padding
 .dot.yr{width:auto;min-width:44px;padding:0 6px;font-size:13px}
 .item .body .bar{display:block;flex:none;height:6px;margin-top:7px}.item[disabled]{opacity:.5}
 .kv.st .row{flex-direction:column;align-items:flex-start;gap:3px}.kv.st .row>span:last-child{text-align:left}.kv.st .row>span:first-child{font-size:12px;font-weight:700;color:var(--accent)}.kv.st .row>span.up:first-child{color:var(--good)}.kv.st .row>span.down:first-child{color:#FF8A94}
-.leave.info{background:rgba(49,130,246,.1);border-color:rgba(49,130,246,.3);color:#9CC2FF}
+.leave.leg{background:rgba(242,193,78,.1);border-color:rgba(242,193,78,.35);color:var(--gold)}.leave.info{background:rgba(49,130,246,.1);border-color:rgba(49,130,246,.3);color:#9CC2FF}
 .leave{background:rgba(240,68,82,.12);border:1px solid rgba(240,68,82,.35);color:#FF9AA2;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600}
 .incpos{margin:2px 0 10px;font-size:14px;color:var(--muted)}.incpos b{font-size:18px;color:var(--fg);margin-left:4px}
 </style>
@@ -3523,7 +3523,7 @@ const altLv=d=>{const a=S.year-d.by;return d.lv-(a>36?(a-36)*.4:0)-(a<23?(23-a)*
 function altTeam(id,tier,excl){const L=ALT_DRV[id]?altRank(id).map(x=>({...(ALT_TEAMS[id].find(t=>t.n===x.n)),tier:x.tier})):ALT_TEAMS[id]||[],c=L.filter(t=>t.tier===tier&&t.n!==excl);return c.length?pick(c):L.length?pick(L):{n:altDef(id).name,tier}}
 const TIER_I=['bottom','mid','top'];
 function makeOffers(pos,field,h2h){
-  const p=S.p,o=[],ovr=ovrOf(p.stats),r=pos?pos/field:1;S.leaveNote=null;
+  const p=S.p,o=[],ovr=ovrOf(p.stats),r=pos?pos/field:1;S.leaveNote=null;S.leaveLeg=0;
   const LR=S.last&&S.last.rec,champF2=LR&&LR.sid==='F2'&&LR.titled,f2Top=LR&&LR.sid==='F2'&&LR.pos&&LR.pos<=3,altRet=altRetOf(LR,p);
   // WEC·DTM drivers may race on to 50 (alt_max_age), but past 45 only in that league
   const vetAge=p.series==='ALT'&&p.role==='race'&&(B.career.alt_max_age||{})[p.alt]||0,vet=vetAge&&p.age>=B.career.player_max_age;
@@ -3596,8 +3596,10 @@ function makeOffers(pos,field,h2h){
     const legKeep=msg=>{useGrace();evs.push(msg);
       if(c.left>0){bound=true;o.push({kind:'stay',...base,years:c.left,sal:curSal,title:'계약 유지',sub:`${c.left}년 남음 · ${TIER_LBL[tm.tier]} · 머신 ${tm.machine}`,tag:'레전드 예우'})}
       else{const tr=terms(tm);tr.years=1;tr.option=false;tr.termTxt=tr.termTxt.replace(/^\d+년/,'1년').replace(' + 1년 옵션','');o.push({kind:'resign',...base,...tr,title:'재계약',sub:`${tr.termTxt} · 머신 ${tm.machine}`,tag:'레전드 예우'})}};
+    const legBye=why=>{const n=legSeasons(tm.id);S.leaveLeg=1;S.leaveNote=`${jo(tm.name,'이','가')} 팀 레전드와 작별하기로 했어요. 함께한 ${n}시즌, 고마웠다고 전했어요.`;evs.push(`${jo(tm.name,'이','가')} 팀 레전드와 작별하기로 했어요. (${why})`)};
     if(h2h&&h<.25&&ovr<mateOvr-4&&!(safe||rook||ovrP>=mateOvr-4)&&grace)legKeep(`팀메이트에게 크게 밀린 시즌이었지만, ${jo(tm.name,'이','가')} 팀 레전드에게 한 번 더 기회를 주기로 했어요.`);
     else if(h2h&&h<.25&&ovr<mateOvr-4&&(safe||rook||ovrP>=mateOvr-4)){evs.push(`${jo(tm.name,'이','가')} 경고를 보냈어요. 팀메이트에게 크게 밀린 건 문제래요. 내년에도 이러면 위험해요.`)}
+    else if(h2h&&h<.25&&ovr<mateOvr-4&&leg){legBye(why);p.contract=null}
     else if(h2h&&h<.25&&ovr<mateOvr-4){evs.push(`${jo(tm.name,'이','가')} 팀메이트에 크게 밀린 성적을 이유로 계약을 조기 해지했어요. (${why})`);p.contract=null;S.leaveNote=`${jo(tm.name,'이','가')} 계약을 조기 해지했어요. 새 팀을 찾아야 해요.`}
     else if(c.left>0){
       const rank=[...S.teams].sort((a,b)=>b.machine-a.machine).findIndex(x=>x.id===tm.id)+1;
@@ -3608,6 +3610,7 @@ function makeOffers(pos,field,h2h){
       evs.push(prosp?`아직 성장 중인 유망주예요. ${jo(tm.name,'이','가')} 1년 옵션을 행사하고 기다려 주기로 했어요.`:`${jo(tm.name,'이','가')} 1년 옵션을 행사했어요.`);bound=true;
       o.push({kind:'option',...base,years:1,sal:curSal,title:'옵션 연장',sub:`팀이 옵션을 행사해 1년 더 함께해요 · 머신 ${tm.machine}`,tag:'옵션'});
     }else if(!keepOK&&grace)legKeep(`아쉬운 시즌이었지만 ${jo(tm.name,'이','가')} 팀 레전드에게 1년 더 기회를 주기로 했어요.`);
+    else if(!keepOK&&leg)legBye(why);
     else if(!keepOK){S.leaveNote=`${jo(tm.name,'이','가')} 재계약을 하지 않기로 했어요. 새 팀을 찾아야 해요.`;evs.push(`${jo(tm.name,'이','가')} 재계약을 하지 않기로 했어요. (${why})`)}
     else if(keepOK){const tr=legTr();if(prosp)evs.push(`성적은 아쉬웠지만 아직 성장 중인 유망주예요. ${jo(tm.name,'이','가')} 더 지켜보기로 했어요.`);o.push({kind:'resign',...base,...tr,title:'재계약',sub:`${tr.termTxt} · 머신 ${tm.machine}`,tag:leg?'레전드 예우':prosp?'유망주':null})}
   }
@@ -5283,7 +5286,7 @@ function offersCard(){
     hs=new Set(G.filter(z=>z.g.h).map(z=>z.g.k)),showH=hs.size>=2,
     mix=new Set([...hs].filter(k=>new Set(G.filter(z=>z.g.k===k).map(z=>sLogo(offerLg(offerOf(o[z.i]))||''))).size>1));let lastK=null;// mixed-league group: logo on each row, not on the heading
   return`<section class="card"><div class="eyebrow">다음 진로 · ${S.year} 시즌</div><h2 class="h2">도착한 제안 ${o.length}개</h2>
-    ${S.leaveNote?`<div class="leave">⚠ ${withLogos(esc(S.leaveNote))}</div>`:''}
+    ${S.leaveNote?`<div class="leave${S.leaveLeg?' leg':''}">${S.leaveLeg?'🏆':'⚠'} ${withLogos(esc(S.leaveNote))}</div>`:''}
     ${(S.last&&S.last.ev||[]).filter(e=>typeof e==='string'&&ALERT_EV.test(e)&&!/조기 해지|재계약을 하지 않기로/.test(e)).map(e=>`<div class="leave${/옵션을 행사|탈출 조항/.test(e)?' info':''}">${/옵션을 행사|탈출 조항/.test(e)?'📄':'⚠'} ${withLogos(esc(e))}</div>`).join('')}
     ${topNews()}
     <div class="list">${G.map(({i,g})=>{const x=offerOf(o[i]),cb=o[i].kind==='combo'?o[i]:null,hd=showH&&g.h&&g.k!==lastK?`<div class="ogh">${g.l&&!mix.has(g.k)?sLogo(g.l,12):''}${g.l2?sLogo(g.l2,12):''}<b>${esc(g.h)}</b>${g.m?' · '+g.m:''}</div>`:'';lastK=g.k;return hd+`<div class="offerrow"><button class="item" type="button" data-offer="${i}" aria-pressed="${sel===i}">
@@ -5980,7 +5983,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.1-d9',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.1-d10',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
