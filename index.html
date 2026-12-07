@@ -767,10 +767,10 @@ html,body{margin:0}
 .sumtop b{font-family:'Barlow Condensed',sans-serif;font-size:34px;line-height:1}.sumtop b i{font-style:normal;color:var(--dim);font-size:22px}.sumtop b em{font-style:normal;color:var(--accent)}
 .sumtop b.sm{font-size:22px}.sumtop .delta{font-size:13px}
 .hlchips{display:flex;flex-wrap:wrap;gap:6px}
-.duel{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
-.duel .dh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.duel .dh b{font-size:14px}.duel .dtip{font-size:12px;color:var(--muted);font-family:var(--num)}
+.duel{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.duel .dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}.duel .dh b{font-size:14px}.duel .dtip{font-size:12px;color:var(--muted);font-family:var(--num);display:flex;align-items:center;gap:5px}.duel .dsw{width:12px;height:3px;border-radius:2px}
 .duel svg{display:block;width:100%;height:auto;touch-action:pan-y}
-.duel .dl{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:6px}.duel .dl i{width:14px;height:3px;border-radius:2px;flex:none}.duel .dl span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.duel .dl em{font-style:normal;color:var(--muted);font-family:var(--num);font-size:13px}
+.duel .dl{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:4px}.duel .dl i{width:14px;height:3px;border-radius:2px;flex:none}.duel .dl span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.duel .dl em{font-style:normal;color:var(--muted);font-family:var(--num);font-size:13px}
 .rvbars{margin-top:10px;display:grid;gap:5px}.rvbars div{display:grid;grid-template-columns:38px 1fr 40px;align-items:center;gap:8px;font-size:12px;color:var(--muted);font-family:var(--num)}
 .rvbars p{margin:0;display:flex;height:8px;gap:2px}.rvbars p i{display:block;height:100%;border-radius:2px}.rvbars p i:first-child{background:#3182F6}.rvbars p i:last-child{background:#E07A2E}.rvbars b{color:var(--fg);font-weight:500;text-align:right}.rvbars .rvk{display:flex;gap:14px;font-family:var(--body)}.rvk span{display:flex;align-items:center;gap:6px}.rvk i{width:12px;height:3px;border-radius:2px}
 .sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -5143,17 +5143,17 @@ function resultBoard(){
 // '올해의 경쟁': my running points vs up to 2 close rivals. colors checked for colour-blind separation on the dark card
 const DUEL_COL=['#3182F6','#E07A2E','#A078E8'];
 function duelChart(R){const D=R&&R.duel;if(!D||!D.o||!D.o.length||D.m.length<2)return'';
-  const L=[D.m,...D.o.map(o=>o.p)],N=D.m.length,mx=Math.max(1,...L.flat()),W=320,H=132,pl=30,pr=8,pt=8,pb=18,
-    X=i=>pl+(W-pl-pr)*i/(N-1),Y=v=>pt+(H-pt-pb)*(1-v/mx),st=mx>200?100:mx>80?40:mx>40?20:10,g=[];
+  const L=[D.m,...D.o.map(o=>o.p)],N=D.m.length,mx=Math.max(1,...L.flat()),W=320,H=100,pl=28,pr=8,pt=6,pb=14,
+    X=i=>pl+(W-pl-pr)*i/(N-1),Y=v=>pt+(H-pt-pb)*(1-v/mx),st=mx>300?150:mx>120?60:mx>60?30:mx>30?15:10,g=[];
   for(let v=0;v<=mx;v+=st)g.push(`<line x1="${pl}" x2="${W-pr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)" stroke-width="1"/><text x="${pl-5}" y="${(Y(v)+3.5).toFixed(1)}" text-anchor="end" fill="var(--dim)" font-size="10">${v}</text>`);
   const path=(v,j)=>`<polyline points="${v.map((x,i)=>X(i).toFixed(1)+','+Y(x).toFixed(1)).join(' ')}" fill="none" stroke="${DUEL_COL[j]}" stroke-width="${j?2:2.5}" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(N-1).toFixed(1)}" cy="${Y(v[N-1]).toFixed(1)}" r="3.5" fill="${DUEL_COL[j]}" stroke="var(--surface)" stroke-width="2"/>`;
   const me=D.m[N-1],row=(o,j)=>{const d=me-o.p[N-1];return`<div class="dl"><i style="background:${DUEL_COL[j+1]}"></i><span>${esc(o.n)}${o.t?' <em>팀메이트</em>':''}</span><em>${d?`최종 ${Math.abs(d)}점 ${d>0?'앞섬':'뒤짐'}`:'동점'} · 맞대결 ${o.a}:${o.b}</em></div>`};
-  return`<div class="duel" data-duel="1"><div class="dh"><b>올해의 경쟁</b><span class="dtip" id="dTip">그래프를 눌러 라운드별 포인트</span></div>
+  return`<div class="duel" data-duel="1"><div class="dh"><b>올해의 경쟁</b><span class="dtip" id="dTip"><i class="dsw" style="background:${DUEL_COL[0]}"></i>나 ${me}점</span></div>
     <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="올해의 경쟁 누적 포인트 그래프">${g.join('')}<text x="${pl}" y="${H-4}" fill="var(--dim)" font-size="10">R1</text><text x="${W-pr}" y="${H-4}" text-anchor="end" fill="var(--dim)" font-size="10">R${N}</text>
     <line id="dX" x1="0" x2="0" y1="${pt}" y2="${H-pb}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>${[...L].reverse().map((v,i)=>path(v,L.length-1-i)).join('')}</svg>
-    <div class="dl"><i style="background:${DUEL_COL[0]}"></i><span>나</span><em>${me}점</em></div>${D.o.map(row).join('')}</div>`}
+    ${D.o.map(row).join('')}</div>`}
 function duelTip(e){const box=e.target.closest&&e.target.closest('.duel svg');if(!box)return;const D=S.last&&S.last.rec&&S.last.rec.duel;if(!D)return;
-  const rc=box.getBoundingClientRect(),N=D.m.length,W=320,pl=30,pr=8,x=(e.clientX-rc.left)/rc.width*W,i=clamp(Math.round((x-pl)/(W-pl-pr)*(N-1)),0,N-1),cx=pl+(W-pl-pr)*i/(N-1);
+  const rc=box.getBoundingClientRect(),N=D.m.length,W=320,pl=28,pr=8,x=(e.clientX-rc.left)/rc.width*W,i=clamp(Math.round((x-pl)/(W-pl-pr)*(N-1)),0,N-1),cx=pl+(W-pl-pr)*i/(N-1);
   const ln=box.querySelector('#dX'),tp=document.getElementById('dTip');if(ln){ln.setAttribute('x1',cx);ln.setAttribute('x2',cx);ln.setAttribute('visibility','visible')}
   if(tp)tp.textContent=`R${i+1} · 나 ${D.m[i]} · `+D.o.map(o=>`${String(o.n).split(' ').pop()} ${o.p[i]}`).join(' · ')}
 function hlList(R){const H=R.hl||[];if(!H.length)return'';
@@ -5944,7 +5944,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.9.3-d20',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.9.3-d21',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
