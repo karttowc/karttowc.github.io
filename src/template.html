@@ -1798,7 +1798,8 @@ function buildNews(tierLines,prevM){
   if(left===1&&B.machine.major_regulation.era){if(!S.rumor||S.rumor.y!==S.year+1)S.rumor=makeRumor();S.rumor.lines.forEach(t=>H.push({t,c:'blue'}))}
   H.push({t:major?`${S.year} 신규 규정 시행! 모든 팀이 원점에서 다시 시작해요`:`다음 대규정 변경까지 ${left}년`});
   const delta={};S.teams.forEach(t=>delta[t.id]=r1(t.machine-prevM[t.id]));
-  return{year:S.year,major,lines:tierLines,heads:H,cons:sum.cons,top:sum.top,prevYear:sum.year,delta};
+  const prevRank={};[...S.teams].sort((a,b)=>prevM[b.id]-prevM[a.id]).forEach((t,i)=>prevRank[t.id]=i+1);
+  return{year:S.year,major,lines:tierLines,heads:H,cons:sum.cons,top:sum.top,prevYear:sum.year,delta,prevRank};
 }
 
 /* a contract with an exit clause: leaving costs no reputation, fans or interest */
@@ -3764,6 +3765,10 @@ function topNews(){const N=S.news;if(!N||!N.heads)return'';const out=[],nm=nextM
   // Red Bull's two-team ladder: tell it first
   const rbo=offAll().find(x=>x.rbRoute||x.feRoute||x.tag==='레드불 승격'||x.tag==='페라리 승격');
   if(rbo)out.push({t:rbo.rbRoute?`레드불이 관심을 가져 ${joRo(tnm('racingbulls'))} 영입하고자 해요`:rbo.feRoute?`페라리가 경험을 쌓으라며 ${tnm('haas')} 시트를 마련해 줬어요`:rbo.tag==='페라리 승격'?`페라리가 ${tnm('haas')}에서의 활약을 보고 승격을 원해요`:`레드불이 ${tnm('racingbulls')}에서의 활약을 보고 승격을 원해요`,c:'tg'});
+  // a faster team (expected machine rank ahead of mine) wants me for a race seat; before F1, any race seat
+  const myR=inF1&&p.team&&p.team.id?mRank(p.team.id):99,
+    want=[...new Set(offAll().filter(x=>x.kind==='f1'&&x.teamId&&!x.rbRoute&&!x.feRoute&&!/승격/.test(x.tag||'')&&(!inF1||x.teamId!==p.team.id)&&mRank(x.teamId)<myR).map(x=>x.teamId))].sort((a,b)=>mRank(a)-mRank(b)).slice(0,2);
+  if(want.length)out.push({t:`${jo(want.map(id=>teamDef(id).name).join('·'),'이','가')} 당신을 원해요!${want.length===1?` 다음 머신 예상 ${mRank(want[0])}위`:''}`,c:'reg'});
   if(!inF1){// junior / other series: my world first, F1 only when it touches me
     if(nm-S.year===1&&!N.major)out.push({t:`${S.year} 시즌은 지금 규정의 마지막 해 · 대규정 변경은 ${nm}년부터`,c:''});
     (S.vacancies?[...new Set(S.vacancies)]:[]).map(id=>({t:teamDef(id),v:scv(id)})).filter(x=>x.v>=40).sort((a,b)=>b.v-a.v).slice(0,1)
@@ -3778,7 +3783,10 @@ function topNews(){const N=S.news;if(!N||!N.heads)return'';const out=[],nm=nextM
   if(N.major)out.push({t:`${S.year} 시즌부터 새 규정 시행! 머신 판도가 원점에서 다시 시작해요`,c:'reg'});
   else if(nm-S.year===1)out.push({t:`${S.year} 시즌은 지금 규정의 마지막 해 · 대규정 변경은 ${nm}년부터`,c:''});
   const own=S.p.series==='F1'&&S.p.team&&S.p.team.id?teamDef(S.p.team.id).name:null;
-  const lines=[...(N.lines||[])].filter(l=>!/대규정/.test(l)).sort((a,b)=>(own&&b.includes(own))-(own&&a.includes(own)));
+  // my own car: always on a rule-change year, otherwise when its expected rank moved
+  {const id=p.team&&p.team.id,r=id&&mRank(id),r0=id&&N.prevRank&&N.prevRank[id];
+    if(r0&&(N.major||r!==r0))out.push({t:`${own}, ${N.major?'새 규정 ':''}머신 예상 ${r}위 (작년 ${r0}위)`,c:r<r0?'tg':r>r0?'tb':'',own:1})}
+  const ownL=out.some(x=>x.own),lines=[...(N.lines||[])].filter(l=>!/대규정/.test(l)&&!(ownL&&own&&l.includes(own))).sort((a,b)=>(own&&b.includes(own))-(own&&a.includes(own)));
   lines.slice(0,2).forEach(l=>out.push({t:l,c:tone(l)}));
   N.heads.filter(h=>!/챔피언|대규정|다음 대규정|\[루머\].*영입 검토/.test(h.t)).slice(0,3).forEach(h=>out.push({t:h.t,c:tone(h.t)}));
   return`<div class="topnews"><div class="tnh"><b>이번 이적 시장 주요 소식</b><button type="button" data-sheet="${myLg()==='f1'?'news':'altnews_'+myLg()}">판도 전체 ›</button></div>
@@ -4501,7 +4509,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.1-d7',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.1-d9',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
