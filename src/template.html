@@ -5125,6 +5125,7 @@ function sheetView(){
     ${L.f1?`<div style="display:flex;flex-wrap:wrap;gap:10px 16px">${L.f1.map(id=>`<span style="display:flex;align-items:center;gap:8px;font-weight:700">${logo(id,32)}${esc(teamDef(id).name)}</span>`).join('')}</div>`:'<span class="muted">없음</span>'}
     <span class="muted" style="font-size:13px">F1 팀 관심도 ${sc>=1?'잘 올라요':sc>=.85?'조금 덜 올라요':'덜 올라요'}</span>
     <div class="row"><span>실력</span><span class="num">상대 ${m} · 나 <span style="color:${o>=m?'var(--good)':'var(--bad)'}">${o}</span></span></div></div>
+    <span class="muted" style="font-size:13px">${L.races||sd.races}레이스 · ${Math.min(L.field||sd.field,30)}대 출전</span>
     <button class="btn" type="button" id="closeSheet">닫기</button></section></div>`}
   if(typeof sheet==='string'&&sheet.startsWith('skip_')){const s=sheet.slice(5),m=AI_MEAN[s],o=ovrOf(S.p.stats),ok=o>=m-5;
     return`<div class="sheet" id="sheetBg"><section class="card"><div class="eyebrow">진로 설명</div><h3 class="h2">월반</h3>
