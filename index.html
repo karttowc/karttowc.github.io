@@ -66,7 +66,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
 .row > *{min-width:0}
 .kv{display:flex;flex-direction:column;gap:12px}
-.c3{display:flex;gap:8px}.c3>div{flex:1;background:var(--surface-2);border-radius:12px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:2px}.c3>div>span{font-size:12px;color:var(--muted)}.c3 b{font-size:22px;font-variant-numeric:tabular-nums}.c3 small{font-size:13px;font-weight:500;margin-left:1px}
+.c3{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.c3 th,.c3 td{padding:7px 4px;text-align:center;border-bottom:1px solid var(--surface-2)}.c3 th{font-size:12px;font-weight:500;color:var(--muted)}.c3 td:first-child{text-align:left;color:var(--muted);font-size:13px;width:48px}.c3 b{font-size:18px}.c3 tr:last-child td{border-bottom:0}
 .kv .row > span:first-child{color:var(--muted)}
 .kv .row > span:last-child{font-weight:500;text-align:right}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -3326,6 +3326,7 @@ function buildNotice(){
   if(p.rivalNote){L.unshift(p.rivalNote);p.rivalNote=null}
   S.notice={year:S.year,team:p.series==='F1'?teamDef(p.team.id).name:(p.team&&p.team.name)||'',sum,so,lines:L.slice(0,6)};
 }
+const briefHead=()=>{const y=nextMajorYear();return`<div class="row" style="align-items:center"><div class="eyebrow" style="margin:0">${S.year} 시즌 팀 브리핑</div><span class="chip" style="white-space:nowrap;font-size:12px">${y===S.year?'올해 대규정 변경':`다음 대규정 변경: ${y}`}</span></div>`};
 function teamBrief(id,offer){
   const t=teamDef(id),N=S.news,kt=K.teams.find(x=>x.id===id),rank=[...S.teams].sort((a,b)=>b.machine-a.machine).findIndex(x=>x.id===id)+1;
   const d=N&&N.delta?N.delta[id]:0,ci=N?N.cons.findIndex(c=>c.id===id):-1,MR=B.machine.major_regulation;
@@ -3334,11 +3335,10 @@ function teamBrief(id,offer){
   const weakest=null,open=(S.vacancies||[]).filter(x=>x===id).length;
   const news=N?[...nLines(N).filter(x=>x.includes(t.name)),...N.heads.filter(h=>h.t.includes(t.name)).map(h=>h.t)]:[];
   const c3=[3,2,1].map(k=>{const y=S.year-k,r=conRk(id,y),pt=y===(N&&N.prevYear)&&ci>=0?N.cons[ci].pts:null;return{y,r,pt}}).filter(x=>x.r);
-  const mj=nextMajor===S.year?'올해 대규정':`대규정 ${nextMajor}`;
   return`<div class="row" style="justify-content:flex-start;gap:12px">${bigLogo(id)}
-    <div style="flex:1"><h3 class="h2" style="font-size:24px">${esc(t.name)}</h3><span class="muted" style="font-size:14px">${mHide()?'':TIER_LBL[t.tier]+' · '}${esc(kt?kt.engine:'')} 엔진</span></div>
-    <span class="chip" style="align-self:flex-start;white-space:nowrap">${mj}</span></div>
-    ${c3.length?`<div class="kv"><h3 class="h3">최근 ${c3.length}시즌 팀 순위</h3><div class="c3">${c3.map(x=>`<div><span>${x.y}</span><b>${x.r}<small>위</small></b>${x.pt!=null?`<span>${x.pt}점</span>`:''}</div>`).join('')}</div></div>`:''}
+    <div><h3 class="h2" style="font-size:24px">${esc(t.name)}</h3><span class="muted" style="font-size:14px">${mHide()?'':TIER_LBL[t.tier]+' · '}${esc(kt?kt.engine:'')} 엔진</span></div>
+</div>
+    ${c3.length?`<div class="kv"><h3 class="h3">최근 ${c3.length}시즌 팀 순위</h3><table class="c3"><tr><th></th>${c3.map(x=>`<th>${x.y}</th>`).join('')}</tr><tr><td>순위</td>${c3.map(x=>`<td><b>${x.r}</b>위</td>`).join('')}</tr></table></div>`:''}
     ${!mHide()||offer&&offer.termTxt?`<div class="kv">
       ${mHide()?'':`<div class="row"><span>${S.year} 예상 순위</span><span class="num"><b style="font-size:18px">${rank}</b>위 ${d?`<span class="${d>0?'up':'down'}">${d>0?'머신 향상':'머신 후퇴'}</span>`:''}</span></div>`}
       ${offer&&offer.termTxt?`<div class="row"><span>계약 조건</span><span>${esc(offer.termTxt)}</span></div>`:''}
@@ -6060,7 +6060,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.3-d10',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.3-d11',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
@@ -6761,7 +6761,7 @@ function sheetView(){
     <table class="tbl"><tbody>${F.all.map((e,i)=>`<tr class="${e.me?'me':''}"><td class="num" style="width:24px">${i+1}</td><td>${e.team&&teamByShort(e.team)?logo(teamByShort(e.team).id,22):''}${esc(e.name)}</td><td class="r num">${e.pts}</td></tr>`).join('')}</tbody></table><button class="btn" type="button" id="closeSheet">닫기</button></section></div>`}
   if(sheet==='stand'&&S.last&&S.last.standings)return`<div class="sheet" id="sheetBg"><section class="card" style="max-height:85vh;overflow:auto"><div class="eyebrow">${S.last.rec.year} ${sLogo(S.last.rec.lk||S.last.rec.sid)}${esc(S.last.rec.series)}</div><h3 class="h2">최종 순위</h3>
     <div style="overflow-x:auto"><table class="tbl"><tbody>${standRows()}</tbody></table></div><button class="btn" type="button" id="closeSheet">닫기</button></section></div>`;
-  if(sheet&&sheet.type==='tbrief')return`<div class="sheet" id="sheetBg"><section class="card" style="max-height:85vh;overflow:auto"><div class="eyebrow">${S.year} 시즌 팀 브리핑</div>${teamBrief(sheet.id,S.offers.find(o=>o.teamId===sheet.id)||null)}
+  if(sheet&&sheet.type==='tbrief')return`<div class="sheet" id="sheetBg"><section class="card" style="max-height:85vh;overflow:auto">${briefHead()}${teamBrief(sheet.id,S.offers.find(o=>o.teamId===sheet.id)||null)}
       <button class="btn" type="button" data-sheet="news">소식으로 돌아가기</button></section></div>`;
   if(typeof sheet==='string'&&sheet.startsWith('ev')){const i=+sheet.slice(2),e=evDef(S.events[i].id);
     return`<div class="sheet" id="sheetBg"><section class="card"><div class="eyebrow">${esc(S.p.name)} · ${e.cat||'선택의 기로'}</div>${gauges('mini')}${PEEK}<h3 class="h2">${esc(e.title)}</h3>
@@ -6839,7 +6839,7 @@ function sheetView(){
       <p class="muted" style="margin:0;font-size:13px">루머는 틀릴 수 있어요. 예상 머신 판도는 비시즌 테스트 기준이에요.</p>`}
       <button class="btn" type="button" id="closeSheet">닫기</button></section></div>`}
   if(sheet&&sheet.type==='brief'){const x=offerOf(S.offers[sheet.i]);
-    return`<div class="sheet" id="sheetBg"><section class="card" style="max-height:85vh;overflow:auto"><div class="eyebrow">${S.year} 시즌 팀 브리핑</div>${teamBrief(offerTeam(x),x)}
+    return`<div class="sheet" id="sheetBg"><section class="card" style="max-height:85vh;overflow:auto">${briefHead()}${teamBrief(offerTeam(x),x)}
       <div class="grid2" style="grid-template-columns:1fr 1fr"><button class="btn ghost" type="button" id="closeSheet">닫기</button><button class="btn" type="button" data-pickoffer="${sheet.i}">이 제안 선택</button></div></section></div>`}
   if(sheet==='helmet')return`<div class="sheet" id="sheetBg"><section class="card" style="max-height:88vh;overflow:auto"><div class="row"><h3 class="h2">헬멧·슈트 꾸미기</h3><button class="iconbtn" type="button" id="hRandom">랜덤</button></div>
       <div class="hsuit" style="justify-content:center">${helmet(S.p.helmet,S.p.num,130)}${avatar(pAv(S.p),S.p.helmet,170,true)}</div><div class="lbl" style="margin:4px 0 8px">팀 컬러</div>${teamColors(S.p.helmet)}<div style="margin-top:14px">${hedHead(S.p.helmet)}</div>${helmetEditor(S.p.helmet)}<button class="btn" type="button" id="closeSheet">완료</button></section></div>`;
