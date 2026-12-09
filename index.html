@@ -6047,7 +6047,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.3-d4',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.3-d5',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
@@ -6388,8 +6388,8 @@ function tierArticle(){const N=S.news,M=N&&N.moves;if(!M||!M.length)return[];
     const fs=fall.length?` ${jo(J(fall),'이','가')} 중위권으로 밀려났다.`:'',rs=rise.length?` ${jo(J(rise),'이','가')} 상위권에 올라섰다.`:'';
     return[{src,t:`[F1] 새 규정 첫해, 판도 대지각변동${fall.length?` … ${fall[0]} 추락`:''}${rise.length?`${fall.length?'·':' … '}${rise[0]} 돌풍`:''}`,b:`${N.year} 시즌 새 규정이 시행되면서 머신 판도가 크게 흔들렸다.${fs}${rs}${me}`}]}
   const m=mine||big.find(dn)||big[0],t=nm(m);
-  if(m.from==='top')return[{src,t:'[F1] '+m.h,b:`${N.year} 시즌을 앞둔 비시즌 테스트에서 ${jo(t,'이','가')} 상위 팀들의 페이스를 따라가지 못했다. 패독에서는 ${N.major?'새 규정 해석':'개발 방향'}에서 길을 잃었다는 평가가 나온다.${me}`}];
-  if(m.to==='top')return[{src,t:'[F1] '+m.h,b:`${t}의 신차가 비시즌 테스트에서 상위 팀들과 대등한 페이스를 보였다. ${N.major?'새 규정을 가장 잘 읽어 낸 팀이라는 평가다.':'꾸준한 개발이 결실을 맺었다는 평가다.'}${me}`}];
+  if(m.from==='top')return[{src,t:'[F1] '+m.h,b:`${N.year} 시즌을 앞두고 ${t} 공장에서 들려오는 소식이 좋지 않다. 신차가 상위 팀들의 페이스를 따라가지 못한다는 얘기가 돈다. 패독에서는 ${N.major?'새 규정 해석':'개발 방향'}에서 길을 잃었다는 평가가 나온다.${me}`}];
+  if(m.to==='top')return[{src,t:'[F1] '+m.h,b:`${t} 공장에서 들려오는 신차 소식이 심상치 않다. 상위 팀들과 대등한 페이스라는 얘기가 돈다. ${N.major?'새 규정을 가장 잘 읽어 낸 팀이라는 평가다.':'꾸준한 개발이 결실을 맺었다는 평가다.'}${me}`}];
   return[{src,t:`[F1] ${t}, ${TIER_LBL[m.to].replace('팀','권')}${dn(m)?'으로 하락':'으로 도약'}`,b:`${N.year} 시즌을 앞두고 ${jo(t,'이','가')} ${TIER_LBL[m.to].replace('팀','권')}으로 ${dn(m)?'내려갔다':'올라섰다'}는 평가다.${me}`}]}
 // the season in the press: one story (made-up outlets)
 function buildArticles(R,diff){
@@ -6814,7 +6814,7 @@ function sheetView(){
       ${newsBody(N)}
       <h3 class="h3">${N.prevYear} 컨스트럭터 순위</h3>
       <table class="tbl"><tbody>${N.cons.map((c,i)=>`<tr><td class="num" style="width:24px">${i+1}</td><td>${logo(c.id,24)}${esc(c.name)}</td><td class="r num">${c.pts}</td></tr>`).join('')}</tbody></table>
-      <h3 class="h3">${N.year} 예상 머신 판도</h3>
+      <h3 class="h3">${N.year} ${hd?'체급 예상':'예상 머신 판도'}</h3>
       ${N.lines.length?`<div class="newslist">${N.lines.map(l=>`<div class="${tone(l)}">${withLogos(esc(l))}</div>`).join('')}</div>`:''}
       ${hd?`<table class="tbl"><tbody>${ts.map(x=>`<tr><td>${logo(x.id,24)}${esc(x.name)}</td><td class="muted">${TIER_LBL[x.tier]}</td><td class="r muted" style="font-size:13px">${conTrend(x.id).replace('컨스트럭터 ','')}</td></tr>`).join('')}</tbody></table>
       <p class="muted" style="margin:0;font-size:13px">오른쪽은 최근 컨스트럭터 순위예요. 정확한 머신은 계약 뒤 비시즌 테스트에서 나와요. 루머는 틀릴 수 있어요.</p>`
