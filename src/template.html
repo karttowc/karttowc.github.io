@@ -1862,9 +1862,9 @@ function teamBrief(id,offer){
   return`<div class="row" style="justify-content:flex-start;gap:12px">${bigLogo(id)}
     <div><h3 class="h2" style="font-size:24px">${esc(t.name)}</h3><span class="muted" style="font-size:14px">${TIER_LBL[t.tier]} · ${esc(kt?kt.engine:'')} 엔진</span></div></div>
     <div class="kv">
+      ${mHide()?[3,2].map(k=>({y:S.year-k,r:conRk(id,S.year-k)})).filter(x=>x.r).map(x=>`<div class="row"><span>${x.y} 컨스트럭터</span><span class="num">${x.r}위</span></div>`).join(''):''}
       ${ci>=0?`<div class="row"><span>${N.prevYear} 컨스트럭터</span><span class="num">${ci+1}위 · ${N.cons[ci].pts}점</span></div>`:''}
-      ${mHide()?`${[3,2].map(k=>({y:S.year-k,r:conRk(id,S.year-k)})).filter(x=>x.r).map(x=>`<div class="row"><span>${x.y} 컨스트럭터</span><span class="num">${x.r}위</span></div>`).join('')}
-      <div class="row"><span>${S.year} 예상</span><span class="num"><b>${TIER_LBL[t.tier]}</b> 수준</span></div>`
+      ${mHide()?`<div class="row"><span>${S.year} 예상</span><span class="num"><b>${TIER_LBL[t.tier]}</b> 수준</span></div>`
       :`<div class="row"><span>${S.year} 예상 순위</span><span class="num"><b style="font-size:18px">${rank}</b>위 ${d?`<span class="${d>0?'up':'down'}">${d>0?'머신 향상':'머신 후퇴'}</span>`:''}</span></div>`}
       <div class="row"><span>다음 대규정</span><span class="num">${nextMajor===S.year?'올해 시행':nextMajor+'년'}</span></div>
       ${offer&&offer.termTxt?`<div class="row"><span>계약 조건</span><span>${esc(offer.termTxt)}</span></div>`:''}
@@ -4575,7 +4575,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.3-d6',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.3-d7',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
