@@ -26,8 +26,10 @@ function botSeason(){const p=S.p;
     let b=0;d.choices.forEach((c,k)=>{if(ev(c)<ev(d.choices[b]))b=k});applyIncident(i,b)});
   finishSeason()}
 // real players pick the fastest car, re-signing included (the default bot hops to any other F1 team even from a top car)
-function botOffer(o,pr){const myM=S.p.series==='F1'&&S.p.role==='race'?teamDef(S.p.team.id).machine:-1;
-  const f=o.map(x=>({x,m:x.kind==='f1'?teamDef(x.teamId).machine:['resign','option','stay'].includes(x.kind)&&myM>=0?myM:null})).filter(y=>y.m!=null).sort((a,b)=>b.m-a.m);
+// v1.10.3-d3: the bots see what players see before signing (band + recent constructor finishes, mSeen), not the hidden next car; MSEEN=0 = old exact machine
+const seenM=id=>process.env.MSEEN==='0'?teamDef(id).machine:-mSeen(id);
+function botOffer(o,pr){const myM=S.p.series==='F1'&&S.p.role==='race'?seenM(S.p.team.id):null;
+  const f=o.map(x=>({x,m:x.kind==='f1'?seenM(x.teamId):['resign','option','stay'].includes(x.kind)&&myM!=null?myM:null})).filter(y=>y.m!=null).sort((a,b)=>b.m-a.m);
   return f.length?f[0].x:[...o].sort((a,b)=>pr(a)-pr(b))[0]}
 // BOT=real: which kind of offer, by real players' choices (Luce strengths per stage·age, tools/bot_profile.py); same kind -> fastest car / best tier
 const botCat=x=>x.dual?'dual':x.kind==='f1'?'f1':['resign','option','stay'].includes(x.kind)?'keep':x.kind==='reserve'?'rsv':x.kind==='junior'?'jr:'+x.series:x.kind==='alt'?'alt:'+x.altId:x.kind==='retire'?'ret':null;
@@ -38,8 +40,7 @@ function botOfferReal(o,pr){const p=S.p,a=p.age,cx=(p.series==='ALT'?p.alt:p.ser
   const ks=Object.keys(g);if(!ks.length)return botOffer(o,pr);const c=ks.length>1?wpick(Object.fromEntries(ks.map(k=>[k,k==='seat'?(g[k].some(x=>x.kind==='f1')?w('f1'):0)+(g[k].some(x=>x.kind!=='f1')?w('keep'):0):w(k)]))):ks[0];
   if(c==='seat')return botOffer(g[c],pr);const T={top:0,mid:1,bottom:2};return[...g[c]].sort((x,y)=>(T[x.tier||x.team&&x.team.tier]??1)-(T[y.tier||y.team&&y.team.tier]??1)||pr(x)-pr(y))[0]}
 let res={n:0,f1:0,ch1:0,ch5:0,debut:[],seasons:0,rs:0,rr:0,ys:0,yr:0};
-if(process.env.CF){const [a,b]=process.env.CF.split(',').map(Number);B.career.champ_fatigue={per:a,max:b}}// CF=8,24: champion fatigue (stamina per straight title, max)
-if(process.env.AIT)B.career.ai_top_boost=+process.env.AIT;// AIT=2: top-team AIs +2
+// CF·AIT 시뮬 스위치는 v1.10.3-d14에 챔피언 부담·상위 팀 AI +1을 빼면서 없앰
 if(process.env.RPC!=null)B.career.reserve_promote_chance=+process.env.RPC;
 if(process.env.TOPX)B.career.f1_top_extra=+process.env.TOPX;// TOPX=6: try another top-team seat extra
 if(process.env.SKB!=null)B.driver.skip_growth.bonus=+process.env.SKB;// SKB=0: 월반 growth bonus off
@@ -54,7 +55,7 @@ for(let i=0;i<300;i++){smart=i%2===0;
     for(const x of S.offers)if(/승격|루트/.test(x.tag||''))(res.tg=res.tg||{})[x.tag]=(res.tg[x.tag]||0)+1;
     if(S.offers.some(x=>x.tag==='월반'))skOff=1;
     const o=BOT&&BOT.off?S.offers.flatMap(x=>x.kind==='combo'?[offerOf(x),x.w,x.r]:[x]):S.offers.map(offerOf);const pr=x=>x.dual?6:({f1:0,resign:1,junior:x.tag==='인디 루트'?7:x.tag==='월반'?(skNo?8:2):x.tag==='아카데미'?2.5:x.tag==='승격'?3:5,reserve:6,alt:7,retire:9}[x.kind]);
-    const best=BOT&&BOT.off?botOfferReal(o,pr):BOT||BOFF?botOffer(o,pr):[...o].sort((a,b)=>{if(a.kind==='f1'&&b.kind==='f1')return teamDef(b.teamId).machine-teamDef(a.teamId).machine;return pr(a)-pr(b)})[0];
+    const best=BOT&&BOT.off?botOfferReal(o,pr):BOT||BOFF?botOffer(o,pr):[...o].sort((a,b)=>{if(a.kind==='f1'&&b.kind==='f1')return seenM(b.teamId)-seenM(a.teamId);return pr(a)-pr(b)})[0];
     if(best.kind==='retire'&&S.p.age<38&&o.length>1&&!(BOT&&BOT.off)){applyOffer(o.find(x=>x.kind!=='retire'))}else applyOffer(best);}
   res.n++;(res.pk=res.pk||[]).push(S.p.peak);(res.pot=res.pot||[]).push(S.p.potential);(res.w=res.w||[]).push(S.p.tot.wins);if(S.p.debutYear){res.f1++;res.debut.push(S.p.debutYear-S.startYear+14)}
   {const H=S.p.history;for(let j=0;j+1<H.length;j++)if(H[j].dual){res.ds=(res.ds||0)+1;if(H[j+1].role==='race'&&H[j+1].lk==='F1')res.dr=(res.dr||0)+1}}

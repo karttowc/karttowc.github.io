@@ -128,3 +128,39 @@ language sql security definer set search_path = public as $$
   select id, name, author, dz, b, reports, created_at from hz_gallery where reports > 0 order by id;
 $$;
 grant execute on function public.hz_reported() to anon;
+
+-- ===== v1.10.3-d1 추가: 금지 그림 =====
+-- 여기서부터 끝까지만 붙여 넣고 Run, 한 번만.
+-- 앞으로 문제 헬멧은 delete 대신:  select hz_ban(123);   (지우면서 그 그림을 금지 목록에 넣음)
+-- 이미 지운 그림은 dz를 모르니 못 넣음. 다시 올라온 것부터 hz_ban으로.
+create table if not exists public.hz_ban (
+  dz text primary key,
+  name text,
+  author text,
+  created_at timestamptz not null default now()
+);
+alter table public.hz_ban enable row level security;
+revoke all on public.hz_ban from anon, authenticated;
+
+-- 올릴 때 금지 그림이면 거절(PT403 → 게임엔 403, '올릴 수 없는 그림이에요')
+create or replace function public.hzg_ban_chk() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if exists (select 1 from hz_ban where dz = new.dz) then
+    raise exception 'hz_gallery: banned' using errcode = 'PT403';
+  end if;
+  return new;
+end $$;
+drop trigger if exists hzg_ban_chk on public.hz_gallery;
+create trigger hzg_ban_chk before insert on public.hz_gallery for each row execute function public.hzg_ban_chk();
+
+-- 찬우만(SQL Editor): 지우면서 금지. 지운 개수를 돌려줌
+create or replace function public.hz_ban(p_id bigint)
+returns integer language plpgsql security definer set search_path = public as $$
+declare n integer;
+begin
+  insert into hz_ban (dz, name, author) select dz, name, author from hz_gallery where id = p_id on conflict (dz) do nothing;
+  delete from hz_gallery where id = p_id;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+revoke execute on function public.hz_ban(bigint) from public, anon, authenticated;
