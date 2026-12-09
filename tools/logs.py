@@ -211,6 +211,19 @@ for b in ['0','1-4','5-9','10+']:
     for s2 in ['all','after title','not']:
         if not any((b,s2,w) in TS for w in WINS):continue
         print(f"  {b:>4} {s2:<11}"+''.join(f" | v{w}~ "+(f"{100*TS[b,s2,w][1]/TS[b,s2,w][0]:.1f}% ({TS[b,s2,w][0]})" if TS[b,s2,w][0] else "-") for w in WINS))
+# F1 team moves (v1.10.3: hidden next car, rare buyouts, settling-in): share of back-to-back F1 race seasons where the team changed,
+# by career titles before the move and the later season's version window
+MV=collections.defaultdict(lambda:[0,0])
+for c,L in SB.items():
+    if c in FX:continue
+    L=sorted((d for d in L if d.get('lk')=='F1' and d.get('role')=='race'),key=lambda d:d.get('year',0));T=0
+    for a2,b2 in zip(L,L[1:]):
+        T+=bool(a2.get('titled'));w=win(b2.get('v'))
+        if not w or b2.get('year')!=a2.get('year',0)+1:continue
+        k=('0' if T==0 else '1-4' if T<5 else '5-9' if T<10 else '10+',w);MV[k][0]+=1;MV[k][1]+=a2.get('team')!=b2.get('team')
+print("F1 team moves per back-to-back race season, by career titles before (later season version; n pairs):")
+for b in ['0','1-4','5-9','10+']:
+    if any((b,w) in MV for w in WINS):print(f"  {b:>4}"+''.join(f" | v{w}~ "+(f"{100*MV[b,w][1]/MV[b,w][0]:.1f}% ({MV[b,w][0]})" if MV[b,w][0] else "-") for w in WINS))
 S=K['season']
 if S:
     print('seasons by series:',dict(collections.Counter(d['lk'] for d in S)))

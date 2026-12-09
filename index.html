@@ -1255,6 +1255,8 @@ const B = {
   "rookie_adapt": 3,
   "first_kart_easy": 5,
   "team_lead": {"from": 2, "base": 0.6, "per_year": 0.2, "max": 1.2},
+  "buyout_chance": 0.05,
+  "team_switch_adapt": {"mult": 0.5, "part": 0.25},
   "champ_fatigue": {"per": 8, "max": 24, "rival": 1.5, "rival_max": 4.5, "late": 1, "late_max": 3, "mix": {"stam": 0.4, "rival": 0.4, "late": 0.2}},
   "ai_top_boost": 1,
   "champ_hunt": {"cars": 2, "chance": 0.5, "dev": 2.25, "dev_max": 6.75, "era_dev": 0.5, "era_max": 1, "vet_from": 5, "vet_max": [2.25, 4.5, 6.75], "window": 4, "legend_from": 8, "legend_dev": 1, "legend_max": 4},
@@ -2910,7 +2912,9 @@ function startSeason(){
   const lk0=lgKey(p),firstLeague=p.role==='race'&&!p.history.some(h=>(h.lk||h.sid)===lk0&&h.role==='race'&&h.starts>0)
     &&!(p.series==='F3'&&p.history.some(h=>LGD[h.lk]&&LGD[h.lk].f3&&h.starts>0));// Euroformula runs F3-class cars
   // no adapting in the very first kart season
-  let avgAd=0;if(firstLeague&&p.history.length){const R0=Math.max(2,Math.round(races*.35)),A=B.career.rookie_adapt||3;me.adapt=r=>r<R0?A*(1-r/R0):0;for(let r=0;r<races;r++)avgAd+=me.adapt(r);avgAd/=races}
+  // a new F1 team after an F1 race seat elsewhere: a shorter, smaller settling-in than a new league (team_switch_adapt, v1.10.3-d3)
+  const pH=p.history.at(-1),TSA=B.career.team_switch_adapt,newTeam=!!(!firstLeague&&TSA&&p.series==='F1'&&p.role==='race'&&pH&&pH.sid==='F1'&&pH.role==='race'&&pH.tid&&p.team&&pH.tid!==p.team.id);
+  let avgAd=0;if(firstLeague&&p.history.length||newTeam){const R0=Math.max(2,Math.round(races*(newTeam?TSA.part:.35))),A=(B.career.rookie_adapt||3)*(newTeam?TSA.mult:1);me.adapt=r=>r<R0?A*(1-r/R0):0;for(let r=0;r<races;r++)avgAd+=me.adapt(r);avgAd/=races}
   {const mb=(p.morale-60)/15-((p.xfer===S.year||p.altGo===S.year)&&!(p.contract&&p.contract.clause)?.6:0);me.q+=mb;me.d+=mb;me.w+=mb;
    // where would I finish on paper? (same formula the race uses, without luck)
    const dw=B.race.driver_weight,cw=B.race.car_weight,oth=ents.filter(e=>e!==me),n=oth.length||1;
@@ -2931,7 +2935,7 @@ function startSeason(){
   leaveRumors(evR,races);
   S.season={races,orders,meAbsent:[...me.absent],evR,mateKey:mate?mate.key:null,incidents,gacha,
     ents:ents.map(e=>({key:e.key,name:e.name,team:e.team,teamId:e.teamId||null,color:e.color||null,isPlayer:!!e.isPlayer,...(e.no?{no:e.no}:{}),...(e.cn?{cn:e.cn}:{}),...(e.cm?{cm:e.cm,crew:e.crew}:{})})),
-    ctx:{why0,firstLeague,sid:lgKey(p),seriesName,teamName,teamColor,ovrBefore,statsBefore,ev,f1:p.series==='F1',role:p.role,year:S.year}};
+    ctx:{why0,firstLeague,newTeam,sid:lgKey(p),seriesName,teamName,teamColor,ovrBefore,statsBefore,ev,f1:p.series==='F1',role:p.role,year:S.year}};
   S.phase='progress';sel=null;save();
 }
 function tally(upto){
@@ -3034,7 +3038,7 @@ function finishSeason(){
   const ovrAfter=ovrOf(p.stats);p.peak=Math.max(p.peak,ovrAfter);
   if(!p.limitSeen&&atLimit()){p.limitSeen=1;ev.push('성장이 더뎌지기 시작했어요. 큰 무대에서 증명하면 한계를 넘을 수 있어요.')}
   const deltas=STATS.map(k=>({k,v:p.stats[k],d:p.stats[k]-statsBefore[k]})).filter(x=>x.d!==0);
-  const rec={...(p.dual&&p.series==='ALT'?{dual:p.dual.team}:{}),lk:lgKey(p),year:S.year,age:p.age,series:serName(p),sid:p.series,team:teamName,color:teamColor,role:p.role,tid:p.team&&p.team.id||null,
+  const rec={...(p.dual&&p.series==='ALT'?{dual:p.dual.team}:{}),lk:lgKey(p),year:S.year,age:p.age,series:serName(p),sid:p.series,team:teamName,color:teamColor,role:p.role,tid:p.team&&p.team.id||null,...(Z.ctx&&Z.ctx.newTeam?{newTeam:1}:{}),
     pos,field:fieldN,train:trName(),points:me.pts,wins:me.wins,podiums:me.pod,poles:me.poles,dnf:me.dnf,starts:me.starts,ovrBefore,ovrAfter,h2h,titled,crown,first:!!C.firstLeague,slump:slump||null};if(tie)rec.tie=tie;if(skipR)rec.skip=skipR;if(titled){const cl=clinchLeft();if(cl)rec.clinch=cl}
   if(p.series==='ALT'&&ALT_DRV[p.alt]&&p.role==='race'){const sid=p.alt,A=S.altSum&&S.altSum[sid];if(me.no)rec.no=me.no;if(me.crew)rec.crew=me.crew;
     if(sid==='INDY'){let ld=0,mo=0,bo=0;Z.orders.forEach(o=>{if(o.bl&&o.bl.includes('me'))ld++;if(o.bm==='me')mo++;if(o.bp&&o.bp.me)bo+=o.bp.me});if(ld)rec.lead=ld;if(mo)rec.most=mo;if(bo)rec.bonus=bo;
@@ -3086,6 +3090,7 @@ function finishSeason(){
   if(p.series==='F1'&&p.role==='race')p.noSeat=0;else if(p.age>=24)p.noSeat++;
   if(p.series==='F1'&&p.role==='race'&&p.contract)p.contract.left=Math.max(0,p.contract.left-1);
   S.offers=makeOffers(pos,fieldN,h2h);
+  if(S.lead)S.offers.forEach(x=>{if(['stay','option','resign'].includes(x.kind)&&x.teamId===S.lead.id)x.sub+=` · 팀의 중심 ${S.lead.n}년째 · 남으면 피드백이 개발에 반영`});
   S.news=buildNews(tierLines,prevM);S.news.moves=tierMoves;if(reb){S.news.heads.splice(2,0,{t:reb.h,c:'gold'});S.news.reb=reb}
   buildNotice();
   S.react=buildReact(rec,{inc:Z.incidents||[],gacha:Z.gacha||null,monacoWin:p.series==='F1'&&me.fp[7]===1,wetN,wetPod,prevCons:prevSum&&prevSum.cons,gap:pos>1&&p.role==='race'?st[0].pts-me.pts:null,champ:st[0]&&st[0].name,injured:ev.some(x=>x.includes('결장')),...(()=>{const f=me.fp.map(v=>v===99?fieldN:v).filter(v=>v>0);if(f.length<8)return{};const h=Math.floor(f.length/2),av=a=>Math.round(a.reduce((x,y)=>x+y,0)/a.length);return{h1:av(f.slice(0,h)),h2:av(f.slice(h))}})(),dnfAvg:(()=>{const f=me.fp.filter(x=>x&&x<99);return f.length?Math.round(f.reduce((a,b)=>a+b,0)/f.length):null})()});
@@ -3296,6 +3301,9 @@ function buildNotice(){
   if(p.series==='F1'&&N){
     const tm=teamDef(p.team.id),d=N.delta?N.delta[tm.id]:0,rank=[...S.teams].sort((a,b)=>b.machine-a.machine).findIndex(x=>x.id===tm.id)+1;
     if(N.major)L.push(`신규 규정 첫해라 판도를 예측하기 어려워요.`);
+    // the car was hidden while signing (mHide): preseason testing shows how the call turned out
+    if(p.role==='race'){const top=[...S.teams].sort((a,b)=>b.machine-a.machine)[0];L.push(rank===1?`비시즌 테스트 결과 ${tm.name} 머신이 가장 빨라요. 판단이 맞았어요.`:`비시즌 테스트 결과 가장 빠른 차는 ${top.name}${ro(top.name)} 나왔어요.`);
+      const pH=p.history.at(-1);if(B.career.team_switch_adapt&&pH&&pH.sid==='F1'&&pH.role==='race'&&pH.tid&&pH.tid!==tm.id)L.push('새 팀 첫 시즌이에요. 시즌 초반 몇 경기는 차에 적응하는 시간이 필요해요.')}
     if(S.lead&&S.lead.id===tm.id)L.push(`퍼스트 드라이버 ${p.name}의 피드백으로 개발 방향이 잡혔어요 (+${S.lead.b}).`);
     L.push(d>=1?`비시즌 개발이 순조로워요. 예상 머신 ${tm.machine} (${rank}번째, +${d})`:d<=-1?`머신 경쟁력이 떨어졌다는 평가예요. 예상 머신 ${tm.machine} (${rank}번째, ${d})`:`머신은 작년과 비슷한 수준이에요. 예상 머신 ${tm.machine} (${rank}번째)`);
     N.lines.filter(x=>x.includes(tm.name)).forEach(x=>L.push(x));
@@ -3588,6 +3596,8 @@ function makeOffers(pos,field,h2h){
   // F1 seats
   const inF1Race=p.series==='F1'&&p.role==='race';
   let bound=false,buyout=false;const evs=S.last?S.last.ev:[];
+  // under contract, other teams come knocking only now and then (buyout_chance, v1.10.3-d3: was every good season); the exit clause and a transfer request stay open
+  const poach=Math.random()<(B.career.buyout_chance??1);
   if(inF1Race){
     const tm=teamDef(p.team.id),thr=B.career.f1_seat_ovr[tm.tier]-repAdj()+oldPen();
     const mateOvr=S.f1.filter(d=>d.team===tm.id).map(d=>ovrOf(d.stats))[0]||0;
@@ -3619,7 +3629,7 @@ function makeOffers(pos,field,h2h){
     else if(c.left>0){
       const rank=[...S.teams].sort((a,b)=>b.machine-a.machine).findIndex(x=>x.id===tm.id)+1;
       if(c.clause&&rank>6)evs.push(`탈출 조항 발동! ${tm.name} 머신이 크게 밀렸다는 평가라 계약을 해지하고 떠날 수 있어요.`);
-      else{bound=true;buyout=(pos&&pos<=5)||h>=.65}
+      else{bound=true;buyout=poach&&((pos&&pos<=5)||h>=.65)}
       o.push({kind:'stay',...base,years:c.left,sal:curSal,title:'계약 유지',sub:`${c.left}년 남음 · ${TIER_LBL[tm.tier]} · 머신 ${tm.machine}`,tag:'계약 중'});
     }else if(c.option&&keepOK){
       evs.push(prosp?`아직 성장 중인 유망주예요. ${jo(tm.name,'이','가')} 1년 옵션을 행사하고 기다려 주기로 했어요.`:`${jo(tm.name,'이','가')} 1년 옵션을 행사했어요.`);bound=true;
@@ -3755,7 +3765,7 @@ function makeOffers(pos,field,h2h){
       evs.push(`전향 의사에 ${jo(got.map(x=>x.altTeam).join(', '),'이','가')} 응답했어요! 남을지 떠날지 골라요.`)}
   }
   // transfer request: better teams poach if I beat their weaker driver
-  const req=p.xfer===S.year-1,hotPo=inF1Race&&!req&&S.teams.some(t=>t.id!==p.team.id&&scv(t.id)>=90&&t.machine>teamDef(p.team.id).machine);
+  const req=p.xfer===S.year-1,hotPo=inF1Race&&!req&&(!bound||poach)&&S.teams.some(t=>t.id!==p.team.id&&scv(t.id)>=90&&t.machine>teamDef(p.team.id).machine);
   if((req||hotPo)&&inF1Race){
     const cur=teamDef(p.team.id),got=[];
     S.teams.filter(t=>t.id!==cur.id&&t.machine>cur.machine&&!o.some(x=>x.teamId===t.id)&&(req||scv(t.id)>=90)).sort((a,b)=>b.machine-a.machine).forEach(t=>{
@@ -3807,6 +3817,8 @@ function applyOffer(o){
   p.dual=o.dual&&o.kind==='alt'?{team:o.dual}:null;
   const leavingF1Seat=p.series==='F1'&&p.role==='race'&&!(o.kind==='resign');
   const oldTeam=p.series==='F1'?p.team.id:null;
+  // the lead driver's feedback (teamLead) only helps the team he stays with
+  if(S.lead&&!(['stay','option','resign'].includes(o.kind)&&o.teamId===S.lead.id)){const t=S.teams.find(x=>x.id===S.lead.id);if(t)t.machine=r1(t.machine-S.lead.b);S.lead=null}
   if(o.kind==='retire'){p.retired=true;logRetire();if(leavingF1Seat)fillSeat(oldTeam);S.phase='retired';save();return}
   if(o.kind==='junior'){
     if(o.academy){p.academy=o.academy;p.academyBad=0}
@@ -5339,7 +5351,7 @@ function noticeTiles(o){const mv=o.prev&&o.pos?o.prev-o.pos:0,top=o.pos&&o.pos<=
 function whyCard(){const H=S.p.history,R=H.at(-1),Y=R&&R.why;if(!Y||(S.react&&S.react.year!==R.year))return'';
   const P=H.length>1?H[H.length-2]:null,X=P&&P.why&&(P.lk||P.sid)===(R.lk||R.sid)?P.why:null;
   if(!X)return`<div class="why"><div class="wh"><b>순위 변동을 만든 요인</b></div><p class="muted" style="margin:0;font-size:13px">이 리그 첫 시즌이라 작년과 비교할 정보가 없어요.</p></div>`;
-  const rows=[['🧑','실력 변화',Y.drv-X.drv],['🏎','머신 변화',Y.car-X.car],['⚡','체력',Y.stam-X.stam],...(X.adapt||Y.adapt?[['🧭','리그 적응',(Y.adapt||0)-(X.adapt||0)]]:[]),['🎲','레이스 변수',(Y.luck-X.luck)+(X.r0-Y.r0)],['💥',`리타이어${R.dnfM||R.dnfC?` <small class="muted">${[R.dnfM?`고장 ${R.dnfM}`:'',R.dnfC?`사고 ${R.dnfC}`:''].filter(Boolean).join(' · ')}</small>`:''}`,Y.dnf-X.dnf]];
+  const rows=[['🧑','실력 변화',Y.drv-X.drv],['🏎','머신 변화',Y.car-X.car],['⚡','체력',Y.stam-X.stam],...(X.adapt||Y.adapt?[['🧭',R.newTeam?'새 팀 적응':'리그 적응',(Y.adapt||0)-(X.adapt||0)]]:[]),['🎲','레이스 변수',(Y.luck-X.luck)+(X.r0-Y.r0)],['💥',`리타이어${R.dnfM||R.dnfC?` <small class="muted">${[R.dnfM?`고장 ${R.dnfM}`:'',R.dnfC?`사고 ${R.dnfC}`:''].filter(Boolean).join(' · ')}</small>`:''}`,Y.dnf-X.dnf]];
   const mv=X.pos-Y.pos,mx=Math.max(3,...rows.map(r=>Math.abs(r[2])));
   return`<div class="why"><div class="wh"><b>순위 변동을 만든 요인</b><span>작년 ${X.pos}위 → 올해 ${Y.pos}위 <em class="${mv>0?'up2':mv<0?'dn2':''}">${mv>0?'▲'+mv:mv<0?'▼'+(-mv):'–'}</em></span></div>
     ${rows.map(([ic,l,v])=>`<div class="wr"><span>${ic} ${l}</span><div class="wb"><i class="${v>=0?'p':'n'}" style="width:${Math.abs(v)/mx*50}%"></i></div><b class="${v>0?'up2':v<0?'dn2':''}">${v>0?'+':''}${v}</b></div>`).join('')}</div>`}
@@ -6035,7 +6047,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.3-d3',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.3-d4',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};

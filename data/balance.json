@@ -392,6 +392,8 @@
   "rookie_adapt": 3,
   "first_kart_easy": 5,
   "team_lead": {"from": 2, "base": 0.6, "per_year": 0.2, "max": 1.2},
+  "buyout_chance": 0.05,
+  "team_switch_adapt": {"mult": 0.5, "part": 0.25},
   "champ_fatigue": {"per": 8, "max": 24, "rival": 1.5, "rival_max": 4.5, "late": 1, "late_max": 3, "mix": {"stam": 0.4, "rival": 0.4, "late": 0.2}},
   "ai_top_boost": 1,
   "champ_hunt": {"cars": 2, "chance": 0.5, "dev": 2.25, "dev_max": 6.75, "era_dev": 0.5, "era_max": 1, "vet_from": 5, "vet_max": [2.25, 4.5, 6.75], "window": 4, "legend_from": 8, "legend_dev": 1, "legend_max": 4},
