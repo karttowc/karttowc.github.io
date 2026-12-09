@@ -2864,6 +2864,8 @@ function leaveRumors(evR,races){const p=S.p;if(p.series!=='F1'||p.role!=='race'|
 function startSeason(){
   const p=S.p,ev=[],evR=[],ovrBefore=ovrOf(p.stats),statsBefore={...p.stats},LG=lgOf(p);
   S.events=[];S.challenge=null;
+  // the cars this season is raced with (season-end analysis and the team info table read this, not the already-updated next-season numbers)
+  S.mSnap={y:S.year,f1:[...S.teams].sort((a,b)=>b.machine-a.machine).map(t=>[t.id,t.machine]),alt:p.series==='ALT'&&ALT_DRV[p.alt]?{sid:p.alt,L:altRank(p.alt).map(x=>[x.n,x.c])}:null};
   if(p.dual&&p.series==='ALT'){const t=teamDef(p.dual.team);if(t){ev.push(`${t.name} 리저브 겸직: F1 차로 금요일 연습(FP1) 출전!`);evR.push({t:ev[ev.length-1],r:1})}}
   let ents=[],me=null,races,field,seriesName,teamName,teamColor=null,mate=null;
   if(p.series==='F1'){
@@ -3088,7 +3090,7 @@ function finishSeason(){
   // the champion hunt only holds the car back for that one season (like the real wind-tunnel handicap), it doesn't pile up
   if(S.huntF1){const t=S.teams.find(x=>x.id===S.huntF1.id);if(t)t.machine=r1(t.machine+S.huntF1.d);S.huntF1=null}
   const prevM={};S.teams.forEach(t=>prevM[t.id]=t.machine);
-  {const H=S.mHist??={};H[S.year-1]=[...S.teams].sort((a,b)=>prevM[b.id]-prevM[a.id]).map(t=>t.id);Object.keys(H).forEach(y=>{if(+y<S.year-6)delete H[y]})}// machine order of the season just raced (team info table)
+  {const H=S.mHist??={};H[S.year-1]=S.mSnap&&S.mSnap.y===S.year-1?S.mSnap.f1.map(x=>x[0]):[...S.teams].sort((a,b)=>prevM[b.id]-prevM[a.id]).map(t=>t.id);Object.keys(H).forEach(y=>{if(+y<S.year-6)delete H[y]})}// machine order of the season just raced (team info table)
   teamLead(rec,ev);
   const tierLines=[],tierMoves=updateMachines(tierLines),reb=S.year===(S.majors||[]).at(-1)?rebrandTeams(ev):null;updateAltMachines(ev);Object.keys(ALT_DRV).forEach(altRoster);
   if(p.series==='F1'&&p.role==='race')p.noSeat=0;else if(p.age>=24)p.noSeat++;
@@ -4446,6 +4448,27 @@ function likes(){const v=Math.round(ri(4,40)*(1+S.p.fans/8));return v>=1000?Math
 const likeF=v=>v>=1000?Math.round(v/100)/10+'천':v;
 /* 그해 F1 판도 한 줄(총평 끝). 같은 문장이 자꾸 안 나오게 최근에 쓴 건 피함(S.caseSeen) */
 function pickFresh(a){const seen=S.caseSeen||[],f=a.filter(x=>!seen.includes(x)),t=pick(f.length?f:a);S.caseSeen=[...seen,t].slice(-40);return t}
+// season-end car talk: my car's testing rank against my finish, and the year's pecking order (S.mSnap = the cars that season was raced with)
+function snapL(R){const M=S.mSnap;if(!M||M.y!==R.year)return null;if(R.sid==='F1')return{L:M.f1,i:M.f1.findIndex(x=>x[0]===R.tid),nm:id=>teamDef(id).name,tag:'[F1] ',F1:1};
+  if(M.alt&&R.lk===M.alt.sid)return{L:M.alt.L,i:M.alt.L.findIndex(x=>x[0]===R.team),nm:n=>n,tag:`[${R.series}] `,F1:0};return null}
+function machLine(R){const Q=snapL(R);if(!Q||Q.i<0||R.role!=='race'||!R.pos)return'';
+  // a car ranked i of n usually finishes around lo~hi in a field of R.field (two cars a team in F1)
+  const mr=Q.i+1,pos=R.pos,n=Q.L.length,lo=Math.round(Q.i*R.field/n)+1,hi=Math.max(lo,Math.round(mr*R.field/n)),usu=lo===hi?`${lo}위`:`${lo}~${hi}위`;
+  if(R.titled)return mr===1?pickFresh([`가장 빠른 차(머신 평가 1위)를 확실하게 타이틀로 바꿨어요.`,`머신 평가 1위 차, 그 우위를 끝까지 지켜 냈어요.`]):mr>=3?pickFresh([`머신 평가 ${mr}위 차로 따낸 타이틀이라 더 값져요.`,`더 빠른 차가 ${mr-1}대나 있었는데 챔피언이 됐어요.`]):pickFresh([`머신 평가 ${mr}위 차로 1위 차를 넘어섰어요.`]);
+  if(lo-pos>=2)return pickFresh([`머신 평가 ${mr}위 차면 보통 ${usu}인데 ${pos}위, 차보다 한참 위에서 끝냈어요.`,`차는 ${mr}번째(보통 ${usu})였는데 성적은 ${pos}위, 드라이버 몫이 컸어요.`,`${mr}번째로 빠른 차로 ${pos}위까지 끌어올렸어요. 그 차면 보통 ${usu}예요.`]);
+  if(pos-hi>=2)return pickFresh([`머신 평가 ${mr}위 차면 ${usu}는 해야 하는데 ${pos}위, 차를 다 살리지 못했어요.`,`${mr}번째로 빠른 차(보통 ${usu})를 받고 ${pos}위는 아쉬워요.`,`차는 ${mr}번째였는데 성적이 따라오지 못했어요 (${pos}위, 보통 ${usu}).`]);
+  return pickFresh([`머신 평가 ${mr}위 차로 ${pos}위, 차만큼은 해냈어요.`,`${mr}번째 차로 ${pos}위, 계산대로 나온 결과예요.`,`머신 평가 ${mr}위, 성적도 딱 그 자리였어요.`])}
+function peckArticle(R){const Q=snapL(R);if(!Q||Q.L.length<3)return[];const{L,nm,tag}=Q,g1=L[0][1]-L[1][1],g3=L[0][1]-L[2][1],t=nm(L[0][0]),src=pick(NEWS_SRC);
+  const ea=Q.F1?eraStart(R.year):null,k=Q.F1?R.year-ea+1:0,last=Q.F1&&S.year===nextMajorYear();
+  let run=1;if(Q.F1)for(let y=R.year-1;y>=ea;y--){const h=S.mHist&&S.mHist[y];if(h&&h[0]===L[0][0])run++;else break}
+  const ch=Q.F1?(S.f1sum&&S.f1sum.year===R.year?S.f1sum.champ:null):(S.altSum&&S.altSum[R.lk]&&S.altSum[R.lk].year===R.year?S.altSum[R.lk].champ:null);
+  const cr=ch?L.findIndex(x=>nm(x[0])===ch.team)+1:0,c=Q.F1&&S.f1cases&&S.f1cases[R.year],told=c&&R.role==='race'&&R.pos&&(c.id===R.tid||c.id2===R.tid||R.pos<=6);let h,b;
+  if(told&&!(ch&&!ch.me&&cr>=3))return[];
+  if(ch&&!ch.me&&cr>=3){h=`머신 평가 ${cr}위 ${ch.team}의 ${ch.name}, 더 빠른 차들을 꺾고 챔피언`;b=`가장 빠른 차는 ${jo(t,"이었지만","였지만")} 타이틀은 ${ch.team}의 ${ch.name}에게 돌아갔다.`}
+  else if(g1>=2){h=run>=2?`${t}, 이번 규정 ${run}년 연속 가장 빠른 차… 독주 체제`:k===1?`새 규정 첫해, ${jo(t,'이','가')} 압도적인 차를 내놨다`:`${t}, 압도적인 차 성능으로 ${R.year} 시즌 지배`;b=`${R.year} 시즌 ${t}의 차는 2위 ${nm(L[1][0])}보다 한 단계 빨랐다.${last?' 규정이 바뀌는 내년엔 판이 다시 짜인다.':''}`}
+  else if(g3<=1){const T=[0,1,2].map(i=>nm(L[i][0]));h=`${T.join('·')}, 한 끗 차이 머신 싸움`;b=`${R.year} 시즌 앞쪽 세 팀의 차는 거의 차이가 없었다.`}
+  else{h=last?`현 규정 마지막 해, 가장 빠른 차는 ${t}`:k===1?`새 규정 첫해, 가장 빠른 차는 ${t}`:`${R.year} 시즌 가장 빠른 차는 ${t}`;b=`${jo(t,'이','가')} ${R.year} 시즌 머신 평가 1위였다. 2위는 ${nm(L[1][0])}.`}
+  return[{src,t:tag+h,b}]}
 function caseLine(R){const c=S.f1cases&&S.f1cases[R.year];if(!c||R.sid!=='F1'||R.role!=='race'||!R.pos)return'';
   const nm=id=>id?teamDef(id).name:'',t=nm(c.id),t2=nm(c.id2),mine=c.id===R.tid,mine2=c.id2===R.tid,J=(x,a,b)=>jo(x,a,b);let L;
   // only when it touched my season: my team is in it, or I was fighting at the front (a backmarker doesn't need the title-fight story)
@@ -4548,6 +4571,7 @@ function buildReact(R,x){
   if(R.lk==='WEC'&&R.poles>=2&&R.pos)f=(f?f+' ':'')+`하이퍼폴 ${R.poles}번, 폴 보너스로 ${R.poles}점을 더했어요.`;
   if(R.hunt&&R.pos)f=(f?f+' ':'')+(BOP(R.lk)?`BoP 견제로 머신이 ${R.hunt} 묶인 채 달렸어요`:`라이벌들의 견제로 머신 우위가 ${R.hunt} 줄어든 채 달렸어요`)+(R.titled?'. 그래도 타이틀을 지켜 냈어요.':R.pos<=3?'. 그래도 정상 경쟁을 했어요.':'.');
   if(R.tie&&R.tie.pos<=2&&R.tie.won===(R.tie.pos===1))f=(f?f+' ':'')+(R.tie.won?`${jo(R.tie.n,'과','와')} 포인트는 같았지만 ${R.tie.k}에서 앞서 타이틀을 가져왔어요.`:`${jo(R.tie.n,'과','와')} 포인트는 같았지만 ${R.tie.k}에서 밀려 타이틀을 놓쳤어요.`);
+  {const ml=machLine(R);if(ml)f=ml+(f?' '+f:'')}
   if(f)E.push(f);
   // 3b) career context: what this season meant for the move I made or the path I'm on (details the ⓘ sheets leave out)
   {const cx=[],CR=B.career,ovr=ovrOf(p.stats),hh=R.h2h?(R.h2h.q[0]+R.h2h.r[0])/Math.max(1,R.h2h.q[0]+R.h2h.q[1]+R.h2h.r[0]+R.h2h.r[1]):null,
@@ -4674,7 +4698,7 @@ function buildReact(R,x){
   // the first one is the best-liked, like a real thread
   {const L=fans.map(f=>f.lk).sort((a,b)=>b-a);fans.forEach((f,i)=>{f.likes=likeF(L[i]);delete f.lk})}
   S.fanSeen=[...(S.fanSeen||[]),...fans.map(f=>fanH(f.txt))].slice(-500);
-  return{year:R.year,series:R.series,sid:R.lk||R.sid,expert:E,news:[...buildArticles(R,diff),...tierArticle()],fans,seen:false};
+  return{year:R.year,series:R.series,sid:R.lk||R.sid,expert:E,news:[...buildArticles(R,diff),...peckArticle(R),...tierArticle()],fans,seen:false};
 }
 function reactTransfer(o){if(!S.react)return;const t=o.teamId?teamDef(o.teamId):null;if(!t)return;
   const prev=S.p.series==='F1'&&S.p.team&&S.p.team.id?teamDef(S.p.team.id):null,up=!prev||['bottom','mid','top'].indexOf(t.tier)>=['bottom','mid','top'].indexOf(prev.tier);
@@ -6062,7 +6086,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.3-d23',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.3-d24',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
