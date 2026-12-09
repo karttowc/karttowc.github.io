@@ -15,7 +15,10 @@ Usage: LOG_KEY=... python3 tools/logs.py [--old] [--since VER] [log files...]
   --stats-init  (once) fill the '통계'·'기기' tabs from all records fetched so far (needs the new logsheet.gs deployed).
 """
 import os,sys,json,urllib.request,urllib.parse,collections
-URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec'  # v2 sheet (tools/logsheet.gs)
+URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec'  # v3 sheet file (tools/logsheet.gs), from 2026-12-10
+# earlier sheet files, read only (Google stopped taking rows in the v2 file on 2026-12-09 17:10 KST: 'grown too large' at only 1.7M cells).
+# Each sheet keeps its own read cursor in play_logs_state.json: v2 under tab/row (as before), v3 under tab3/row3.
+SHEETS=[('https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',''),(URL,'3')]
 OLD_URL='https://script.google.com/macros/s/AKfycbwQLNST9m47Rbh9GRou9a2Yrl0L0cYt8ImopVt-ZC0TKSZcxVAWrTCNkuFCChwJuKIE/exec'
 DB,ST='play_logs.json','play_logs_state.json'
 PATCH='1.10.3'  # latest balance patch: update this whenever a balance change goes public (CLAUDE.md)
@@ -117,24 +120,29 @@ recs=json.load(open(DB)) if os.path.exists(DB) else []
 n0=len(recs)
 if key and old:recs+=parse(get(OLD_URL,{'key':key}))
 if key and URL:
-    st0=json.load(open(ST)) if os.path.exists(ST) else {};cur={'tab':st0.get('tab',''),'row':st0.get('row',1)}
-    while True:
-        r=get(URL,{'key':key,**cur})
-        if 'error' in r:sys.exit('sheet error: '+r['error'])
-        recs+=parse(r['rows']);cur=r['next']
-        if not r['more']:break
-    # sheet file size (new logsheet.gs only): Google stops taking rows at 10M cells
+    st0=json.load(open(ST)) if os.path.exists(ST) else {}
+    for su,sx in SHEETS:
+        cur={'tab':st0.get('tab'+sx,''),'row':st0.get('row'+sx,1)}
+        while True:
+            r=get(su,{'key':key,**cur})
+            if 'error' in r:sys.exit('sheet error: '+r['error'])
+            recs+=parse(r['rows']);cur=r['next']
+            if not r['more']:break
+        st0={**st0,'tab'+sx:cur['tab'],'row'+sx:cur['row']}
+    # sheet file size (current file): Google's 10M-cell limit (the v2 file stopped taking rows far below it, at 1.7M cells, so watch the date of the newest row too)
     if r.get('cells'):
         c=r['cells'];print(f"sheet cells {c:,} / 10,000,000 ({c/1e5:.0f}%)")
         if c>=7e6:print('!! 시트 용량 70% 넘음: 새 시트 파일로 바꿀 때예요 (CLAUDE.md 남은 할 일)')
-    json.dump({**st0,**cur},open(ST,'w'))
+    json.dump(st0,open(ST,'w'))
 for f in files:recs+=json.load(open(f))
 nA=len(recs)
 if not recs:sys.exit('no records (LOG_KEY env var or log files needed)')
 if key:
     # devices that deleted their records (game settings or --del): drop the local copy too
-    try:dels=set(get(URL,{'key':key,'dels':1}).get('dels') or [])
-    except Exception:dels=set()
+    dels=set()
+    for su,_ in SHEETS:
+        try:dels|=set(get(su,{'key':key,'dels':1}).get('dels') or [])
+        except Exception:pass
     if dels:k0=len(recs);recs=[d for d in recs if str(d.get('uid') or '') not in dels];print(f"deleted devices {len(dels)} ({k0-len(recs)} records dropped)") if k0>len(recs) else None
 seen=set();recs=[d for d in recs if not((d.get('uid'),d.get('t'),d.get('kind')) in seen or seen.add((d.get('uid'),d.get('t'),d.get('kind'))))]
 CHG=nA>n0 or len(recs)!=nA  # rewrite the 700MB file (~30s) only when records came in or were dropped
@@ -161,6 +169,11 @@ if '--stats-init' in args:
     r=json.load(urllib.request.urlopen(urllib.request.Request(URL+'?'+q,data=json.dumps({'days':rows[::-1],'devs':devs}).encode(),headers={'Content-Type':'application/json'}),timeout=300))
     print('stats-init',r);stats_md([['날짜']]+[[str(v) for v in x] for x in rows[::-1]]);sys.exit()
 print(f"new records {len(recs)-n0}")
+# the sheet stops taking rows without telling the game's players (2026-12-09 'grown too large'): show how old the newest record is
+_tn=max((d.get('t') or 0 for d in recs),default=0)
+if _tn:
+    import datetime;_h=(datetime.datetime.now().timestamp()-_tn/1000)/3600
+    print(f"newest record {datetime.datetime.fromtimestamp(_tn/1000,datetime.timezone(datetime.timedelta(hours=9))):%Y-%m-%d %H:%M} KST ({_h:.1f}h ago)"+('  !! 6시간 넘게 새 기록 없음: 시트가 막혔는지 확인' if _h>6 else ''))
 print(f"records {len(recs)} · players {len({d['uid'] for d in recs})} · careers {len({d['cid'] for d in recs})} (new {sum(d.get('kind')=='new' for d in recs)}, retired {sum(d.get('kind')=='retire' for d in recs)})")
 K=collections.defaultdict(list)
 for d in recs:K[d.get('kind')].append(d)
