@@ -1617,7 +1617,7 @@ function finishSeason(){
   if(p.series==='F1'&&p.role==='race')p.noSeat=0;else if(p.age>=24)p.noSeat++;
   if(p.series==='F1'&&p.role==='race'&&p.contract)p.contract.left=Math.max(0,p.contract.left-1);
   S.offers=makeOffers(pos,fieldN,h2h);
-  if(S.lead)S.offers.forEach(x=>{if(['stay','option','resign'].includes(x.kind)&&x.teamId===S.lead.id)x.sub+=` · 팀의 중심 ${S.lead.n}년째 · 남으면 피드백이 개발에 반영`});
+  if(S.lead)S.offers.forEach(x=>{if(['stay','option','resign'].includes(x.kind)&&x.teamId===S.lead.id)x.sub+=` · 팀의 중심 ${S.lead.n}년째`});
   S.news=buildNews(tierLines,prevM);S.news.moves=tierMoves;if(reb){S.news.heads.splice(2,0,{t:reb.h,c:'gold'});S.news.reb=reb}
   buildNotice();
   S.react=buildReact(rec,{inc:Z.incidents||[],gacha:Z.gacha||null,monacoWin:p.series==='F1'&&me.fp[7]===1,wetN,wetPod,prevCons:prevSum&&prevSum.cons,gap:pos>1&&p.role==='race'?st[0].pts-me.pts:null,champ:st[0]&&st[0].name,injured:ev.some(x=>x.includes('결장')),...(()=>{const f=me.fp.map(v=>v===99?fieldN:v).filter(v=>v>0);if(f.length<8)return{};const h=Math.floor(f.length/2),av=a=>Math.round(a.reduce((x,y)=>x+y,0)/a.length);return{h1:av(f.slice(0,h)),h2:av(f.slice(h))}})(),dnfAvg:(()=>{const f=me.fp.filter(x=>x&&x<99);return f.length?Math.round(f.reduce((a,b)=>a+b,0)/f.length):null})()});
@@ -3797,13 +3797,14 @@ const mHide=()=>S.phase==='result'||S.phase==='offers';
 const conHistOf=y=>(S.conHist&&S.conHist[y])||(S.news&&S.news.prevYear===y&&S.news.cons?S.news.cons.map(c=>c.id):null);
 const conRk=(id,y)=>{const L=conHistOf(y),i=L?L.indexOf(id):-1;return i>=0?i+1:null};
 const conTrend=id=>{const r=[3,2,1].map(k=>conRk(id,S.year-k)).filter(x=>x!=null);return r.length?`컨스트럭터 ${r.join('→')}위`:''};
-const mSeen=id=>{const t=teamDef(id),b={top:0,mid:1,bottom:2}[t&&t.tier]??1,W=[.6,.3,.1];let s=0,w=0;
-  W.forEach((x,k)=>{const r=conRk(id,S.year-1-k);if(r!=null){s+=r*x;w+=x}});return b*20+(w?s/w:11)};
+// band first, then last season's constructor finish (v1.10.3-d8: was a weighted 3-season mix nobody could read off the screen)
+const mSeen=id=>{const t=teamDef(id),b={top:0,mid:1,bottom:2}[t&&t.tier]??1;return b*20+(conRk(id,S.year-1)??11)};
+const lastRk=id=>{const r=conRk(id,S.year-1);return r?`작년 ${r}위`:''};
 const bandTxt=id=>{const t=teamDef(id);return t?TIER_LBL[t.tier]+' 예상':''};
 function offerTerms(x,pre=''){const clean=s=>String(s||'').replace(/ · 머신 [\d.]+/g,'');
   if(!x.years||!x.teamId){let t=esc(clean(x.sub));const L=x.lg&&LGD[x.lg];if(L&&t.startsWith(esc(L.n)))t=esc(L.n)+`<span class="ibtn" role="button" tabindex="0" data-sheet="lg_${x.lg}" aria-label="리그 설명">${ISVG}</span>`+t.slice(esc(L.n).length);return`<span>${pre}${t}</span>`}
   const extra=clean(x.sub).replace(x.termTxt||'','').split(' · ').map(s=>s.trim()).filter(s=>s&&!/^(상위팀|중위팀|하위팀)$/.test(s)&&!/년 남음$|년 계약$|^연봉 |옵션$|^탈출 조항/.test(s));
-  return`<span style="word-break:keep-all">${pre}<b>${x.years}</b>년${x.kind==='stay'?' 남음':''}, <b>${won(x.sal).replace(/ 원$/,'')}</b>원, ${mHide()?`<b>${bandTxt(x.teamId)}</b>${conTrend(x.teamId)?' · '+conTrend(x.teamId):''}`:`다음 머신 예상 <b>${mRank(x.teamId)}</b>위`}</span>
+  return`<span style="word-break:keep-all">${pre}<b>${x.years}</b>년${x.kind==='stay'?' 남음':''}, <b>${won(x.sal).replace(/ 원$/,'')}</b>원, ${mHide()?`<b>${bandTxt(x.teamId)}</b>${lastRk(x.teamId)?' · '+lastRk(x.teamId):''}`:`다음 머신 예상 <b>${mRank(x.teamId)}</b>위`}</span>
     ${x.option||x.clause||extra.length?`<span class="oex">${[x.option?'+1년 옵션':'',x.clause?'탈출 조항 O':'',x.bid?`영입 경쟁 +${x.bid}%`:'',...extra].filter(Boolean).map(esc).join(' · ')}</span>`:''}`}
 // the three things worth knowing before signing
 function topNews(){const N=S.news;if(!N||!N.heads)return'';const out=[],nm=nextMajorYear();
@@ -4575,7 +4576,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.3-d7',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.3-d8',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
@@ -5345,7 +5346,7 @@ function sheetView(){
       <h3 class="h3">${N.year} ${hd?'체급 예상':'예상 머신 판도'}</h3>
       ${N.lines.length?`<div class="newslist">${N.lines.map(l=>`<div class="${tone(l)}">${withLogos(esc(l))}</div>`).join('')}</div>`:''}
       ${hd?`<table class="tbl"><tbody>${ts.map(x=>`<tr><td>${logo(x.id,24)}${esc(x.name)}</td><td class="muted">${TIER_LBL[x.tier]}</td><td class="r muted" style="font-size:13px">${conTrend(x.id).replace('컨스트럭터 ','')}</td></tr>`).join('')}</tbody></table>
-      <p class="muted" style="margin:0;font-size:13px">오른쪽은 최근 컨스트럭터 순위예요. 정확한 머신은 계약 뒤 비시즌 테스트에서 나와요. 루머는 틀릴 수 있어요.</p>`
+      <p class="muted" style="margin:0;font-size:13px">오른쪽은 최근 컨스트럭터 순위예요. 체급 안에서는 작년 순위 순이에요. 정확한 머신은 계약 뒤 비시즌 테스트에서 나와요. 루머는 틀릴 수 있어요.</p>`
       :`<table class="tbl"><tbody>${ts.map((x,i)=>`<tr><td class="num" style="width:24px">${i+1}</td><td>${logo(x.id,24)}${esc(x.name)}</td><td class="muted">${TIER_LBL[x.tier]}</td><td class="r num">${x.machine}</td></tr>`).join('')}</tbody></table>
       <p class="muted" style="margin:0;font-size:13px">루머는 틀릴 수 있어요. 예상 머신 판도는 비시즌 테스트 기준이에요.</p>`}
       <button class="btn" type="button" id="closeSheet">닫기</button></section></div>`}
