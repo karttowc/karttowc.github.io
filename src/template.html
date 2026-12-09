@@ -467,11 +467,12 @@ label.lbl{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--
 .segs button{flex:1;border:0;background:none;border-radius:9px;padding:8px;color:var(--muted);font-weight:500}
 .segs button[aria-pressed="true"]{background:var(--surface);color:var(--fg)}
 .lgsegs button{display:flex;align-items:center;justify-content:center;gap:0;font-weight:600;white-space:nowrap;padding:8px 4px;font-size:13px}.lgsegs button img{margin-right:5px!important}
-.tgroup{display:flex;flex-direction:column;gap:8px}
-.tgroup + .tgroup{border-top:1px solid var(--line);padding-top:14px}
-.thead{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;text-align:left;width:100%}
-.thead .body{flex:1;min-width:0;display:flex;flex-direction:column}
-.thead .body span{font-size:13px;color:var(--muted)}
+.pfeed{display:flex;flex-direction:column}
+.fi{display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:center;padding:11px 0;font-size:15px;line-height:1.45}
+.fi+.fi{border-top:1px solid var(--line)}
+.fl{width:24px;height:24px;display:grid;place-items:center;background:none;border:0;padding:0}.fl .lg{margin:0;vertical-align:0}
+.ftag{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;background:var(--surface-2);color:var(--muted);margin-right:6px;vertical-align:1px}
+.dl{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.45}.dl li::marker{color:var(--dim)}
 .nhero{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:10px 14px 12px;border-radius:14px;background:#0A0B0D;border:1px solid #23262D;position:relative;overflow:hidden}
 .nhero::after{content:"";position:absolute;right:-6px;top:0;bottom:0;width:70px;background:repeating-conic-gradient(#1E2026 0 25%,#0A0B0D 0 50%) 0 0/10px 10px;opacity:.7;-webkit-mask-image:linear-gradient(270deg,#000,transparent);mask-image:linear-gradient(270deg,#000,transparent)}
 .nhero.top{border-color:var(--gold);box-shadow:inset 0 0 0 1px rgba(242,193,78,.25)}
@@ -1024,7 +1025,7 @@ function rookie(team){
 }
 
 /* ---------- state ---------- */
-let altWnt='',padLg=null,newsTab='all',newsMore=false,hlMore=false,fanMore=false,chain=false,resMore=false,evPick=null;
+let altWnt='',padLg=null,padTab='drv',newsMore=false,hlMore=false,fanMore=false,chain=false,resMore=false,evPick=null;
 let S=null, tab='home', ob=null, sel=null, DL=null, sheet=null, cardURL=null;
 const KEY='k2wc-save-v1';
 let arcS=null; // 내 기록 다시 보기 중이면 진짜 세이브 {s,title}
@@ -3758,7 +3759,7 @@ function resultCard(){
     ${R.earn?`<div class="earn">${R.earn.sal||R.earn.prize?`<span>올해 수익</span><b class="num">${won(R.earn.sal+R.earn.prize)}</b>${R.earn.prize?`<em>상금 ${won(R.earn.prize)} 포함</em>`:''}`:`<span>올해 수익</span><b>스폰서 지원으로 레이스 중</b>`}<i>통산 ${won(S.p.earn||0)}</i></div>`:''}
     <div class="sgrid"><div class="sgh"><span>능력치 변화</span>${R.train?`<em>훈련: ${esc(R.train)}</em>`:''}</div>${STATS.map(k=>{const v=dm[k]||0;return`<div class="sg${fo.includes(k)?' f':''}"><span>${LBL[k]}</span><b class="num">${S.p.stats[k]}</b><i class="${v>0?'up':v<0?'down':''}">${v>0?'+'+v:v<0?v:'–'}</i></div>`}).join('')}</div>
     ${mine.length?`<div class="mynews">${mine.slice(0,3).map(e=>`<div class="${tone(e)}">${withLogos(esc(e))}</div>`).join('')}</div>`:''}
-    ${ex?`<div class="quote"><span>패독 분석가 J</span>${withLogos(esc(ex))}</div>`:''}${duelChart(R)}
+    ${ex?`<div class="quote"><span>패독 분석가 J</span>${esc(ex)}</div>`:''}${duelChart(R)}
     <button class="more2" type="button" data-resmore="1">${resMore?'접기 ▴':'자세히 보기 ▾'}</button>
     ${resMore?`<div class="kv">
       <div class="row"><span>출전 · 포인트</span><span class="num">${R.starts}경기${R.dnf?` · DNF ${R.dnf}`:''} · ${R.points}점</span></div></div>
@@ -3891,26 +3892,44 @@ function altHeads(sid,A,L){const H=[],c=A.champ,t=A.teams[0];
   const R=altRank(sid);H.push({t:`[테스트] ${BOP(sid)?'BoP 조정 후 ':''}${R[0].n}, 올 시즌 머신 1위 평가`,c:'blue'});
   if(engLine(sid))H.push({t:`[테스트] ${engLine(sid)}`,c:'blue'});
   return H}
-function altCard(id){const X=altLeague(id);if(!X)return'';const{sid,A,L}=X,H=altHeads(sid,A,L),LIM=5,h=newsMore?H:H.slice(0,LIM);
-  return`<section class="card" style="gap:12px"><div class="eyebrow">${S.year} 시즌을 앞두고</div><h3 class="h3">${sLogo(sid)}${esc(L)} 소식</h3>
-    <div class="newslist">${h.map(x=>`<div class="${x.c==='gold'?'tg':tone(x.t,{team:S.p.team.name})}">${withLogos(esc(x.t))}</div>`).join('')}</div>${H.length>LIM?moreBtn(H.length-LIM):''}
-    <div class="row"><h3 class="h3">${A.year} 드라이버 순위</h3><span class="muted" style="font-size:12px">상위 5명</span></div>
-    <table class="tbl"><tbody>${A.top.map((e,i)=>`<tr class="${e.me?'me':''}"><td class="num" style="width:24px">${i+1}</td><td>${altLogoN(e.team)}${esc(e.name)}</td><td class="r num">${e.pts}</td></tr>`).join('')}</tbody></table>
-    <button class="btn ghost" type="button" data-sheet="altnews_${sid}">${ALT_TLBL[sid]}·머신 판도</button></section>`}
+// paddock feed: the team logo sits in its own column (no logos inside sentences), [루머]/[테스트] become a small tag
+function feedTeam(s){let best=null;
+  const try1=(n,lg,id)=>{const k=s.indexOf(n);if(k>=0&&(!best||k<best.k||k===best.k&&n.length>best.n.length))best={k,n,lg,id}};
+  Object.keys(ALT_TS).forEach(n=>try1(n,altLogoN(n)));S.teams.forEach(t=>try1(t.name,logo(t.id,24),t.id));return best}
+function feedRow(s,cls,off){const m=s.match(/^\[(루머|테스트)\]\s*/),t=m?s.slice(m[0].length):s,T=feedTeam(t),o=T&&T.id&&off&&off.has(T.id);
+  const lg=T?(T.id?`<button type="button" class="fl" data-tbrief="${T.id}" aria-label="팀 정보">${T.lg}</button>`:`<span class="fl">${T.lg}</span>`):'<span class="fl"></span>';
+  return`<div class="fi">${lg}<div class="${cls||''}">${m?`<span class="ftag">${m[1]}</span>`:''}${esc(t)}${o?' <span class="chip blue" style="font-size:11px;padding:1px 6px">제안</span>':''}</div></div>`}
+function feedList(rows,LIM=5){const h=newsMore?rows:rows.slice(0,LIM);return`<div class="pfeed">${h.join('')}</div>${rows.length>LIM?moreBtn(rows.length-LIM):''}`}
+const regPill=()=>{const nm=nextMajorYear(),N=S.news;return`<span class="chip gold" style="font-size:12px;white-space:nowrap">${N&&N.major&&N.year===S.year||nm<=S.year?'올해 대규정 변경':`다음 대규정 ${nm}`}</span>`};
+const rkSegs=(tabs,cur)=>`<div class="segs">${tabs.map(([k,n])=>`<button type="button" data-padtab="${k}" aria-pressed="${cur===k}">${n}</button>`).join('')}</div>`;
+const rkRow=(i,lg,name,v,me,mid='')=>`<tr class="${me?'me':''}"><td class="num" style="width:24px">${i+1}</td><td>${lg}${esc(name)}</td>${mid}<td class="r num">${v}</td></tr>`;
+// F1: drivers · constructors · machine pecking order in one card
+function f1Rank(){const N=S.news&&S.news.heads?S.news:null,F=S.f1sum;if(!F)return'';const hd=mHide(),p=S.p,myT=p.series==='F1'?p.team.id:null;
+  const tabs=[['drv','드라이버'],['con','컨스트럭터'],['mac',hd?'시즌 전망':'머신 판도']],cur=tabs.some(t=>t[0]===padTab)?padTab:'drv';let body='';
+  if(cur==='drv')body=`<table class="tbl"><tbody>${(F.all||F.top).slice(0,10).map((e,i)=>rkRow(i,e.team&&teamByShort(e.team)?logo(teamByShort(e.team).id,22):'',e.name,e.pts,e.me)).join('')}</tbody></table>${F.all&&F.all.length>10?`<button class="btn ghost" type="button" data-sheet="f1st">전체 순위 (${F.all.length}명)</button>`:''}`;
+  else if(cur==='con')body=`<table class="tbl"><tbody>${hd?`<tr class="muted" style="font-size:12px"><td></td><td>팀</td><td class="r">${S.year-3}·${S.year-2}</td><td class="r">점수</td></tr>`:''}${F.cons.map((c,i)=>rkRow(i,logo(c.id,22),teamDef(c.id).name,c.pts,c.id===myT,hd?`<td class="r muted num" style="font-size:13px">${[3,2].map(k=>conRk(c.id,S.year-k)??'–').join(' · ')}</td>`:'')).join('')}</tbody></table>`;
+  else{const ls=N?nLines(N):[];body=(ls.length?`<div class="pfeed">${ls.map(l=>feedRow(l,tone(l))).join('')}</div>`:'')+(hd?`<p class="muted" style="margin:0;font-size:13px">${ls.length?'':'아직 새 시즌 소식이 없어요. '}다음 시즌 머신은 계약 뒤 비시즌 테스트에서 나와요. 컨스트럭터 순위와 소문을 보고 판단하세요. 루머는 틀릴 수 있어요.</p>`
+    :`<table class="tbl"><tbody>${[...S.teams].sort((a,b)=>b.machine-a.machine).map((x,i)=>rkRow(i,logo(x.id,22),x.name,x.machine,x.id===myT,`<td class="muted">${TIER_LBL[x.tier]}</td>`)).join('')}</tbody></table><p class="muted" style="margin:0;font-size:13px">비시즌 테스트 기준이에요. 루머는 틀릴 수 있어요.</p>`)}
+  return`<section class="card" style="gap:12px"><div class="row" style="align-items:center"><h3 class="h3" style="margin:0">${cur==='mac'?S.year:F.year} ${sLogo('F1')}순위</h3>${regPill()}</div>${rkSegs(tabs,cur)}${body}</section>`}
+function f1Feed(){const N=S.news&&S.news.heads?S.news:null;if(!N)return'';const off=new Set(offAll().map(o=>o.teamId).filter(Boolean));
+  return`<section class="card" style="gap:6px"><div class="eyebrow">${N.year} 시즌을 앞두고</div><h3 class="h3">패독 소식</h3>${feedList(N.heads.filter(h=>!/^다음 대규정 변경까지/.test(h.t)).map(h=>feedRow(h.t,tone(h.t),off)))}</section>`}
+// other series: the same two cards
+function altRankCard(sid,A){const R=altRank(sid),my=S.p.series==='ALT'&&S.p.alt===sid?S.p.team.name:null;
+  const tabs=[['drv','드라이버'],['con',ALT_TLBL[sid]],['mac','머신 판도']],cur=tabs.some(t=>t[0]===padTab)?padTab:'drv';let body='';
+  if(cur==='drv')body=`<table class="tbl"><tbody>${A.top.map((e,i)=>rkRow(i,altLogoN(e.team),e.name,e.pts,e.me)).join('')}</tbody></table><p class="muted" style="margin:0;font-size:13px">상위 5명</p>`;
+  else if(cur==='con')body=`<table class="tbl"><tbody>${A.teams.map((t,i)=>rkRow(i,altLogoN(t.n),t.n,t.pts,t.n===my)).join('')}</tbody></table><p class="muted" style="margin:0;font-size:13px">${sid==='WEC'?'제조사 순위는 팀마다 잘 달린 두 대의 점수로 매겨요.':sid==='SF'||sid==='FE'||sid==='GT3'?'팀 순위는 팀 차들의 점수를 더해요.':'인디카는 공식 팀 챔피언십이 없어서, 팀 차들의 점수를 더했어요.'}</p>`;
+  else body=`<table class="tbl"><tbody>${R.map((x,i)=>rkRow(i,altLogoN(x.n),x.n,r1(x.c),x.n===my,`<td class="muted">${TIER_LBL[x.tier]}</td>`)).join('')}</tbody></table><p class="muted" style="margin:0;font-size:13px">${BOP(sid)?'BoP(성능 조정) 반영 후 비시즌 테스트 기준이에요.':ENG_N[sid]?`비시즌 테스트 기준이고, ${ENG_N[sid].join('·')} 엔진 차이가 들어 있어요.`:'비시즌 테스트 기준이에요.'}</p>`;
+  return`<section class="card" style="gap:12px"><h3 class="h3" style="margin:0">${cur==='mac'?S.year:A.year} ${sLogo(sid)}순위</h3>${rkSegs(tabs,cur)}${body}</section>`}
+function altPad(id){const X=altLeague(id);if(!X)return'';const{sid,A,L}=X,H=altHeads(sid,A,L),my=X.mine?{team:S.p.team.name}:{};
+  return{rank:altRankCard(sid,A),feed:`<section class="card" style="gap:6px"><div class="eyebrow">${S.year} 시즌을 앞두고</div><h3 class="h3">${esc(L)} 소식</h3>${feedList(H.map(x=>feedRow(x.t,x.c==='gold'?'tg':tone(x.t,my))))}</section>`}}
 function paddockTab(){
-  const N=S.news&&S.news.heads?S.news:null,F=S.f1sum;
-  const tn=(()=>{const NT=S.notice&&S.notice.year===S.year?S.notice:null,L=NT?NT.lines.filter(l=>l!==statusLine(NT)):[];
-    return L.length?`<section class="card"><h3 class="h3">우리 팀 소식${NT.team?' · '+withLogos(esc(NT.team)):''}</h3><div class="newslist">${L.map(l=>`<div class="${/^(F1|WEC|인디카|IndyCar|일본 슈퍼포뮬러|포뮬러E|DTM \(GT3\))[^:]{0,6} 소식:/.test(l)?'':tone(l,{mine:true})}">${withLogos(esc(l))}</div>`).join('')}</div></section>`:''})(),f1=`${N?`<section class="card" style="gap:12px"><div class="eyebrow">${N.year} 시즌을 앞두고</div><h3 class="h3">패독 소식</h3>${(()=>{const nm=nextMajorYear(),l=nm-S.year;return`<div class="regpin"><span>다음 대규정</span><b>${N.major&&nm>S.year?S.year+'년 시행 중 · 다음 '+nm+'년':l<=0?S.year+'년 시행':nm+'년'}</b><em>${l===1?S.year+' 시즌 다음':l>1?l+'시즌 뒤':'이번 시즌'}</em></div>`})()}
-    <div class="segs"><button type="button" data-ntab="all" aria-pressed="${newsTab==='all'}">전체</button><button type="button" data-ntab="team" aria-pressed="${newsTab==='team'}">팀별</button></div>
-    ${newsBody(N)}
-    <button class="btn ghost" type="button" data-sheet="news">컨스트럭터 순위·머신 판도</button></section>`:''}
-  ${F?`<section class="card"><div class="row"><h3 class="h3">${F.year} F1 드라이버 순위</h3><span class="muted" style="font-size:12px">상위 5명</span></div>
-    <table class="tbl"><tbody>${F.top.map((e,i)=>`<tr class="${e.me?'me':''}"><td class="num" style="width:24px">${i+1}</td><td>${e.team&&teamByShort(e.team)?logo(teamByShort(e.team).id,22):''}${esc(e.name)}</td><td class="r num">${e.pts}</td></tr>`).join('')}</tbody></table>${F.all?`<button class="btn ghost" type="button" data-sheet="f1st">전체 순위 (${F.all.length}명)</button>`:''}</section>`:''}
-  ${!N&&!F?`<section class="card"><p class="muted" style="margin:0">첫 시즌을 마치면 패독 소식이 여기에 떠요.</p></section>`:''}`;
-  // one tab per league, my league open first; my team news sits in my league
-  const my=myLg(),lg=padLg&&lgShown().some(([k])=>k===padLg)?padLg:my,mt=lg===my?tn:'';
-  return`<header class="top"><h1>패독</h1></header>${lgSegs(lg)}
-  ${lg==='f1'?mt+f1:mt+(altCard(lg)||lgEmpty(lg))}`;
+  const NT=S.notice&&S.notice.year===S.year?S.notice:null,L=NT?NT.lines.filter(l=>l!==statusLine(NT)):[],myId=NT&&NT.team&&S.teams.find(t=>t.name===NT.team);
+  const tn=L.length&&!mHide()?`<section class="card" style="gap:10px"><h3 class="h3" style="margin:0">${myId?logo(myId.id,24):''}우리 팀 소식${NT.team?' · '+esc(NT.team):''}</h3><ul class="dl">${L.map(l=>`<li class="${/^(F1|WEC|인디카|IndyCar|일본 슈퍼포뮬러|포뮬러E|DTM \(GT3\))[^:]{0,6} 소식:/.test(l)?'':tone(l,{mine:true})}">${/^\[루머\]\s*/.test(l)?'<span class="ftag">루머</span>'+esc(l.replace(/^\[루머\]\s*/,'')):esc(l)}</li>`).join('')}</ul></section>`:'';
+  // one tab per league, my league open first; my team news sits in my league (hidden while signing: it carries next season's car). Transfer market: news above the standings
+  const my=myLg(),lg=padLg&&lgShown().some(([k])=>k===padLg)?padLg:my,mt=lg===my?tn:'',mkt=mHide();
+  let rank,feed;if(lg==='f1'){rank=f1Rank();feed=f1Feed()}else{const X=altPad(lg);rank=X?X.rank:'';feed=X?X.feed:''}
+  const empty=!rank&&!feed?(lg==='f1'?`<section class="card"><p class="muted" style="margin:0">첫 시즌을 마치면 패독 소식이 여기에 떠요.</p></section>`:lgEmpty(lg)):'';
+  return`<header class="top"><h1>패독</h1></header>${lgSegs(lg)}${mt}${mkt?feed+rank:rank+feed}${empty}`;
 }
 function reactTab(){
   const X=S.react;if(X)X.seen=true;
@@ -3918,7 +3937,7 @@ function reactTab(){
   return`<header class="top"><h1>반응</h1></header>
   ${X&&X.news&&X.news.length?`<section class="card"><h3 class="h3">기사</h3><div class="arts">${X.news.map(a=>`<div class="art"><b>${withLogos(esc(a.t))}</b></div>`).join('')}</div></section>`:''}
   ${X?`<section class="card"><div class="eyebrow">${X.year} ${sLogo(X.sid)}${esc(X.series)} · 패독 분석가 J</div><h3 class="h3">전문가 분석</h3>
-    <div class="newslist">${X.expert.map((l,i)=>`<div${i===X.expert.length-1?' style="border-left:3px solid var(--accent)"':''}>${withLogos(esc(l)).replace(/\n/g,'<br>')}</div>`).join('')}</div>${whyCard()}</section>
+    <div class="newslist">${X.expert.map((l,i)=>`<div${i===X.expert.length-1?' style="border-left:3px solid var(--accent)"':''}>${esc(l).replace(/\n/g,'<br>')}</div>`).join('')}</div>${whyCard()}</section>
   <section class="card"><h3 class="h3">팬 반응</h3><div class="list">${(fanMore?X.fans:X.fans.slice(0,3)).map(f=>`<div class="item" style="cursor:default;align-items:flex-start"><span class="dot g" style="border-radius:50%;width:40px;height:40px">${esc(f.nick[0])}</span>
     <span class="body"><b>${esc(f.nick)}</b><span style="color:var(--fg);font-size:15px;margin:2px 0">${esc(f.txt)}</span><span>${f.plat} · ${f.ago} · ♥ ${f.likes}</span>${f.re?`<span class="freply">↳ <b>${esc(f.re.nick)}</b> ${esc(f.re.txt)}</span>`:''}</span></div>`).join('')}</div>
     ${X.fans.length>3?`<button class="nmore" type="button" data-fanmore="1" style="margin-top:0">${fanMore?'접기':`댓글 ${X.fans.length-3}개 더 보기`} <span>›</span></button>`:''}
@@ -4564,7 +4583,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.3-d17',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.3-d18',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
@@ -5128,23 +5147,7 @@ function render0(){{const rs=JSON.stringify(S&&S.reb||0);if(rs!==rebSig){rebSig=
   root.innerHTML=(tab==='home'?homeTab():tab==='react'?reactTab():tab==='paddock'?paddockTab():tab==='driver'?driverTab():recordsTab())+(sheet?sheetView():'');
   if(sheet==='stand'||sheet==='f1st'){const r=root.querySelector('#sheetBg tr.me');let c=r&&r.parentElement;while(c&&c.id!=='sheetBg'&&c.scrollHeight<=c.clientHeight+2)c=c.parentElement;if(c&&c.id!=='sheetBg'){const y=r.getBoundingClientRect().top-c.getBoundingClientRect().top;if(y>c.clientHeight*.7)c.scrollTop=y-c.clientHeight/2}}
 }
-function newsBody(N){const LIM=4;
-  if(newsTab==='team'){const g=teamGroups(N);if(!g.length)return'<p class="muted" style="margin:0">올해는 팀 소식이 없어요.</p>';
-    const sh=newsMore?g:g.slice(0,LIM);return newsByTeam(N,sh)+(g.length>LIM?moreBtn(g.length-LIM):'')}
-  const h=newsMore?N.heads:N.heads.slice(0,LIM);
-  return`<div class="newslist">${h.map(h=>`<div class="${tone(h.t)}">${withLogos(esc(h.t))}</div>`).join('')}</div>`+(N.heads.length>LIM?moreBtn(N.heads.length-LIM):'')}
 function moreBtn(n){return`<button class="btn ghost" type="button" data-nmore="1" style="padding:10px;font-size:14px">${newsMore?'접기':`더보기 (${n}개 더)`}</button>`}
-function teamGroups(N){
-  const all=[...nLines(N),...N.heads.map(h=>h.t)],offered=new Set(offAll().map(o=>o.teamId).filter(Boolean));
-  return S.teams.map(t=>({t,items:all.filter(x=>x.includes(t.name))})).filter(g=>g.items.length)
-    .sort((a,b)=>(offered.has(b.t.id)-offered.has(a.t.id))||(mHide()?mSeen(a.t.id)-mSeen(b.t.id):b.t.machine-a.t.machine));}
-function newsByTeam(N,groups){
-  const offered=new Set(offAll().map(o=>o.teamId).filter(Boolean));groups=groups||teamGroups(N);
-  if(!groups.length)return'<p class="muted" style="margin:0">올해는 팀 소식이 없어요.</p>';
-  return groups.map(({t,items})=>{const d=N.delta?N.delta[t.id]:0;
-    return`<div class="tgroup"><button class="thead" type="button" data-tbrief="${t.id}">${bigLogo(t.id,40)}<span class="body"><b>${esc(t.name)}${offered.has(t.id)?' <span class="chip blue" style="font-size:12px">제안 도착</span>':''}</b><span>${mHide()?`${conTrend(t.id)||'첫 시즌'}`:`${TIER_LBL[t.tier]} · 예상 머신 ${t.machine}${d?` <span class="${d>0?'up':'down'}">${d>0?'+':''}${d}</span>`:''}`}</span></span><span class="muted">›</span></button>
-      <div class="newslist">${items.map(x=>`<div class="${tone(x,{team:t.name})}">${withLogos(esc(x))}</div>`).join('')}</div></div>`}).join('');
-}
 const STAT_INFO={
  quali:{d:'한 바퀴를 가장 빠르게 도는 능력이에요.',u:['퀄리파잉 결과의 60%','레이스(맑은 날)의 15%'],t:'폴 포지션과 출발 위치를 좌우해요.'},
  race:{d:'다른 차와 붙어서 추월하고, 뒤차를 막아 내는 싸움 실력이에요.',u:['레이스(맑은 날)의 30% · 레이스에서 가장 큰 비중','비 오는 레이스의 15%','시즌 중 추월·배틀 선택의 성공률'],t:'일요일 레이스에서 순위를 끌어올리는 핵심이에요.'},
@@ -5266,7 +5269,7 @@ function sheetView(){
   if(sheet==='stand'&&S.last&&S.last.standings)return`<div class="sheet" id="sheetBg"><section class="card" style="max-height:85vh;overflow:auto"><div class="eyebrow">${S.last.rec.year} ${sLogo(S.last.rec.lk||S.last.rec.sid)}${esc(S.last.rec.series)}</div><h3 class="h2">최종 순위</h3>
     <div style="overflow-x:auto"><table class="tbl"><tbody>${standRows()}</tbody></table></div><button class="btn" type="button" id="closeSheet">닫기</button></section></div>`;
   if(sheet&&sheet.type==='tbrief')return`<div class="sheet" id="sheetBg"><section class="card" style="max-height:85vh;overflow:auto">${briefHead()}${teamBrief(sheet.id,S.offers.find(o=>o.teamId===sheet.id)||null)}
-      <button class="btn" type="button" data-sheet="news">소식으로 돌아가기</button></section></div>`;
+      <button class="btn" type="button" id="closeSheet">닫기</button></section></div>`;
   if(typeof sheet==='string'&&sheet.startsWith('ev')){const i=+sheet.slice(2),e=evDef(S.events[i].id);
     return`<div class="sheet" id="sheetBg"><section class="card"><div class="eyebrow">${esc(S.p.name)} · ${e.cat||'선택의 기로'}</div>${gauges('mini')}${PEEK}<h3 class="h2">${esc(e.title)}</h3>
       ${e.choices.map((c,j)=>`<button class="choice" type="button" data-choose="${i}:${j}" aria-pressed="${evPick===j}" style="background:var(--surface-2)"><span class="row"><span class="h3">${esc(c.label)}</span><span class="tick">✓</span></span>${effChips(c.eff)}${c.risk?`<span class="muted" style="font-size:12px;color:var(--bad)">⚠ ${Math.round(c.risk.p*100)}% 확률로 사고</span>`:''}</button>`).join('')}
@@ -5315,33 +5318,6 @@ function sheetView(){
       <div class="n1row"><div>${helmet(p.helmet,1,84)}<b>#1</b></div><div>${helmet(p.helmet,p.num,84)}<b>#${esc(p.num)}</b></div></div>
       <button class="btn" type="button" id="num1Yes">#1을 단다</button><button class="btn ghost" type="button" id="num1No">#${esc(p.num)} 그대로</button></section></div>`}
   if(sheet&&sheet.type==='msg')return`<div class="sheet" id="sheetBg"><section class="card"><h3 class="h2">${esc(sheet.title)}</h3><p style="margin:0">${esc(sheet.text)}</p><button class="btn" type="button" id="closeSheet">확인</button></section></div>`;
-  if(typeof sheet==='string'&&sheet.startsWith('altnews_')){const k=sheet.slice(8),X=altLeague(k);
-    if(!X)return`<div class="sheet" id="sheetBg"><section class="card" style="max-height:85vh;overflow:auto">${lgSegs(k,1)}<p class="muted" style="margin:0">첫 시즌을 마치면 ${LG_KO[k]||'인디카'} 소식이 여기에 떠요.</p><button class="btn" type="button" id="closeSheet">닫기</button></section></div>`;
-    const{sid,A,L}=X,R=altRank(sid),my=X.mine?S.p.team.name:null,H=altHeads(sid,A,L);
-    return`<div class="sheet" id="sheetBg"><section class="card" style="max-height:85vh;overflow:auto">${lgSegs(k,1)}<div class="eyebrow">${S.year} 시즌을 앞두고</div><h3 class="h2">${esc(L)} 소식</h3>
-      <div class="newslist">${H.map(x=>`<div class="${x.c==='gold'?'tg':tone(x.t,X.mine?{team:S.p.team.name}:{})}">${withLogos(esc(x.t))}</div>`).join('')}</div>
-      <h3 class="h3">${A.year} 드라이버 순위</h3>
-      <table class="tbl"><tbody>${A.top.map((e,i)=>`<tr class="${e.me?'me':''}"><td class="num" style="width:24px">${i+1}</td><td>${altLogoN(e.team)}${esc(e.name)}</td><td class="r num">${e.pts}</td></tr>`).join('')}</tbody></table>
-      <h3 class="h3">${A.year} ${ALT_TLBL[sid]}</h3>
-      <table class="tbl"><tbody>${A.teams.map((t,i)=>`<tr class="${t.n===my?'me':''}"><td class="num" style="width:24px">${i+1}</td><td>${altLogoN(t.n)}${esc(t.n)}</td><td class="r num">${t.pts}</td></tr>`).join('')}</tbody></table>
-      <p class="muted" style="margin:0;font-size:13px">${sid==='WEC'?'제조사 순위는 팀마다 잘 달린 두 대의 점수로 매겨요.':sid==='SF'||sid==='FE'||sid==='GT3'?'팀 순위는 팀 차들의 점수를 더해요.':'인디카는 공식 팀 챔피언십이 없어서, 팀 차들의 점수를 더했어요.'}</p>
-      <h3 class="h3">${S.year} 예상 머신 판도</h3>
-      <table class="tbl"><tbody>${R.map((x,i)=>`<tr class="${x.n===my?'me':''}"><td class="num" style="width:24px">${i+1}</td><td>${altLogoN(x.n)}${esc(x.n)}</td><td class="muted">${TIER_LBL[x.tier]}</td><td class="r num">${r1(x.c)}</td></tr>`).join('')}</tbody></table>
-      <p class="muted" style="margin:0;font-size:13px">${BOP(sid)?'BoP(성능 조정) 반영 후 비시즌 테스트 기준이에요.':(ENG_N[sid]?`비시즌 테스트 기준이고, ${ENG_N[sid].join('·')} 엔진 차이가 들어 있어요.`:'비시즌 테스트 기준이에요.')+''}</p>
-      <button class="btn" type="button" id="closeSheet">닫기</button></section></div>`}
-  if(sheet==='news'&&S.news&&S.news.heads){const N=S.news,hd=mHide(),ts=[...S.teams].sort((a,b)=>hd?mSeen(a.id)-mSeen(b.id):b.machine-a.machine);
-    return`<div class="sheet" id="sheetBg"><section class="card" style="max-height:85vh;overflow:auto">${lgSegs('f1',1)}<div class="eyebrow">${N.year} 시즌을 앞두고</div><h3 class="h2">F1 패독 소식</h3>
-      <div class="segs"><button type="button" data-ntab="all" aria-pressed="${newsTab==='all'}">전체</button><button type="button" data-ntab="team" aria-pressed="${newsTab==='team'}">팀별</button></div>
-      ${newsBody(N)}
-      <h3 class="h3">${N.prevYear} 컨스트럭터 순위</h3>
-      ${hd?`<table class="tbl"><tbody><tr class="muted" style="font-size:12px"><td></td><td>팀</td><td class="r">${S.year-3}·${S.year-2}</td><td class="r">점수</td></tr>${N.cons.map((c,i)=>`<tr><td class="num" style="width:24px">${i+1}</td><td>${logo(c.id,24)}${esc(c.name)}</td><td class="r muted num" style="font-size:13px">${[3,2].map(k=>conRk(c.id,S.year-k)??'–').join(' · ')}</td><td class="r num">${c.pts}</td></tr>`).join('')}</tbody></table>`
-      :`<table class="tbl"><tbody>${N.cons.map((c,i)=>`<tr><td class="num" style="width:24px">${i+1}</td><td>${logo(c.id,24)}${esc(c.name)}</td><td class="r num">${c.pts}</td></tr>`).join('')}</tbody></table>`}
-      <h3 class="h3">${N.year} ${hd?'시즌 전망':'예상 머신 판도'}</h3>
-      ${nLines(N).length?`<div class="newslist">${nLines(N).map(l=>`<div class="${tone(l)}">${withLogos(esc(l))}</div>`).join('')}</div>`:''}
-      ${hd?`<p class="muted" style="margin:0;font-size:13px">${nLines(N).length?'':'아직 새 시즌 소식이 없어요. '}다음 시즌 머신은 계약 뒤 비시즌 테스트에서 나와요. 위 표의 최근 순위와 소문을 보고 판단하세요. 루머는 틀릴 수 있어요.</p>`
-      :`<table class="tbl"><tbody>${ts.map((x,i)=>`<tr><td class="num" style="width:24px">${i+1}</td><td>${logo(x.id,24)}${esc(x.name)}</td><td class="muted">${TIER_LBL[x.tier]}</td><td class="r num">${x.machine}</td></tr>`).join('')}</tbody></table>
-      <p class="muted" style="margin:0;font-size:13px">루머는 틀릴 수 있어요. 예상 머신 판도는 비시즌 테스트 기준이에요.</p>`}
-      <button class="btn" type="button" id="closeSheet">닫기</button></section></div>`}
   if(sheet&&sheet.type==='brief'){const x=offerOf(S.offers[sheet.i]);
     return`<div class="sheet" id="sheetBg"><section class="card" style="max-height:85vh;overflow:auto">${briefHead()}${teamBrief(offerTeam(x),x)}
       <div class="grid2" style="grid-template-columns:1fr 1fr"><button class="btn ghost" type="button" id="closeSheet">닫기</button><button class="btn" type="button" data-pickoffer="${sheet.i}">이 제안 선택</button></div></section></div>`}
@@ -5475,7 +5451,7 @@ root.addEventListener('click',e=>{
   if(id==='gachaOk'){document.getElementById('pInc').innerHTML='';progTimer=setTimeout(stepProgress,400);return}
   if(d.inc!=null&&S.phase==='progress'){const inc=S.season.incidents.find(x=>x.r===progI&&!x.done);if(!inc)return;const res=applyIncident(inc,+d.inc);document.getElementById('pInc').innerHTML='';feed.unshift({t:`${roundName(inc.r)} · ${res.t}`,c:res.c});paintFeed();toast(res.t,res.big);progTimer=setTimeout(stepProgress,res.big?1400:600);return}
   if(d.padlg){padLg=d.padlg;newsMore=false;render();window.scrollTo(0,0);return}
-  if(d.ntab){newsTab=d.ntab;newsMore=false;render();return}
+  if(d.padtab){padTab=d.padtab;render();return}
   if(d.nmore){newsMore=!newsMore;render();return}
   if(d.hlmore){hlMore=!hlMore;render();return}
   if(d.resmore){resMore=!resMore;render();return}
@@ -5487,6 +5463,7 @@ root.addEventListener('click',e=>{
   if(d.sheet==='notes')lsSet('k2wc-notes-seen',noteKey());
   if(d.sheet==='prob'){sheetBack=sheet;sheet='prob';render();return}
   if(d.sheet==='thx'){lsSet(BAN.k,'1');openSheet('thx');thxRun();return}
+  if(d.sheet==='news'||d.sheet.startsWith&&d.sheet.startsWith('altnews_')){padLg=d.sheet==='news'?'f1':d.sheet.slice(8);sheet=null;newsMore=false;tab='paddock';render();window.scrollTo(0,0);return}
   if(d.sheet){openSheet(d.sheet);return}
   if(d.choose){evPick=+d.choose.split(':')[1];render();return}
   if(id==='evNext'&&evPick!=null){const last=chain&&lastPre();pickEvent(+d.i,evPick,last);if(last)goSeason();return}
