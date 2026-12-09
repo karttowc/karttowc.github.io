@@ -3598,7 +3598,7 @@ function makeOffers(pos,field,h2h){
     const perf=(diff>=2&&ms>=.3)||(diff>=0&&ms>=.4)||(ms>=.5&&diff>=-2),bad=diff<=-3&&ms<.35;
     const okOvr=v=>v>=thr-3||(h>=.4&&v>=thr-6)||v>=mateOvr-2+oldPen(),keepFor=v=>v>=thr-10&&(perf||(okOvr(v)&&!bad));
     const keepRaw=keepFor(ovr),keepOK=keepRaw||keepFor(ovrP),prosp=keepOK&&!keepRaw;
-    const why=[expP?`예상 ${expP}위 → ${pos}위`:'',h2h?`팀메이트 맞대결 퀄리 ${h2h.q[0]}:${h2h.q[1]} · 레이스 ${h2h.r[0]}:${h2h.r[1]}`:'',h2h&&h2h.tp&&h2h.tp[1]>0?`팀 포인트의 ${Math.round(share*100)}%`:''].filter(Boolean).join(' · ');
+    const why=[expP?`전력 ${expP}위급 → ${pos}위`:'',h2h?`팀메이트 맞대결 퀄리 ${h2h.q[0]}:${h2h.q[1]} · 레이스 ${h2h.r[0]}:${h2h.r[1]}`:'',h2h&&h2h.tp&&h2h.tp[1]>0?`팀 포인트의 ${Math.round(share*100)}%`:''].filter(Boolean).join(' · ');
     const c=p.contract||{left:0,option:false,clause:false};
     const base={color:tm.color,short:tm.short,teamId:tm.id},curSal=c.sal||terms(tm).sal;
     const safe=(pos&&pos<=3)||(h2h&&h2h.tp&&h2h.tp[1]>0&&h2h.tp[0]/h2h.tp[1]>=.35);
@@ -4495,8 +4495,8 @@ function buildReact(R,x){
   else if(R.first&&R.skip&&R.skip.left>0)v=R.pos/R.field<=.3?pick([`월반하자마자 ${R.field}명 중 ${R.pos}위! 한 단계 건너뛴 게 정답이었어요.`,`한 단계를 건너뛰고도 ${R.pos}위. 이 무대도 이미 좁아 보여요.`]):pick([`한 단계 건너뛴 첫 시즌, ${R.field}명 중 ${R.pos}위. 강한 상대 사이에서 이 정도면 충분히 버텼어요.`,`월반 첫 시즌 ${R.pos}위. 나이도 경험도 한참 위인 상대들과 부딪히며 배우는 중이에요.`,`${R.pos}위라는 숫자보다, 어린 나이에 이 무대에서 한 시즌을 버텼다는 게 중요해요.`]);
   else if(R.first)v=`첫 시즌 ${R.field}명 중 ${R.pos}위. `+(R.pos/R.field<=.2?pick(['루키 시즌에 이 순위는 훌륭한 출발이에요.','데뷔 시즌부터 앞쪽에서 싸웠어요.']):R.pos/R.field<=.5?pick(['첫 시즌 치고 충분히 좋은 성적이에요.','적응하면서도 중위권 위를 지켰어요.']):R.pos/R.field<=.8?pick(['첫 시즌은 적응기예요. 초반만 지나면 페이스가 올라와요.','새 무대에 몸을 맞춘 시즌이에요. 진짜는 내년부터예요.']):'처음이라 쉽지 않았지만, 배운 게 많은 시즌이에요.');
   else if(R.pos<=3&&diff>=-2)v=pick([`${R.pos}위, 챔피언 경쟁까지 한 최고의 시즌이에요.`,`시즌 ${R.pos}위. 포디움 단골이 된 한 해였어요.`,`${R.pos}위로 정상 바로 아래까지 올라왔어요.`]);
-  else if(expP&&diff>=3)v=pick([`예상 ${expP}위 전력으로 ${R.pos}위, 기대 이상의 시즌이에요.`,`전력만 보면 ${expP}위였는데 ${R.pos}위까지 끌어올렸어요.`,`차와 실력 이상을 해낸 ${R.pos}위예요 (예상 ${expP}위).`]);
-  else if(expP&&diff<=-3)v=pick([`예상 ${expP}위 전력이었는데 ${R.pos}위, 아쉬움이 남는 시즌이에요.`,`가진 전력(예상 ${expP}위)보다 조금 덜 나온 ${R.pos}위예요.`,`${R.pos}위. 더 위에 설 수 있었던 시즌이라 아까워요 (예상 ${expP}위).`]);
+  else if(expP&&diff>=3)v=pick([`${expP}위급 전력으로 ${R.pos}위, 기대 이상의 시즌이에요.`,`전력만 보면 ${expP}위였는데 ${R.pos}위까지 끌어올렸어요.`,`차와 실력 이상을 해낸 ${R.pos}위예요 (${expP}위급 전력).`]);
+  else if(expP&&diff<=-3)v=pick([`${expP}위급 전력이었는데 ${R.pos}위, 아쉬움이 남는 시즌이에요.`,`${expP}위급 전력보다 조금 덜 나온 ${R.pos}위예요.`,`${R.pos}위. 더 위에 설 수 있었던 시즌이라 아까워요 (${expP}위급 전력).`]);
   else v=pick([`${R.pos}위, 가진 전력만큼 해낸 시즌이에요.`,`예상과 비슷한 ${R.pos}위. 제 몫을 했어요.`,`${R.field}명 중 ${R.pos}위, 계산대로 나온 시즌이에요.`]);
   if(R.titled&&R.lk==='WEC'&&R.crew)v=pick([`#${R.no} 크루 ${jo(R.crew,'과','와')} 함께 WEC 챔피언! 셋이 같이 든 타이틀이에요.`,`WEC 챔피언! 24시간을 나눠 달린 #${R.no} 크루 전원이 챔피언이에요.`])+(R.mk?` ${jo(R.team,'은','는')} 제조사 타이틀까지 가져갔어요.`:'');
   else if(R.mk&&R.pos)v+=` 팀은 제조사 타이틀을 따냈어요.`;
@@ -5262,7 +5262,7 @@ function offerTerms(x,pre=''){const clean=s=>String(s||'').replace(/ · 머신 [
   if(!x.years||!x.teamId){let t=esc(clean(x.sub));const L=x.lg&&LGD[x.lg];if(L&&t.startsWith(esc(L.n)))t=esc(L.n)+`<span class="ibtn" role="button" tabindex="0" data-sheet="lg_${x.lg}" aria-label="리그 설명">${ISVG}</span>`+t.slice(esc(L.n).length);return`<span>${pre}${t}</span>`}
   const extra=clean(x.sub).replace(x.termTxt||'','').split(' · ').map(s=>s.trim()).filter(s=>s&&!/^(상위팀|중위팀|하위팀)$/.test(s)&&!/년 남음$|년 계약$|^연봉 |옵션$|^탈출 조항/.test(s));
   return`<span style="word-break:keep-all">${pre}<b>${x.years}</b>년${x.kind==='stay'?' 남음':''}, <b>${won(x.sal).replace(/ 원$/,'')}</b>원, ${mHide()?(lastRk(x.teamId)?`<b>${lastRk(x.teamId)}</b>`:'새 팀'):`다음 머신 예상 <b>${mRank(x.teamId)}</b>위`}</span>
-    ${x.option||x.clause||extra.length?`<span class="oex">${[x.option?'+1년 옵션':'',x.clause?'탈출 조항 O':'',x.bid?`영입 경쟁 +${x.bid}%`:'',...extra].filter(Boolean).map(esc).join(' · ')}</span>`:''}`}
+    ${x.option||x.clause||extra.length?`<span class="oex">${[x.option?'+1년 옵션':'',x.clause?'탈출 조항 O':'',...extra].filter(Boolean).map(esc).join(' · ')}</span>`:''}`}
 // the three things worth knowing before signing
 function topNews(){const N=S.news;if(!N||!N.heads)return'';const out=[],nm=nextMajorYear();
   const p=S.p,inF1=p.series==='F1'&&p.role==='race';
@@ -5273,6 +5273,8 @@ function topNews(){const N=S.news;if(!N||!N.heads)return'';const out=[],nm=nextM
   const mr=mHide()?mSeen:mRank,myR=inF1&&p.team&&p.team.id?mr(p.team.id):99,
     want=[...new Set(offAll().filter(x=>x.kind==='f1'&&x.teamId&&!x.rbRoute&&!x.feRoute&&!/승격/.test(x.tag||'')&&(!inF1||x.teamId!==p.team.id)&&mr(x.teamId)<myR).map(x=>x.teamId))].sort((a,b)=>mr(a)-mr(b)).slice(0,2);
   if(want.length)out.push({t:`${jo(want.map(id=>teamDef(id).name).join('·'),'이','가')} 당신을 원해요!${want.length===1?(mHide()?(lastRk(want[0])?` ${lastRk(want[0])} 팀`:''):` 다음 머신 예상 ${mRank(want[0])}위`):''}`,c:'reg'});
+  // bidding war (makeOffers raised every paid offer): one line here instead of a chip on each card
+  {const bt=[...new Set(offAll().filter(x=>x.bid&&x.teamId).map(x=>x.teamId))];if(bt.length>=2)out.push({t:`${jo(bt.slice(0,3).map(id=>teamDef(id).name).join('·'),'이','가')} 영입 경쟁 중이에요. 몸값이 올랐어요.`,c:'reg'})}
   if(!inF1){// junior / other series: my world first, F1 only when it touches me
     if(nm-S.year===1&&!N.major)out.push({t:`${S.year} 시즌은 지금 규정의 마지막 해 · 대규정 변경은 ${nm}년부터`,c:''});
     (S.vacancies?[...new Set(S.vacancies)]:[]).map(id=>({t:teamDef(id),v:scv(id)})).filter(x=>x.v>=40).sort((a,b)=>b.v-a.v).slice(0,1)
@@ -6033,7 +6035,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.3-d16',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.3-d17',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
