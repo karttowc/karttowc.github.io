@@ -1247,8 +1247,12 @@ function newGame(o){
 // big regulation resets come every 3 or 4 years (random), announced in advance
 function nextMajorYear(){const MR=B.machine.major_regulation;
   // first_year (2026) is the rules the game starts with, so the first change comes after it. A value left behind the current year (opened in 2026 before the fix: stuck, no rule changes ever) is moved on
-  if(!S.nextMajor||S.nextMajor<S.year){let y=S.nextMajor||MR.first_year;while(y<=S.year-(S.nextMajor?1:0)||y<=MR.first_year)y+=ri(...MR.cycle_range);S.nextMajor=y}
+  if(S.nextMajor&&S.nextMajor<S.year&&S.nmNext>=S.year){S.nextMajor=S.nmNext;S.nmNext=null}
+  if(!S.nextMajor||S.nextMajor<S.year){S.nmNext=null;let y=S.nextMajor||MR.first_year;while(y<=S.year-(S.nextMajor?1:0)||y<=MR.first_year)y+=ri(...MR.cycle_range);S.nextMajor=y}
   return S.nextMajor}
+// the regulation era the coming season belongs to: in a change year the next change is rolled now (and kept) so the pill can show the era's last year
+function eraSpan(){const nm=nextMajorYear();if(nm===S.year){if(!S.nmNext)S.nmNext=nm+ri(...B.machine.major_regulation.cycle_range);return{a:S.year,b:S.nmNext-1}}return{a:eraStart(S.year),b:nm-1}}
+const eraLbl=()=>{const e=eraSpan();return`${e.a===S.year?'새 규정':'현재 규정'} ${e.a}~${e.b}`};
 /* 지금 규정 시대가 시작된 해(대규정 해). 없으면 첫 규정 해 */
 function eraStart(y){const MR=B.machine.major_regulation;return(S.majors||[]).filter(x=>x<=y).at(-1)??MR.first_year}
 /* 한 시대를 지배한 팀: 지난 시대에 내가 F1 타이틀을 딴 팀(마지막 것). 대규정 때 상위권 3~4번째 차로 내려감 */
@@ -1842,7 +1846,7 @@ function buildNotice(){
   if(p.rivalNote){L.unshift(p.rivalNote);p.rivalNote=null}
   S.notice={year:S.year,team:p.series==='F1'?teamDef(p.team.id).name:(p.team&&p.team.name)||'',sum,so,lines:L.slice(0,6)};
 }
-const briefHead=()=>{const y=nextMajorYear();return`<div class="row" style="align-items:center"><div class="eyebrow" style="margin:0">${S.year} 시즌 팀 브리핑</div><span class="chip" style="white-space:nowrap;font-size:12px">${y===S.year?'올해 대규정 변경':`다음 대규정 변경: ${y}`}</span></div>`};
+const briefHead=()=>{return`<div class="row" style="align-items:center"><div class="eyebrow" style="margin:0">${S.year} 시즌 팀 브리핑</div><span class="chip" style="white-space:nowrap;font-size:12px">${eraLbl()}</span></div>`};
 function teamBrief(id,offer){
   const t=teamDef(id),N=S.news,kt=K.teams.find(x=>x.id===id),rank=[...S.teams].sort((a,b)=>b.machine-a.machine).findIndex(x=>x.id===id)+1;
   const d=N&&N.delta?N.delta[id]:0,ci=N?N.cons.findIndex(c=>c.id===id):-1,MR=B.machine.major_regulation;
@@ -3900,7 +3904,7 @@ function feedRow(s,cls,off){const m=s.match(/^\[(루머|테스트)\]\s*/),t=m?s.
   const lg=T?(T.id?`<button type="button" class="fl" data-tbrief="${T.id}" aria-label="팀 정보">${T.lg}</button>`:`<span class="fl">${T.lg}</span>`):'<span class="fl"></span>';
   return`<div class="fi">${lg}<div class="${cls||''}">${m?`<span class="ftag">${m[1]}</span>`:''}${esc(t)}${o?' <span class="chip blue" style="font-size:11px;padding:1px 6px">제안</span>':''}</div></div>`}
 function feedList(rows,LIM=5){const h=newsMore?rows:rows.slice(0,LIM);return`<div class="pfeed">${h.join('')}</div>${rows.length>LIM?moreBtn(rows.length-LIM):''}`}
-const regPill=()=>{const nm=nextMajorYear(),N=S.news;return`<span class="chip gold" style="font-size:12px;white-space:nowrap">${N&&N.major&&N.year===S.year||nm<=S.year?'올해 대규정 변경':`다음 대규정 ${nm}`}</span>`};
+const regPill=()=>`<span class="chip gold" style="font-size:12px;white-space:nowrap">${eraLbl()}</span>`;
 const rkSegs=(tabs,cur)=>`<div class="segs">${tabs.map(([k,n])=>`<button type="button" data-padtab="${k}" aria-pressed="${cur===k}">${n}</button>`).join('')}</div>`;
 const rkRow=(i,lg,name,v,me,mid='')=>`<tr class="${me?'me':''}"><td class="num" style="width:24px">${i+1}</td><td>${lg}${esc(name)}</td>${mid}<td class="r num">${v}</td></tr>`;
 // F1: drivers · constructors · machine pecking order in one card
@@ -4583,7 +4587,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.3-d19',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.3-d20',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
