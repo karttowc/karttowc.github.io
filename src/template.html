@@ -1320,6 +1320,9 @@ function updateMachines(ev){
       ev.push(pick([`${c.name}, 겨울 동안 대규모 업그레이드… ${a.name} 추격`,`${jo(c.name,'이','가')} ${jo(a.name,'을','를')} 바짝 따라붙었어요.`,`선두 ${a.name}, ${c.name}의 추격에 우위가 거의 사라져`]))}
     else if(Math.random()<E.mix){const T=R.filter(t=>t.tier==='top'),mx=T[0].machine;T.forEach(t=>t.machine=r1(mx-(mx-t.machine)*.25));setCase({type:'mix'});
       ev.push(pick(['상위 팀 격차가 거의 사라졌어요. 혼전 시즌 예고','올해는 누가 이길지 몰라요. 상위 팀 머신이 거의 같아요.']))}}
+  // at most top_outsiders teams from outside the big four hold a top-four car (real F1 2010-2025: never two at once). The slowest extra outsider swaps with the fastest big team below
+  {const TO=B.machine.top_outsiders,HM=B.machine.home;if(TO!=null&&HM)for(let g=0;g<4;g++){const R=rankT(),out=R.filter(t=>t.tier==='top'&&HM[t.id]!=='top');if(out.length<=TO)break;
+    const big=R.find(t=>t.tier!=='top'&&HM[t.id]==='top');if(!big)break;swapT(out.at(-1),big)}}
   // a top team falling or a team breaking into the top four is a headline; mid <-> bottom stays a plain line
   const moves=[];
   S.teams.forEach(t=>{if(t.tier!==before[t.id]){
@@ -4615,7 +4618,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.3-d24',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.3-d25',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
