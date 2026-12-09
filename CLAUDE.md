@@ -41,6 +41,7 @@ data/avatars_win.json    같은 12명 트로피 포즈(두 팔 위, 빈손). 원
 data/helmets.json        헬멧 [0] 옆모습(사이트 아이콘용, tools/helmets.py) [1] 정면(게임 전체, tools/helmet_front.py, 원본 helmets_src/front_raw.png → front.png) → 읽지 말 것
 tools/build.py           template + data → index.html, build/game.js
 tools/test_render.js     모든 화면 렌더 스모크 테스트 ("render ok" 나오면 통과)
+tools/test_click.js      Playwright로 주요 버튼(새 커리어·이어하기·탭·패독 알약·리그·팀 정보·ⓘ 시트·설정)을 실제로 누름 ("click ok", 몇 초. INDEX=경로로 다른 빌드)
 tools/test_balance.js    300커리어 시뮬 (약 100초). 마지막 줄: F1 debut / champ1+ / champ5+. BOT=real 이면 실제 플레이어 봇
 tools/career_dump.js     실제 플레이어 봇 300커리어 기록 → tools/baseline_real300.json (공개 전 기준값)
 tools/career_report.py   위 기록 요약
@@ -65,7 +66,7 @@ index.html               빌드 결과물 (커밋한다. main에서는 이게 �
 
 수정 후 항상:
 ```
-python3 tools/build.py && node --check build/game.js && node tools/test_render.js
+python3 tools/build.py && node --check build/game.js && node tools/test_render.js && node tools/test_click.js
 ```
 밸런스에 영향 있는 변경이면 `node tools/test_balance.js`를 **기본 봇 3번(데뷔율) + `BOT=real` 3번(월챔)** 병렬로 돌려 평균을 보고, 결과를 본 뒤 커밋한다.
 템플릿의 `__BALANCE__ __SKIN__ __TROPHY__ __SLOGO__ __AVATAR__ __AVWIN__ __HELMETS__` 자리는 빌드가 채운다.
