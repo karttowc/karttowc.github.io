@@ -66,6 +66,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
 .row > *{min-width:0}
 .kv{display:flex;flex-direction:column;gap:12px}
+.c3{display:flex;gap:8px}.c3>div{flex:1;background:var(--surface-2);border-radius:12px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:2px}.c3>div>span{font-size:12px;color:var(--muted)}.c3 b{font-size:22px;font-variant-numeric:tabular-nums}.c3 small{font-size:13px;font-weight:500;margin-left:1px}
 .kv .row > span:first-child{color:var(--muted)}
 .kv .row > span:last-child{font-weight:500;text-align:right}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -3332,16 +3333,16 @@ function teamBrief(id,offer){
   const drivers=S.f1.filter(x=>x.team===id);
   const weakest=null,open=(S.vacancies||[]).filter(x=>x===id).length;
   const news=N?[...nLines(N).filter(x=>x.includes(t.name)),...N.heads.filter(h=>h.t.includes(t.name)).map(h=>h.t)]:[];
+  const c3=[3,2,1].map(k=>{const y=S.year-k,r=conRk(id,y),pt=y===(N&&N.prevYear)&&ci>=0?N.cons[ci].pts:null;return{y,r,pt}}).filter(x=>x.r);
+  const mj=nextMajor===S.year?'올해 대규정':`대규정 ${nextMajor}`;
   return`<div class="row" style="justify-content:flex-start;gap:12px">${bigLogo(id)}
-    <div><h3 class="h2" style="font-size:24px">${esc(t.name)}</h3><span class="muted" style="font-size:14px">${mHide()?'':TIER_LBL[t.tier]+' · '}${esc(kt?kt.engine:'')} 엔진</span></div></div>
-    <div class="kv">
-      ${mHide()?[3,2].map(k=>({y:S.year-k,r:conRk(id,S.year-k)})).filter(x=>x.r).map(x=>`<div class="row"><span>${x.y} 컨스트럭터</span><span class="num">${x.r}위</span></div>`).join(''):''}
-      ${ci>=0?`<div class="row"><span>${N.prevYear} 컨스트럭터</span><span class="num">${ci+1}위 · ${N.cons[ci].pts}점</span></div>`:''}
-      ${mHide()?`<div class="row"><span>${S.year} 머신</span><span class="num">계약 뒤 비시즌 테스트에서 공개</span></div>`
-      :`<div class="row"><span>${S.year} 예상 순위</span><span class="num"><b style="font-size:18px">${rank}</b>위 ${d?`<span class="${d>0?'up':'down'}">${d>0?'머신 향상':'머신 후퇴'}</span>`:''}</span></div>`}
-      <div class="row"><span>다음 대규정</span><span class="num">${nextMajor===S.year?'올해 시행':nextMajor+'년'}</span></div>
+    <div style="flex:1"><h3 class="h2" style="font-size:24px">${esc(t.name)}</h3><span class="muted" style="font-size:14px">${mHide()?'':TIER_LBL[t.tier]+' · '}${esc(kt?kt.engine:'')} 엔진</span></div>
+    <span class="chip" style="align-self:flex-start;white-space:nowrap">${mj}</span></div>
+    ${c3.length?`<div class="kv"><h3 class="h3">최근 ${c3.length}시즌 팀 순위</h3><div class="c3">${c3.map(x=>`<div><span>${x.y}</span><b>${x.r}<small>위</small></b>${x.pt!=null?`<span>${x.pt}점</span>`:''}</div>`).join('')}</div></div>`:''}
+    ${!mHide()||offer&&offer.termTxt?`<div class="kv">
+      ${mHide()?'':`<div class="row"><span>${S.year} 예상 순위</span><span class="num"><b style="font-size:18px">${rank}</b>위 ${d?`<span class="${d>0?'up':'down'}">${d>0?'머신 향상':'머신 후퇴'}</span>`:''}</span></div>`}
       ${offer&&offer.termTxt?`<div class="row"><span>계약 조건</span><span>${esc(offer.termTxt)}</span></div>`:''}
-    </div>
+    </div>`:''}
     <div class="kv"><h3 class="h3">드라이버 라인업</h3>${[...drivers.map(x=>`<div class="row"><span>${esc(x.name)}${x===weakest?' <span class="chip red" style="font-size:12px">내가 대체할 자리</span>':''}</span><span class="num">OVR ${ovrOf(x.stats)} · ${x.age}세</span></div>`),...Array.from({length:open},()=>`<div class="row"><span class="tg">공석 · 이적 시장에서 채워져요</span><span></span></div>`)].join('')||'<p class="muted" style="margin:0">정보 없음</p>'}</div>
     ${news.length?`<div class="kv"><h3 class="h3">관련 소식</h3><div class="newslist">${news.map(x=>`<div class="${tone(x,{team:t.name})}">${withLogos(esc(x))}</div>`).join('')}</div></div>`:''}
     <p class="muted" style="margin:0;font-size:13px">${mHide()?'정확한 머신은 계약 뒤 비시즌 테스트에서 나와요. 루머는 틀릴 수 있어요.':'예상 머신은 비시즌 테스트 기준이고, 루머는 틀릴 수 있어요.'}</p>`;
@@ -6059,7 +6060,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.3-d9',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.3-d10',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
