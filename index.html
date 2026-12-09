@@ -3086,12 +3086,12 @@ function finishSeason(){
   if(S.huntF1){const t=S.teams.find(x=>x.id===S.huntF1.id);if(t)t.machine=r1(t.machine+S.huntF1.d);S.huntF1=null}
   const prevM={};S.teams.forEach(t=>prevM[t.id]=t.machine);
   teamLead(rec,ev);
-  const tierLines=[],tierMoves=updateMachines(tierLines),reb=S.year===(S.majors||[]).at(-1)?rebrandTeams(ev):null;ev.push(...tierLines);updateAltMachines(ev);Object.keys(ALT_DRV).forEach(altRoster);
+  const tierLines=[],tierMoves=updateMachines(tierLines),reb=S.year===(S.majors||[]).at(-1)?rebrandTeams(ev):null;updateAltMachines(ev);Object.keys(ALT_DRV).forEach(altRoster);
   if(p.series==='F1'&&p.role==='race')p.noSeat=0;else if(p.age>=24)p.noSeat++;
   if(p.series==='F1'&&p.role==='race'&&p.contract)p.contract.left=Math.max(0,p.contract.left-1);
   S.offers=makeOffers(pos,fieldN,h2h);
   if(S.lead)S.offers.forEach(x=>{if(['stay','option','resign'].includes(x.kind)&&x.teamId===S.lead.id)x.sub+=` · 팀의 중심 ${S.lead.n}년째`});
-  S.news=buildNews(tierLines,prevM);S.news.moves=tierMoves;if(reb){S.news.heads.splice(2,0,{t:reb.h,c:'gold'});S.news.reb=reb}
+  S.news=buildNews(tierLines,prevM);S.news.moves=tierMoves;S.news.rum=tierRumors(tierMoves,tierLines);if(reb){S.news.heads.splice(2,0,{t:reb.h,c:'gold'});S.news.reb=reb}
   buildNotice();
   S.react=buildReact(rec,{inc:Z.incidents||[],gacha:Z.gacha||null,monacoWin:p.series==='F1'&&me.fp[7]===1,wetN,wetPod,prevCons:prevSum&&prevSum.cons,gap:pos>1&&p.role==='race'?st[0].pts-me.pts:null,champ:st[0]&&st[0].name,injured:ev.some(x=>x.includes('결장')),...(()=>{const f=me.fp.map(v=>v===99?fieldN:v).filter(v=>v>0);if(f.length<8)return{};const h=Math.floor(f.length/2),av=a=>Math.round(a.reduce((x,y)=>x+y,0)/a.length);return{h1:av(f.slice(0,h)),h2:av(f.slice(h))}})(),dnfAvg:(()=>{const f=me.fp.filter(x=>x&&x<99);return f.length?Math.round(f.reduce((a,b)=>a+b,0)/f.length):null})()});
   logSeason(rec);S.logPre=null;S.logPick=null;
@@ -3331,13 +3331,13 @@ function teamBrief(id,offer){
   const nextMajor=nextMajorYear();
   const drivers=S.f1.filter(x=>x.team===id);
   const weakest=null,open=(S.vacancies||[]).filter(x=>x===id).length;
-  const news=N?[...N.lines.filter(x=>x.includes(t.name)),...N.heads.filter(h=>h.t.includes(t.name)).map(h=>h.t)]:[];
+  const news=N?[...nLines(N).filter(x=>x.includes(t.name)),...N.heads.filter(h=>h.t.includes(t.name)).map(h=>h.t)]:[];
   return`<div class="row" style="justify-content:flex-start;gap:12px">${bigLogo(id)}
-    <div><h3 class="h2" style="font-size:24px">${esc(t.name)}</h3><span class="muted" style="font-size:14px">${TIER_LBL[t.tier]} · ${esc(kt?kt.engine:'')} 엔진</span></div></div>
+    <div><h3 class="h2" style="font-size:24px">${esc(t.name)}</h3><span class="muted" style="font-size:14px">${mHide()?'':TIER_LBL[t.tier]+' · '}${esc(kt?kt.engine:'')} 엔진</span></div></div>
     <div class="kv">
       ${mHide()?[3,2].map(k=>({y:S.year-k,r:conRk(id,S.year-k)})).filter(x=>x.r).map(x=>`<div class="row"><span>${x.y} 컨스트럭터</span><span class="num">${x.r}위</span></div>`).join(''):''}
       ${ci>=0?`<div class="row"><span>${N.prevYear} 컨스트럭터</span><span class="num">${ci+1}위 · ${N.cons[ci].pts}점</span></div>`:''}
-      ${mHide()?`<div class="row"><span>${S.year} 예상</span><span class="num"><b>${TIER_LBL[t.tier]}</b> 수준</span></div>`
+      ${mHide()?`<div class="row"><span>${S.year} 머신</span><span class="num">계약 뒤 비시즌 테스트에서 공개</span></div>`
       :`<div class="row"><span>${S.year} 예상 순위</span><span class="num"><b style="font-size:18px">${rank}</b>위 ${d?`<span class="${d>0?'up':'down'}">${d>0?'머신 향상':'머신 후퇴'}</span>`:''}</span></div>`}
       <div class="row"><span>다음 대규정</span><span class="num">${nextMajor===S.year?'올해 시행':nextMajor+'년'}</span></div>
       ${offer&&offer.termTxt?`<div class="row"><span>계약 조건</span><span>${esc(offer.termTxt)}</span></div>`:''}
@@ -5267,17 +5267,27 @@ const mRank=id=>[...S.teams].sort((a,b)=>b.machine-a.machine).findIndex(x=>x.id=
 // before signing (result/offers) the next F1 car's exact speed stays hidden (v1.10.3-d3): a driver reads the band (tier) and the team's recent
 // constructor finishes, then preseason testing shows the real number. mSeen = what that reading says (lower looks faster), also used by the test bots
 const mHide=()=>S.phase==='result'||S.phase==='offers';
+// before signing (v1.10.3-d9) even the tier (top/mid/bottom) of next year's car is unknown: tier moves are rumors, wrong now and then (rumor_lie),
+// and lines naming a team (pecking-order cases) wait for preseason testing; lines naming no team (rule change, close season) stay
+const RUM_UP=[n=>`[루머] ${n}, 신차가 기대 이상이라 한 단계 올라설 거라는 소문`,n=>`[루머] ${n} 공장 분위기가 심상치 않대요. 순위가 오를 거라는 얘기가 돌아요`],
+  RUM_DN=[n=>`[루머] ${n} 신차가 기대에 못 미친다는 소문`,n=>`[루머] ${n}, 내년엔 한 단계 밀려날 수 있다는 얘기가 돌아요`];
+function tierRumors(M,lines){const lie=B.machine.rumor_lie??.2,bt=t=>(M.find(m=>m.id===t.id)||{from:t.tier}).from,used=new Set(),mv=[];
+  (M||[]).forEach(m=>{const up=['bottom','mid','top'].indexOf(m.to)>['bottom','mid','top'].indexOf(m.from);let id=m.id;
+    if(Math.random()<lie){const c=S.teams.filter(t=>t.id!==m.id&&!used.has(t.id)&&bt(t)===m.from);if(c.length)id=pick(c).id}
+    used.add(id);mv.push({id,up,from:m.from})});
+  const named=l=>S.teams.some(t=>l.includes(t.name));
+  return{lines:[...(lines||[]).filter(l=>!named(l)),...mv.map(m=>pick(m.up?RUM_UP:RUM_DN)(teamDef(m.id).name))],moves:mv}}
+const nLines=N=>mHide()&&N.rum?N.rum.lines:N.lines||[];
 const conHistOf=y=>(S.conHist&&S.conHist[y])||(S.news&&S.news.prevYear===y&&S.news.cons?S.news.cons.map(c=>c.id):null);
 const conRk=(id,y)=>{const L=conHistOf(y),i=L?L.indexOf(id):-1;return i>=0?i+1:null};
 const conTrend=id=>{const r=[3,2,1].map(k=>conRk(id,S.year-k)).filter(x=>x!=null);return r.length?`컨스트럭터 ${r.join('→')}위`:''};
 // band first, then last season's constructor finish (v1.10.3-d8: was a weighted 3-season mix nobody could read off the screen)
-const mSeen=id=>{const t=teamDef(id),b={top:0,mid:1,bottom:2}[t&&t.tier]??1;return b*20+(conRk(id,S.year-1)??11)};
+const mSeen=id=>conRk(id,S.year-1)??11;// last season's constructor finish: all a driver can read before signing (v1.10.3-d9: tier band dropped too)
 const lastRk=id=>{const r=conRk(id,S.year-1);return r?`작년 ${r}위`:''};
-const bandTxt=id=>{const t=teamDef(id);return t?TIER_LBL[t.tier]+' 예상':''};
 function offerTerms(x,pre=''){const clean=s=>String(s||'').replace(/ · 머신 [\d.]+/g,'');
   if(!x.years||!x.teamId){let t=esc(clean(x.sub));const L=x.lg&&LGD[x.lg];if(L&&t.startsWith(esc(L.n)))t=esc(L.n)+`<span class="ibtn" role="button" tabindex="0" data-sheet="lg_${x.lg}" aria-label="리그 설명">${ISVG}</span>`+t.slice(esc(L.n).length);return`<span>${pre}${t}</span>`}
   const extra=clean(x.sub).replace(x.termTxt||'','').split(' · ').map(s=>s.trim()).filter(s=>s&&!/^(상위팀|중위팀|하위팀)$/.test(s)&&!/년 남음$|년 계약$|^연봉 |옵션$|^탈출 조항/.test(s));
-  return`<span style="word-break:keep-all">${pre}<b>${x.years}</b>년${x.kind==='stay'?' 남음':''}, <b>${won(x.sal).replace(/ 원$/,'')}</b>원, ${mHide()?`<b>${bandTxt(x.teamId)}</b>${lastRk(x.teamId)?' · '+lastRk(x.teamId):''}`:`다음 머신 예상 <b>${mRank(x.teamId)}</b>위`}</span>
+  return`<span style="word-break:keep-all">${pre}<b>${x.years}</b>년${x.kind==='stay'?' 남음':''}, <b>${won(x.sal).replace(/ 원$/,'')}</b>원, ${mHide()?(lastRk(x.teamId)?`<b>${lastRk(x.teamId)}</b>`:'새 팀'):`다음 머신 예상 <b>${mRank(x.teamId)}</b>위`}</span>
     ${x.option||x.clause||extra.length?`<span class="oex">${[x.option?'+1년 옵션':'',x.clause?'탈출 조항 O':'',x.bid?`영입 경쟁 +${x.bid}%`:'',...extra].filter(Boolean).map(esc).join(' · ')}</span>`:''}`}
 // the three things worth knowing before signing
 function topNews(){const N=S.news;if(!N||!N.heads)return'';const out=[],nm=nextMajorYear();
@@ -5288,7 +5298,7 @@ function topNews(){const N=S.news;if(!N||!N.heads)return'';const out=[],nm=nextM
   // a faster team (expected machine rank ahead of mine) wants me for a race seat; before F1, any race seat
   const mr=mHide()?mSeen:mRank,myR=inF1&&p.team&&p.team.id?mr(p.team.id):99,
     want=[...new Set(offAll().filter(x=>x.kind==='f1'&&x.teamId&&!x.rbRoute&&!x.feRoute&&!/승격/.test(x.tag||'')&&(!inF1||x.teamId!==p.team.id)&&mr(x.teamId)<myR).map(x=>x.teamId))].sort((a,b)=>mr(a)-mr(b)).slice(0,2);
-  if(want.length)out.push({t:`${jo(want.map(id=>teamDef(id).name).join('·'),'이','가')} 당신을 원해요!${want.length===1?(mHide()?` ${bandTxt(want[0])}`:` 다음 머신 예상 ${mRank(want[0])}위`):''}`,c:'reg'});
+  if(want.length)out.push({t:`${jo(want.map(id=>teamDef(id).name).join('·'),'이','가')} 당신을 원해요!${want.length===1?(mHide()?(lastRk(want[0])?` ${lastRk(want[0])} 팀`:''):` 다음 머신 예상 ${mRank(want[0])}위`):''}`,c:'reg'});
   if(!inF1){// junior / other series: my world first, F1 only when it touches me
     if(nm-S.year===1&&!N.major)out.push({t:`${S.year} 시즌은 지금 규정의 마지막 해 · 대규정 변경은 ${nm}년부터`,c:''});
     (S.vacancies?[...new Set(S.vacancies)]:[]).map(id=>({t:teamDef(id),v:scv(id)})).filter(x=>x.v>=40).sort((a,b)=>b.v-a.v).slice(0,1)
@@ -5305,9 +5315,9 @@ function topNews(){const N=S.news;if(!N||!N.heads)return'';const out=[],nm=nextM
   const own=S.p.series==='F1'&&S.p.team&&S.p.team.id?teamDef(S.p.team.id).name:null;
   // my own car: always on a rule-change year, otherwise when its expected rank moved
   {const id=p.team&&p.team.id,r=id&&mRank(id),r0=id&&N.prevRank&&N.prevRank[id];
-    if(mHide()){if(r0&&N.major)out.push({t:`${own}, 새 규정 머신 ${bandTxt(id)}`,c:'',own:1})}
+    if(mHide()){}
     else if(r0&&(N.major||r!==r0))out.push({t:`${own}, ${N.major?'새 규정 ':''}머신 예상 ${r}위 (작년 ${r0}위)`,c:r<r0?'tg':r>r0?'tb':'',own:1})}
-  const ownL=out.some(x=>x.own),lines=[...(N.lines||[])].filter(l=>!/대규정/.test(l)&&!(ownL&&own&&l.includes(own))).sort((a,b)=>(own&&b.includes(own))-(own&&a.includes(own)));
+  const ownL=out.some(x=>x.own),lines=[...nLines(N)].filter(l=>!/대규정/.test(l)&&!(ownL&&own&&l.includes(own))).sort((a,b)=>(own&&b.includes(own))-(own&&a.includes(own)));
   lines.slice(0,2).forEach(l=>out.push({t:l,c:tone(l)}));
   N.heads.filter(h=>!/챔피언|대규정|다음 대규정|\[루머\].*영입 검토/.test(h.t)).slice(0,3).forEach(h=>out.push({t:h.t,c:tone(h.t)}));
   return`<div class="topnews"><div class="tnh"><b>이번 이적 시장 주요 소식</b><button type="button" data-sheet="${myLg()==='f1'?'news':'altnews_'+myLg()}">판도 전체 ›</button></div>
@@ -6049,7 +6059,7 @@ const NOTES=[
  {v:'1.1.0',d:'2026.11.3',t:'F2 챔피언 F1 영입',items:['F2 챔피언인데 F1 제안이 하나도 없으면, 하위 팀이 약한 드라이버를 빼고 시트를 주기도 합니다(50%)']},
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
-const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.3-d8',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',LOG_V2=true,LOG_VER='1.10.3-d9',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
@@ -6382,6 +6392,10 @@ const TP_SH={mercedes:'볼프',redbull:'메키스',ferrari:'바쇠르',mclaren:'
 const NEWS_SRC=['F1 데일리','패독 인사이드','그리드 리포트','피트레인 뉴스','레이스 위크'];
 // the F1 pecking order in the press: a top team falling, a team breaking into the top four, or my own team moving
 function tierArticle(){const N=S.news,M=N&&N.moves;if(!M||!M.length)return[];
+  if(N.rum){const p=S.p,my=p.series==='F1'&&p.team?p.team.id:null,RM=N.rum.moves,m=RM.find(x=>x.id===my)||RM.find(x=>x.from==='top'&&!x.up)||RM.find(x=>x.up&&x.from==='mid')||null;if(!m)return[];
+    const t=teamDef(m.id).name,src=pick(NEWS_SRC),me=m.id===my?(m.up?` 소속 드라이버 ${p.name}에게는 반가운 얘기다.`:` 소속 드라이버 ${p.name}에게도 신경 쓰이는 얘기다.`):'';
+    return[{src,t:`[F1] ${t}, ${m.up?'내년엔 올라선다?':'내년엔 흔들린다?'}`,b:m.up?`${t} 공장에서 들려오는 신차 소식이 심상치 않다. ${N.major?'새 규정을 잘 읽었다':'겨울 개발이 잘 풀렸다'}는 얘기가 돈다. 확인은 비시즌 테스트에서나 가능하다.${me}`
+      :`${N.year} 시즌을 앞두고 ${t} 공장에서 들려오는 소식이 좋지 않다. 신차가 기대에 못 미친다는 얘기가 돈다. 확인은 비시즌 테스트에서나 가능하다.${me}`}]}
   const p=S.p,my=p.series==='F1'&&p.team?p.team.id:null,mine=M.find(m=>m.id===my),big=M.filter(m=>m.to==='top'||m.from==='top');
   if(!big.length&&!mine)return[];
   const nm=m=>teamDef(m.id).name,dn=m=>['bottom','mid','top'].indexOf(m.to)<['bottom','mid','top'].indexOf(m.from),src=pick(NEWS_SRC),n=p.name;
@@ -6616,14 +6630,14 @@ function newsBody(N){const LIM=4;
   return`<div class="newslist">${h.map(h=>`<div class="${tone(h.t)}">${withLogos(esc(h.t))}</div>`).join('')}</div>`+(N.heads.length>LIM?moreBtn(N.heads.length-LIM):'')}
 function moreBtn(n){return`<button class="btn ghost" type="button" data-nmore="1" style="padding:10px;font-size:14px">${newsMore?'접기':`더보기 (${n}개 더)`}</button>`}
 function teamGroups(N){
-  const all=[...N.lines,...N.heads.map(h=>h.t)],offered=new Set(offAll().map(o=>o.teamId).filter(Boolean));
+  const all=[...nLines(N),...N.heads.map(h=>h.t)],offered=new Set(offAll().map(o=>o.teamId).filter(Boolean));
   return S.teams.map(t=>({t,items:all.filter(x=>x.includes(t.name))})).filter(g=>g.items.length)
     .sort((a,b)=>(offered.has(b.t.id)-offered.has(a.t.id))||(mHide()?mSeen(a.t.id)-mSeen(b.t.id):b.t.machine-a.t.machine));}
 function newsByTeam(N,groups){
   const offered=new Set(offAll().map(o=>o.teamId).filter(Boolean));groups=groups||teamGroups(N);
   if(!groups.length)return'<p class="muted" style="margin:0">올해는 팀 소식이 없어요.</p>';
   return groups.map(({t,items})=>{const d=N.delta?N.delta[t.id]:0;
-    return`<div class="tgroup"><button class="thead" type="button" data-tbrief="${t.id}">${bigLogo(t.id,40)}<span class="body"><b>${esc(t.name)}${offered.has(t.id)?' <span class="chip blue" style="font-size:12px">제안 도착</span>':''}</b><span>${mHide()?`${bandTxt(t.id)}${conTrend(t.id)?' · '+conTrend(t.id):''}`:`${TIER_LBL[t.tier]} · 예상 머신 ${t.machine}${d?` <span class="${d>0?'up':'down'}">${d>0?'+':''}${d}</span>`:''}`}</span></span><span class="muted">›</span></button>
+    return`<div class="tgroup"><button class="thead" type="button" data-tbrief="${t.id}">${bigLogo(t.id,40)}<span class="body"><b>${esc(t.name)}${offered.has(t.id)?' <span class="chip blue" style="font-size:12px">제안 도착</span>':''}</b><span>${mHide()?`${conTrend(t.id)||'첫 시즌'}`:`${TIER_LBL[t.tier]} · 예상 머신 ${t.machine}${d?` <span class="${d>0?'up':'down'}">${d>0?'+':''}${d}</span>`:''}`}</span></span><span class="muted">›</span></button>
       <div class="newslist">${items.map(x=>`<div class="${tone(x,{team:t.name})}">${withLogos(esc(x))}</div>`).join('')}</div></div>`}).join('');
 }
 const STAT_INFO={
@@ -6815,11 +6829,11 @@ function sheetView(){
       <div class="segs"><button type="button" data-ntab="all" aria-pressed="${newsTab==='all'}">전체</button><button type="button" data-ntab="team" aria-pressed="${newsTab==='team'}">팀별</button></div>
       ${newsBody(N)}
       <h3 class="h3">${N.prevYear} 컨스트럭터 순위</h3>
-      <table class="tbl"><tbody>${N.cons.map((c,i)=>`<tr><td class="num" style="width:24px">${i+1}</td><td>${logo(c.id,24)}${esc(c.name)}</td><td class="r num">${c.pts}</td></tr>`).join('')}</tbody></table>
-      <h3 class="h3">${N.year} ${hd?'체급 예상':'예상 머신 판도'}</h3>
-      ${N.lines.length?`<div class="newslist">${N.lines.map(l=>`<div class="${tone(l)}">${withLogos(esc(l))}</div>`).join('')}</div>`:''}
-      ${hd?`<table class="tbl"><tbody>${ts.map(x=>`<tr><td>${logo(x.id,24)}${esc(x.name)}</td><td class="muted">${TIER_LBL[x.tier]}</td><td class="r muted" style="font-size:13px">${conTrend(x.id).replace('컨스트럭터 ','')}</td></tr>`).join('')}</tbody></table>
-      <p class="muted" style="margin:0;font-size:13px">오른쪽은 최근 컨스트럭터 순위예요. 체급 안에서는 작년 순위 순이에요. 정확한 머신은 계약 뒤 비시즌 테스트에서 나와요. 루머는 틀릴 수 있어요.</p>`
+      ${hd?`<table class="tbl"><tbody><tr class="muted" style="font-size:12px"><td></td><td>팀</td><td class="r">${S.year-3}·${S.year-2}</td><td class="r">점수</td></tr>${N.cons.map((c,i)=>`<tr><td class="num" style="width:24px">${i+1}</td><td>${logo(c.id,24)}${esc(c.name)}</td><td class="r muted num" style="font-size:13px">${[3,2].map(k=>conRk(c.id,S.year-k)??'–').join(' · ')}</td><td class="r num">${c.pts}</td></tr>`).join('')}</tbody></table>`
+      :`<table class="tbl"><tbody>${N.cons.map((c,i)=>`<tr><td class="num" style="width:24px">${i+1}</td><td>${logo(c.id,24)}${esc(c.name)}</td><td class="r num">${c.pts}</td></tr>`).join('')}</tbody></table>`}
+      <h3 class="h3">${N.year} ${hd?'시즌 전망':'예상 머신 판도'}</h3>
+      ${nLines(N).length?`<div class="newslist">${nLines(N).map(l=>`<div class="${tone(l)}">${withLogos(esc(l))}</div>`).join('')}</div>`:''}
+      ${hd?`<p class="muted" style="margin:0;font-size:13px">${nLines(N).length?'':'아직 새 시즌 소식이 없어요. '}다음 시즌 머신은 계약 뒤 비시즌 테스트에서 나와요. 위 표의 최근 순위와 소문을 보고 판단하세요. 루머는 틀릴 수 있어요.</p>`
       :`<table class="tbl"><tbody>${ts.map((x,i)=>`<tr><td class="num" style="width:24px">${i+1}</td><td>${logo(x.id,24)}${esc(x.name)}</td><td class="muted">${TIER_LBL[x.tier]}</td><td class="r num">${x.machine}</td></tr>`).join('')}</tbody></table>
       <p class="muted" style="margin:0;font-size:13px">루머는 틀릴 수 있어요. 예상 머신 판도는 비시즌 테스트 기준이에요.</p>`}
       <button class="btn" type="button" id="closeSheet">닫기</button></section></div>`}
