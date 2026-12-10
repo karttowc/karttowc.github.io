@@ -390,6 +390,8 @@
   "f1_comeback": {"note": "F1을 떠난 실제 선수(대기 명단 S.bench)가 상위 팀이 아닌 빈 시트로 복귀. 시즌당 1명, 떠난 지 years년 안, max_age 이하, 시트 기준 -below 이상, F2 후보보다 OVR이 같거나 높을 때 chance", "chance": 0.5, "years": 3, "max_age": 32, "below": 2},
   "old_seat_from": 40,
   "old_seat_per_year": 5,
+  "old_offer_from": 35,
+  "gen_swap": {"note": "세대교체(v1.10.5-d2): from세 이상 F1 레이스 드라이버는 재계약·옵션 때 드라이버 순위 pos위 안이거나 팀 포인트 share 이상이 아니면 base+(나이-from)*per_year 확률로 팀이 젊은 드라이버를 택함(팀 레전드는 한 번 봐줌). 다른 팀 제안의 나이 벌점(old_seat_per_year)은 old_offer_from세부터", "from": 35, "base": 0.2, "per_year": 0.15, "pos": 3, "share": 0.6},
   "rookie_adapt": 3,
   "first_kart_easy": 5,
   "team_lead": {"from": 2, "base": 0.6, "per_year": 0.2, "max": 1.2},
