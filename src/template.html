@@ -4284,13 +4284,14 @@ function retiredView(){
     <div class="grid2" style="grid-template-columns:1fr 1fr">${DL?'<button class="btn ghost" type="button" id="saveImg">이미지 저장</button>':''}<button class="btn ghost" type="button" id="shareBtn"${DL?'':' style="grid-column:1/-1"'}>공유하기</button></div>
     <button class="btn ghost" type="button" id="replayCer">은퇴식 보기</button>
   </section>${recordsBody()}`;
-  return`<header class="top"><h1>커리어 결산</h1><button class="iconbtn" type="button" id="toTitle">홈으로</button></header>${flagged(p)?`<section class="card"><p style="margin:0;line-height:1.6">${TAMP_MSG}</p>${TAMP_FB}</section>`:''}${similarCard(true)}${closestCard()}${rivalCard()}<section class="card"><div class="row"><span class="muted">통산 수익</span><b class="num" style="font-size:20px">${won(p.earn||0)}</b></div></section>
+  return`<header class="top"><h1>커리어 결산</h1><button class="iconbtn" type="button" id="toTitle">홈으로</button></header>${flagged(p)?`<section class="card"><p style="margin:0;line-height:1.6">${TAMP_MSG}</p>${TAMP_FB}</section>`:''}${similarCard(true)}
   <section class="card"><img class="cardimg" id="cardImg" alt="${esc(p.name)}의 커리어 카드">
     ${DL?'':'<p class="muted" style="margin:0;font-size:13px">이미지를 길게 눌러 저장할 수도 있어요.</p>'}
     <div class="grid2" style="grid-template-columns:1fr 1fr">${DL?'<button class="btn ghost" type="button" id="saveImg">이미지 저장</button>':''}<button class="btn ghost" type="button" id="shareBtn"${DL?'':' style="grid-column:1/-1"'}>공유하기</button></div>
     <button class="btn" type="button" id="newCareer">한 번 더 하기</button>
     <div class="grid2" style="grid-template-columns:1fr 1fr"><button class="btn ghost" type="button" id="tHof">랭킹</button><button class="btn ghost" type="button" id="replayCer">은퇴식 보기</button></div>
   </section>
+  ${closestCard()}${rivalCard()}<section class="card"><div class="row"><span class="muted">통산 수익</span><b class="num" style="font-size:20px">${won(p.earn||0)}</b></div></section>
   <section class="card"><div class="row"><span class="muted">하면서 아쉬웠던 점이 있었나요?</span></div><button class="btn ghost" type="button" id="fbOpen">의견 보내기</button><p style="text-align:center;margin:0"><button class="dlink" type="button" data-sheet="fuel">개발자 연료 넣어주기 ⛽ ›</button></p></section>
   ${recordsBody()}`;
 }
