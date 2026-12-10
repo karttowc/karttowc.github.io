@@ -783,7 +783,7 @@ html,body{margin:0}
 .duel svg{display:block;width:100%;height:auto;touch-action:pan-y}
 .duel .dl{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:4px}.duel .dl i{width:14px;height:3px;border-radius:2px;flex:none}.duel .dl span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.duel .dl em{font-style:normal;color:var(--muted);font-family:var(--num);font-size:13px}
 .rvbars{margin-top:10px;display:grid;gap:5px}.rvbars div{display:grid;grid-template-columns:38px 1fr 40px;align-items:center;gap:8px;font-size:12px;color:var(--muted);font-family:var(--num)}
-.rvbars p{margin:0;display:flex;height:8px;gap:2px}.rvbars p i{display:block;height:100%;border-radius:2px}.rvbars p i:first-child{background:#3182F6}.rvbars p i:last-child{background:#E07A2E}.rvbars b{color:var(--fg);font-weight:500;text-align:right}.rvbars .rvk{display:flex;gap:14px;font-family:var(--body)}.rvk span{display:flex;align-items:center;gap:6px}.rvk i{width:12px;height:3px;border-radius:2px}
+.rvbars p{margin:0;display:flex;height:8px;gap:2px}.rvbars p i{display:block;height:100%;border-radius:2px}.rvbars p i:first-child{background:#3182F6}.rvbars p i:last-child{background:#E07A2E}.rvbars b{color:var(--fg);font-weight:500;text-align:right}.rvbars small{grid-column:2/4;margin-top:-3px;font-size:11px;font-family:var(--body)}.rvbars .rvk{display:flex;gap:14px;font-family:var(--body)}.rvk span{display:flex;align-items:center;gap:6px}.rvk i{width:12px;height:3px;border-radius:2px}
 .sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .sgh{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--dim)}.sgh em{font-style:normal;color:var(--accent)}
 .sg{background:#0A0B0D;border:1px solid #23262D;border-radius:10px;padding:7px 8px;display:grid;grid-template-columns:1fr auto;align-items:baseline;row-gap:1px}
@@ -2870,6 +2870,19 @@ function leaveRumors(evR,races){const p=S.p;if(p.series!=='F1'||p.role!=='race'|
 // 세대교체 risk this season (contract ends, old enough): a paddock rumour so the pressure shows before the season-end decision
 function genRumor(evR,races){const p=S.p,c=p.contract;if(p.series!=='F1'||p.role!=='race'||races<6||(c&&c.left>1)||gsProb(p.age+1)<=0)return;const n=teamDef(p.team.id).name;
   evR.push({t:pick([`패독 소문: ${jo(n,'이','가')} 내년 시트 후보로 젊은 드라이버들을 지켜보고 있대요.`,`패독 소문: ${n} 쪽에서 세대교체 얘기가 나온대요. 성적으로 보여 줘야 해요.`,`패독 소문: ${n}, 내년 라인업에 젊은 피를 고민 중이래요.`]),r:ri(2,Math.max(2,races-3))})}
+/* mid-season contract warning (v1.10.7-d1): the same rule as the season-end decision (keepJudge) on the results so far, with the reason.
+   Only a warning: the decision itself is still made at the season's end on the full season. */
+function contractCheck(r){const p=S.p,Z=S.season,c=p.contract;if(!c||p.series!=='F1'||p.role!=='race'||!Z.mateKey)return null;
+  const tm=teamDef(p.team.id),m=tally(r),me=m.me,mate=m[Z.mateKey];if(!me||!mate||!me.starts)return null;
+  const st=standingsOf(Object.values(m)),pos=st.indexOf(me)+1;let qW=0,qT=0,rW=0,rT=0;
+  for(let i=0;i<=r;i++){if(me.qi[i]==null||mate.qi[i]==null)continue;qT++;if(me.qi[i]<mate.qi[i])qW++;rT++;if(me.fp[i]<mate.fp[i])rW++}
+  if(!qT)return null;const h=(qW+rW)/Math.max(1,qT+rT),tp=me.pts+mate.pts,share=tp>0?me.pts/tp:h,W=Z.ctx.why0,expP=W?Math.max(1,W.r3a??W.r3):null;
+  const KJ=keepJudge(tm,{pos,expP,h,share,ovr:ovrOf(p.stats),age:p.age+1,f1n:p.history.filter(x=>x.sid==='F1'&&x.role==='race').length+1,hasTp:tp>0});
+  const hh=`팀메이트 맞대결 퀄리 ${qW}:${qT-qW} · 레이스 ${rW}:${rT-rW}`,n=tm.name;
+  if(KJ.crushed&&!KJ.prot)return c.left>1?`계약 소식: ${n} 안에서 팀메이트와의 차이를 문제 삼는 목소리가 나온대요. 이대로면 남은 계약도 위험해요. (${hh})`:`계약 소식: ${jo(n,'과','와')}의 재계약 협상이 난항이래요. 팀메이트에게 크게 밀리는 게 걸린대요 (${hh}).`;
+  if(c.left>1||KJ.keepOK)return null;
+  const why=h<.4?`팀메이트에게 밀리는 게 걸린대요 (${hh})`:expP&&pos>expP?`차에 비해 순위가 아쉽대요 (전력 ${expP}위급 → 지금 ${pos}위)`:'남은 경기에서 보여 줘야 해요';
+  return`계약 소식: ${jo(n,'과','와')}의 재계약 협상이 난항이래요. ${why}.`}
 function startSeason(){
   const p=S.p,ev=[],evR=[],ovrBefore=ovrOf(p.stats),statsBefore={...p.stats},LG=lgOf(p);
   S.events=[];S.challenge=null;
@@ -2947,7 +2960,9 @@ function startSeason(){
   let gacha=null;
   if(p.role==='race'){const mid=Math.floor(races/2);if(orders[mid]&&!me.absent.has(mid)&&!incidents.some(x=>x.r===mid)){const rg=new Set(S.recentGa||[]);let pool=GACHA.filter(g=>gaOK(g,p)&&!rg.has(g.id));if(!pool.length)pool=GACHA.filter(g=>gaOK(g,p));if(pool.length){gacha={r:mid,id:pick(pool).id,done:false};S.recentGa=[...(S.recentGa||[]),gacha.id].slice(-4)}}}
   leaveRumors(evR,races);genRumor(evR,races);
-  S.season={races,orders,meAbsent:[...me.absent],evR,mateKey:mate?mate.key:null,incidents,gacha,
+  // contract check about two thirds in (v1.10.7-d1): F1 race seat under contract, not a team legend (they get a grace year), a teammate to compare with
+  const ckR=p.series==='F1'&&p.role==='race'&&p.contract&&mate&&races>=6&&!isLegend(p.team.id)?Math.round(races*.65)-1:null;
+  S.season={races,orders,meAbsent:[...me.absent],evR,mateKey:mate?mate.key:null,incidents,gacha,...(ckR!=null?{ckR}:{}),
     ents:ents.map(e=>({key:e.key,name:e.name,team:e.team,teamId:e.teamId||null,color:e.color||null,isPlayer:!!e.isPlayer,...(e.no?{no:e.no}:{}),...(e.cn?{cn:e.cn}:{}),...(e.cm?{cm:e.cm,crew:e.crew}:{})})),
     ctx:{why0,firstLeague,newTeam,sid:lgKey(p),seriesName,teamName,teamColor,ovrBefore,statsBefore,ev,f1:p.series==='F1',role:p.role,year:S.year}};
   S.phase='progress';sel=null;save();
@@ -3062,7 +3077,7 @@ function finishSeason(){
     if(sid==='WEC'&&A&&A.teams[0]&&A.teams[0].me)rec.mk=1;if(titled&&S.altPrev&&S.altPrev[sid]&&S.altPrev[sid].n!=='\u0001me'){rec.king=S.altPrev[sid].n;rec.kingK=S.altPrev[sid].k}}
   rec.rv=rvRes;if(p.series==='F1'&&pos>1&&st[0]){rec.cp=st[0].pts;rec.cn=st[0].name;rec.ck=oppKey(st[0])}
   if(pos&&me.starts>0){const O=st.slice(Math.max(0,pos-3),pos+2).filter(e=>e!==me);if(mate&&!O.includes(mate))O.push(mate);// who I fought this season: ±2 in the standings and my teammate
-    const op=O.map(e=>{let a=0,b=0;me.fp.forEach((x,i)=>{const y=e.fp[i];if(x==null||y==null||(x>=99&&y>=99))return;if(x<y)a++;else b++});return[oppKey(e),e.name,a,b]}).filter(x=>x[2]+x[3]>0&&!x[1].includes('·'));if(op.length)rec.opp=op}
+    const op=O.map(e=>{let a=0,b=0;me.fp.forEach((x,i)=>{const y=e.fp[i];if(x==null||y==null||(x>=99&&y>=99))return;if(x<y)a++;else b++});return[oppKey(e),e.name,a,b,e.teamId?teamDef(e.teamId).name:e.team||'',st.indexOf(e)+1]}).filter(x=>x[2]+x[3]>0&&!x[1].includes('·'));if(op.length)rec.opp=op}
   // '올해의 경쟁' chart: the closest points fights of the season (up to 2), running totals per round. 2nd only if we swapped places at some point
   if(pos&&me.starts>0){const O=st.slice(Math.max(0,pos-3),pos+2).filter(e=>e!==me);if(mate&&!O.includes(mate))O.push(mate);if(p.series==='F1'&&st[0]&&st[0]!==me&&!O.includes(st[0]))O.push(st[0]);
     const c=O.filter(e=>e.starts>0&&!String(e.name).includes('·')).sort((x,y)=>Math.abs(x.pts-me.pts)-Math.abs(y.pts-me.pts)||(y.pts>me.pts)-(x.pts>me.pts));
@@ -3387,7 +3402,21 @@ function seatCtx(){const p=S.p,LR=S.last&&S.last.rec;return{inF1Race:p.series===
 // reserve with a team that rates them highly: a realistic way up via a non-top team (e.g. Red Bull junior -> Racing Bulls)
 const rsvBoost=t=>{const p=S.p;return p.series==='F1'&&p.role==='reserve'&&scv(t.id)>=90&&t.tier!=='top'?8:0};
 // 40+: teams want more from an ageing driver, so only the very best stay on (Alonso is the exception)
-const oldPen=()=>Math.max(0,S.p.age-B.career.old_seat_from+1)*B.career.old_seat_per_year;
+const oldPen=(age=S.p.age)=>Math.max(0,age-B.career.old_seat_from+1)*B.career.old_seat_per_year;
+/* F1 race seat: does the team keep me? Used at the season's end (makeOffers) and mid-season for the contract warning (contractCheck).
+   The season's result first: against the car's expected place and against the teammate (h = head-to-head share, share = team points share);
+   OVR only as a backstop. v1.10.7-d1: at least the expected place now needs a 30% teammate share (was 40%), and it protects from an early termination. */
+function keepJudge(tm,{pos,expP,h,share,ovr,age,f1n,hasTp}){const p=S.p,K=B.career.keep||{},thr=B.career.f1_seat_ovr[tm.tier]-repAdj()+oldPen(age);
+  const mateOvr=S.f1.filter(d=>d.team===tm.id).map(d=>ovrOf(d.stats))[0]||0;
+  // prospects: a young driver is still growing, so the team judges him on where he is heading, not where he is
+  const PR=B.career.prospect,pb=PR&&age<=PR.max_age?Math.min(PR.max,(PR.max_age+1-age)*PR.per_year):0,ovrP=ovr+pb;
+  const diff=expP&&pos?expP-pos:0,ms=(h+share)/2;
+  const perf=(diff>=2&&ms>=.3)||(diff>=0&&ms>=(K.even_ms??.3))||(ms>=.5&&diff>=-2),bad=diff<=-3&&ms<.35;
+  const okOvr=v=>v>=thr-3||(h>=.4&&v>=thr-6)||v>=mateOvr-2+oldPen(age),keepFor=v=>v>=thr-10&&(perf||(okOvr(v)&&!bad));
+  const keepRaw=keepFor(ovr),keepOK=keepRaw||keepFor(ovrP);
+  const crushed=h<.25&&ovr<mateOvr-4;
+  const prot=(pos&&pos<=3)||(hasTp&&share>=.35)||(pb>0&&f1n<=1)||ovrP>=mateOvr-4||(K.exp_protect!==false&&!!expP&&diff>=0);// pb>0&&f1n<=1: a young rookie's first F1 season
+  return{thr,mateOvr,pb,ovrP,diff,ms,keepOK,prosp:keepOK&&!keepRaw,crushed,prot}}
 // other teams' offers: the age penalty starts earlier (old_offer_from, v1.10.6-d1), so a driver pushed out at 35+ rarely finds another F1 seat
 // 세대교체 확률 at a given age (no F1 title -> starts earlier and higher, v1.10.6-d3)
 const gsProb=age=>{const G=B.career.gen_swap;if(!G)return 0;const nt=!S.p.tot.titles,f=nt?G.untitled_from??G.from:G.from,b=nt?G.untitled_base??G.base:G.base;return age>=f?Math.min(1,b+(age-f)*G.per_year):0};
@@ -3561,7 +3590,7 @@ const altLv=d=>{const a=S.year-d.by;return d.lv-(a>36?(a-36)*.4:0)-(a<23?(23-a)*
 function altTeam(id,tier,excl){const L=ALT_DRV[id]?altRank(id).map(x=>({...(ALT_TEAMS[id].find(t=>t.n===x.n)),tier:x.tier})):ALT_TEAMS[id]||[],c=L.filter(t=>t.tier===tier&&t.n!==excl);return c.length?pick(c):L.length?pick(L):{n:altDef(id).name,tier}}
 const TIER_I=['bottom','mid','top'];
 function makeOffers(pos,field,h2h){
-  const p=S.p,o=[],ovr=ovrOf(p.stats),r=pos?pos/field:1;S.leaveNote=null;S.leaveLeg=0;
+  const p=S.p,o=[],ovr=ovrOf(p.stats),r=pos?pos/field:1;S.leaveNote=null;S.leaveLeg=0;S.cutWhy=null;
   const LR=S.last&&S.last.rec,champF2=LR&&LR.sid==='F2'&&LR.titled,f2Top=LR&&LR.sid==='F2'&&LR.pos&&LR.pos<=3,altRet=altRetOf(LR,p);
   // WEC·DTM drivers may race on to 50 (alt_max_age), but past 45 only in that league
   const vetAge=p.series==='ALT'&&p.role==='race'&&(B.career.alt_max_age||{})[p.alt]||0,vet=vetAge&&p.age>=B.career.player_max_age;
@@ -3614,22 +3643,14 @@ function makeOffers(pos,field,h2h){
   // under contract, other teams come knocking only now and then (buyout_chance, v1.10.3-d3: was every good season); the exit clause and a transfer request stay open
   const poach=Math.random()<(B.career.buyout_chance??1);
   if(inF1Race){
-    const tm=teamDef(p.team.id),thr=B.career.f1_seat_ovr[tm.tier]-repAdj()+oldPen();
-    const mateOvr=S.f1.filter(d=>d.team===tm.id).map(d=>ovrOf(d.stats))[0]||0;
-    const h=h2h?(h2h.q[0]+h2h.r[0])/Math.max(1,h2h.q[0]+h2h.q[1]+h2h.r[0]+h2h.r[1]):.5;
-    // prospects: a young driver is still growing, so the team judges him on where he is heading, not where he is
-    const PR=B.career.prospect,pb=PR&&p.age<=PR.max_age?Math.min(PR.max,(PR.max_age+1-p.age)*PR.per_year):0,ovrP=ovr+pb;
-    // re-signing: the season's result first (against the car's expected place, against the teammate), OVR only as a backstop
-    const Y=LR&&LR.why,expP=Y&&pos?Math.max(1,Math.round(Y.r0-Y.drv-Y.car-Y.stam-(Y.adapt||0))):null,diff=expP?expP-pos:0;
-    const share=h2h&&h2h.tp&&h2h.tp[1]>0?h2h.tp[0]/h2h.tp[1]:h,ms=(h+share)/2;
-    const perf=(diff>=2&&ms>=.3)||(diff>=0&&ms>=.4)||(ms>=.5&&diff>=-2),bad=diff<=-3&&ms<.35;
-    const okOvr=v=>v>=thr-3||(h>=.4&&v>=thr-6)||v>=mateOvr-2+oldPen(),keepFor=v=>v>=thr-10&&(perf||(okOvr(v)&&!bad));
-    const keepRaw=keepFor(ovr),keepOK=keepRaw||keepFor(ovrP),prosp=keepOK&&!keepRaw;
+    const tm=teamDef(p.team.id),h=h2h?(h2h.q[0]+h2h.r[0])/Math.max(1,h2h.q[0]+h2h.q[1]+h2h.r[0]+h2h.r[1]):.5;
+    const Y=LR&&LR.why,expP=Y&&pos?Math.max(1,Math.round(Y.r0-Y.drv-Y.car-Y.stam-(Y.adapt||0))):null;
+    const share=h2h&&h2h.tp&&h2h.tp[1]>0?h2h.tp[0]/h2h.tp[1]:h;
+    const KJ=keepJudge(tm,{pos,expP,h,share,ovr,age:p.age,f1n:p.history.filter(x=>x.sid==='F1'&&x.role==='race').length,hasTp:!!(h2h&&h2h.tp&&h2h.tp[1]>0)});
+    const {thr,mateOvr,pb,ovrP,keepOK,prosp}=KJ;
     const why=[expP?`전력 ${expP}위급 → ${pos}위`:'',h2h?`팀메이트 맞대결 퀄리 ${h2h.q[0]}:${h2h.q[1]} · 레이스 ${h2h.r[0]}:${h2h.r[1]}`:'',h2h&&h2h.tp&&h2h.tp[1]>0?`팀 포인트의 ${Math.round(share*100)}%`:''].filter(Boolean).join(' · ');
     const c=p.contract||{left:0,option:false,clause:false};
     const base={color:tm.color,short:tm.short,teamId:tm.id},curSal=c.sal||terms(tm).sal;
-    const safe=(pos&&pos<=3)||(h2h&&h2h.tp&&h2h.tp[1]>0&&h2h.tp[0]/h2h.tp[1]>=.35);
-    const rook=pb>0&&p.history.filter(x=>x.sid==='F1'&&x.role==='race').length<=1;// a young rookie's first F1 season never ends in an early termination
     // a team legend gets one more chance after a bad season (not two in a row)
     const leg=isLegend(tm.id),grace=leg&&LR&&p.legGraceY!==LR.year-1,useGrace=()=>{p.legGraceY=LR.year};
     // 세대교체 (v1.10.6-d1): from+ and not a standout season -> the team may pick a younger driver at re-signing time (a running contract is kept)
@@ -3639,27 +3660,35 @@ function makeOffers(pos,field,h2h){
       if(c.left>0){bound=true;o.push({kind:'stay',...base,years:c.left,sal:curSal,title:'계약 유지',sub:`${c.left}년 남음 · ${TIER_LBL[tm.tier]} · 머신 ${tm.machine}`,tag:'레전드 예우'})}
       else{const tr=terms(tm);tr.years=1;tr.option=false;tr.termTxt=tr.termTxt.replace(/^\d+년/,'1년').replace(' + 1년 옵션','');o.push({kind:'resign',...base,...tr,title:'재계약',sub:`${tr.termTxt} · 머신 ${tm.machine}`,tag:'레전드 예우'})}};
     const legBye=why=>{const n=legSeasons(tm.id);S.leaveLeg=1;S.leaveNote=`${jo(tm.name,'이','가')} 팀 레전드와 작별하기로 했어요. 함께한 ${n}시즌, 고마웠다고 전했어요.`;evs.push(`${jo(tm.name,'이','가')} 팀 레전드와 작별하기로 했어요. (${why})`)};
-    if(h2h&&h<.25&&ovr<mateOvr-4&&!(safe||rook||ovrP>=mateOvr-4)&&grace)legKeep(`팀메이트에게 크게 밀린 시즌이었지만, ${jo(tm.name,'이','가')} 팀 레전드에게 한 번 더 기회를 주기로 했어요.`);
-    else if(h2h&&h<.25&&ovr<mateOvr-4&&(safe||rook||ovrP>=mateOvr-4)){evs.push(`${jo(tm.name,'이','가')} 경고를 보냈어요. 팀메이트에게 크게 밀린 건 문제래요. 내년에도 이러면 위험해요.`)}
-    else if(h2h&&h<.25&&ovr<mateOvr-4&&leg){legBye(why);p.contract=null}
-    else if(h2h&&h<.25&&ovr<mateOvr-4){evs.push(`${jo(tm.name,'이','가')} 팀메이트에 크게 밀린 성적을 이유로 계약을 조기 해지했어요. (${why})`);p.contract=null;S.leaveNote=`${jo(tm.name,'이','가')} 계약을 조기 해지했어요. 새 팀을 찾아야 해요.`}
-    else if(c.left>0){
+    // crushed by the teammate: an early termination, unless the season holds up (top 3, 35% of the team's points, a rookie, close on OVR, or at least the car's expected place).
+    // A protected season gets a warning and then goes on to the normal contract decision (v1.10.7-d1: the warning used to end the chain, so no stay/re-sign offer came)
+    const crushed=!!h2h&&KJ.crushed;
+    if(crushed&&!KJ.prot&&grace){legKeep(`팀메이트에게 크게 밀린 시즌이었지만, ${jo(tm.name,'이','가')} 팀 레전드에게 한 번 더 기회를 주기로 했어요.`)}
+    else if(crushed&&!KJ.prot&&leg){legBye(why);p.contract=null;S.cutWhy='legbye'}
+    else if(crushed&&!KJ.prot){evs.push(`${jo(tm.name,'이','가')} 팀메이트에 크게 밀린 성적을 이유로 계약을 조기 해지했어요. (${why})`);p.contract=null;S.cutWhy='early';S.leaveNote=`${jo(tm.name,'이','가')} 계약을 조기 해지했어요. 새 팀을 찾아야 해요.`}
+    else{if(crushed){S.cutWhy='warn';evs.push(KJ.diff>=0&&expP?`${jo(tm.name,'이','가')} 경고를 보냈어요. 기대만큼의 순위는 냈지만 팀메이트에게 크게 밀린 건 신경 쓰인대요. 내년에도 이러면 위험해요.`:`${jo(tm.name,'이','가')} 경고를 보냈어요. 팀메이트에게 크게 밀린 건 문제래요. 내년에도 이러면 위험해요.`)}
+    if(c.left>0){
       // performance clause on last season's constructor standing (v1.10.3-d6; was next season's hidden car rank, which leaked it)
       const cr=conRk(tm.id,S.year-1),rank=cr??[...S.teams].sort((a,b)=>b.machine-a.machine).findIndex(x=>x.id===tm.id)+1;
       if(c.clause&&rank>6)evs.push(cr?`탈출 조항 발동! ${tm.name}, 지난 시즌 컨스트럭터 ${cr}위라 계약을 해지하고 떠날 수 있어요.`:`탈출 조항 발동! ${tm.name} 성적이 기준에 못 미쳐 계약을 해지하고 떠날 수 있어요.`);
       else{bound=true;buyout=poach&&((pos&&pos<=5)||h>=.65)}
       o.push({kind:'stay',...base,years:c.left,sal:curSal,title:'계약 유지',sub:`${c.left}년 남음 · ${TIER_LBL[tm.tier]} · 머신 ${tm.machine}`,tag:'계약 중'});
     }else if(genOut&&grace)legKeep(`세대교체 얘기가 나왔지만 ${jo(tm.name,'이','가')} 팀 레전드에게 1년 더 맡기기로 했어요.`);
-    else if(genOut){const su=pickSucc(tm.id),yb=`${jo(tm.name,'이','가')} 세대교체를 택했어요. 재계약하지 않고, 내년 시트를 ${su.name}(${su.age}세)에게 주기로 했어요.`;
+    else if(genOut){S.cutWhy='gen';const su=pickSucc(tm.id),yb=`${jo(tm.name,'이','가')} 세대교체를 택했어요. 재계약하지 않고, 내년 시트를 ${su.name}(${su.age}세)에게 주기로 했어요.`;
       if(leg){S.leaveLeg=1;S.leaveNote=`${yb} 함께한 ${legSeasons(tm.id)}시즌, 고마웠다고 전했어요.`}else S.leaveNote=`${yb} 새 팀을 찾아야 해요.`;
       evs.push(`${yb} (드라이버 순위 ${GS.pos}위 안이나 팀 포인트 ${Math.round(GS.share*100)}% 이상이면 남을 수 있었어요)`)}
     else if(c.option&&keepOK){
       evs.push(prosp?`아직 성장 중인 유망주예요. ${jo(tm.name,'이','가')} 1년 옵션을 행사하고 기다려 주기로 했어요.`:`${jo(tm.name,'이','가')} 1년 옵션을 행사했어요.`);bound=true;
       o.push({kind:'option',...base,years:1,sal:curSal,title:'옵션 연장',sub:`팀이 옵션을 행사해 1년 더 함께해요 · 머신 ${tm.machine}`,tag:'옵션'});
     }else if(!keepOK&&grace)legKeep(`아쉬운 시즌이었지만 ${jo(tm.name,'이','가')} 팀 레전드에게 1년 더 기회를 주기로 했어요.`);
-    else if(!keepOK&&leg)legBye(why);
-    else if(!keepOK){const su=pickSucc(tm.id),nl=`${jo(tm.name,'이','가')} 재계약하지 않고, 내년 시트를 ${su.name}(${su.age}세)에게 주기로 했어요.`;S.leaveNote=`${nl} 새 팀을 찾아야 해요.`;evs.push(`${nl} (${why})`)}
+    else if(!keepOK&&leg){legBye(why);S.cutWhy='legbye'}
+    else if(!keepOK){S.cutWhy='nore';const su=pickSucc(tm.id),nl=`${jo(tm.name,'이','가')} 재계약하지 않고, 내년 시트를 ${su.name}(${su.age}세)에게 주기로 했어요.`;S.leaveNote=`${nl} 새 팀을 찾아야 해요.`;evs.push(`${nl} (${why})`)}
     else if(keepOK){const tr=legTr();if(prosp)evs.push(`성적은 아쉬웠지만 아직 성장 중인 유망주예요. ${jo(tm.name,'이','가')} 더 지켜보기로 했어요.`);o.push({kind:'resign',...base,...tr,title:'재계약',sub:`${tr.termTxt} · 머신 ${tm.machine}`,tag:leg?'레전드 예우':prosp?'유망주':null})}
+    }
+    // the mid-season contract warning came true or not: say how it ended, no reason (the end decision also weighs end-of-season OVR etc., v1.10.7-d3)
+    const ck=S.season&&S.season.ckMsg;
+    if(ck&&o.some(x=>x.teamId===tm.id&&(x.kind==='resign'||x.kind==='option')))evs.push(`난항 끝에 ${jo(tm.name,'과','와')}의 재계약 협상이 타결됐어요.`);
+    else if(ck&&p.contract&&o.some(x=>x.teamId===tm.id&&x.kind==='stay'))evs.push(`${tm.name} 안의 우려는 일단 가라앉았어요.`);
   }
   const contracted=()=>o.some(x=>['resign','stay','option'].includes(x.kind));
   // Red Bull signs F1 rookies only through Racing Bulls; a good Racing Bulls season earns the call-up (contract or not)
@@ -3831,7 +3860,7 @@ function offerOf(x){if(!x||x.kind!=='combo')return x;
   const t=teamDef(x.r.teamId);return{...x.w,dual:x.r.teamId,sub:`${t.name} 리저브 겸직 · ${x.w.sub}`,tag:x.w.altF1===x.r.teamId?'같은 브랜드':'겸직'}}
 
 function applyOffer(o){
-  const p=S.p,ev=[],stage0=stageKey(p);S.logPick={year:S.year,age:p.age,from:p.series==='ALT'?p.alt:p.series,...(o.lg&&o.lg!==o.series?{lg:o.lg}:{}),pick:o.kind+':'+(o.teamId||o.series||o.altId||'')+':'+(o.tier||(o.team&&o.team.tier)||(o.teamId?teamDef(o.teamId).tier:'')),
+  const p=S.p,ev=[],stage0=stageKey(p);S.logPick={year:S.year,age:p.age,from:p.series==='ALT'?p.alt:p.series,...(o.lg&&o.lg!==o.series?{lg:o.lg}:{}),...(S.cutWhy?{cut:S.cutWhy}:{}),pick:o.kind+':'+(o.teamId||o.series||o.altId||'')+':'+(o.tier||(o.team&&o.team.tier)||(o.teamId?teamDef(o.teamId).tier:'')),
     offers:offAll().map(x=>x.kind+':'+(x.teamId||x.series||x.altId||'')),ovr:ovrOf(p.stats)};
   if(S.logPick&&o.dual)S.logPick.pick+=':dual';
   if(!p.debutYear&&o.kind!=='f1'&&offAll().some(x=>x.kind==='f1'))p.f1No=(p.f1No||0)+1;// turned down an F1 race seat (retire screen)
@@ -4532,12 +4561,12 @@ function titleRunLine(R){const H=S.p.history,i=H.indexOf(R);if(i<0||R.sid!=='F1'
   if(R.pos>3||!R.cn)return'';const n=lostRun(H,i,R.ck,R.cn);if(n<2)return'';
   return pickFresh([`${n}년 연속 ${R.cn}에게 타이틀을 내줬어요.`,`${n}년째 ${R.cn}에게 막혀 정상 문턱에서 멈췄어요.`,`${R.cn}의 벽, ${n}년째 넘지 못했어요.`])}
 // the career's biggest rival: the same face in my fights for the most seasons (3+)
-function bigRival(p){const M={};(p.history||[]).forEach(h=>(h.opp||[]).forEach(([k,n,a,b])=>{const m=M[k]||(M[k]={n,s:0,a:0,b:0,y0:h.year,y1:h.year,ys:[]});m.n=n;m.s++;m.a+=a;m.b+=b;m.y1=h.year;m.ys.push([h.year,a,b])}));
+function bigRival(p){const M={};(p.history||[]).forEach(h=>(h.opp||[]).forEach(([k,n,a,b,tn,ps])=>{const m=M[k]||(M[k]={n,s:0,a:0,b:0,y0:h.year,y1:h.year,ys:[]});m.n=n;m.s++;m.a+=a;m.b+=b;m.y1=h.year;m.ys.push([h.year,a,b,tn||'',ps||0])}));
   const r=Object.values(M).sort((x,y)=>y.s-x.s||(y.a+y.b)-(x.a+x.b))[0];return r&&r.s>=3?r:null}
 function rivalCard(){const r=bigRival(S.p);if(!r)return'';
   return`<section class="card"><h3 class="h3">최대 라이벌</h3><div class="row"><span>${r.y0}–${r.y1} · ${r.s}시즌 경쟁</span><b style="font-size:18px">${esc(r.n)}</b></div>
     <p class="muted" style="margin:0;font-size:14px">레이스 맞대결 <b style="color:var(--fg)">${r.a}:${r.b}</b> ${r.a>r.b?'· 내가 앞섬':r.a<r.b?'· 라이벌이 앞섬':'· 팽팽'}</p>
-    <div class="rvbars" aria-label="시즌별 맞대결"><div class="rvk"><span><i style="background:#3182F6"></i>나</span><span><i style="background:#E07A2E"></i>${esc(r.n)}</span></div>${r.ys.map(([y,a,b])=>`<div><span>${y}</span><p><i style="flex:${a||.001}"></i><i style="flex:${b||.001}"></i></p><b>${a}:${b}</b></div>`).join('')}</div></section>`}
+    <div class="rvbars" aria-label="시즌별 맞대결"><div class="rvk"><span><i style="background:#3182F6"></i>나</span><span><i style="background:#E07A2E"></i>${esc(r.n)}</span></div>${r.ys.map(([y,a,b,tn,ps])=>`<div><span>${y}</span><p><i style="flex:${a||.001}"></i><i style="flex:${b||.001}"></i></p><b>${a}:${b}</b>${tn||ps?`<small>${esc(r.n)}: ${[tn&&esc(tn),ps?ps+'위':''].filter(Boolean).join(' · ')}</small>`:''}</div>`).join('')}</div></section>`}
 function buildReact(R,x){
   const p=S.p,H=p.history,prev=H.length>1?H[H.length-2]:null,E=[],C=[];
   const name=p.name,Y=R.why,expP=Y?Math.max(1,Y.r0-Y.drv-Y.car-Y.stam-(Y.adapt||0)):null,diff=expP&&R.pos?expP-R.pos:0;
@@ -5927,6 +5956,7 @@ function stepProgress(){
   if(progI===Z.races-1&&!Z.decDone){Z.decDone=true;const D=deciderInfo();if(D){showDecider(D,()=>{progTimer=setTimeout(stepProgress,200)});return}}
   const t=roundInfo(progI),d=describe(t);
   (Z.evR||[]).filter(x=>x.r===progI).forEach(x=>feed.unshift({t:x.t,c:'blue'}));
+  if(Z.ckR===progI&&!Z.ckDone){Z.ckDone=1;const w=contractCheck(progI);if(w){Z.ckMsg=w;feed.unshift({t:w,c:'bad'})}}
   if(d.note){feed.unshift(d.note);paintFeed()}
   if(t.clinch&&!Z.clinchR){Z.clinchR=t.r+1;feed.unshift({t:`${Z.races-1-t.r}라운드 남기고 챔피언 확정!`,c:'gold'});paintFeed()}
   const g=id=>document.getElementById(id);if(!g('pHead'))return;
@@ -6114,7 +6144,7 @@ const NOTES=[
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
 // v3 sheet file from 2026-12-10 (the v2 file hit Google's size limit on 12-09 17:10 KST and stopped taking rows; tools/logs.py still reads it)
-const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='1.10.6',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='1.10.7',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
