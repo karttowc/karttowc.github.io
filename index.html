@@ -354,7 +354,7 @@ details.hcust[open]>summary{margin-bottom:10px}
 .bar i{display:block;height:100%;background:var(--accent);border-radius:8px}
 .statrow{display:grid;grid-template-columns:120px 1fr 34px;white-space:nowrap;align-items:center;gap:12px}
 .statrow b{text-align:right;font-family:var(--num);font-size:19px}
-.statrow.dl{grid-template-columns:120px 1fr 34px 30px}.statrow em{font-style:normal;font-family:var(--num);font-size:14px;font-weight:700;text-align:right;color:var(--dim)}.statrow em.up{color:var(--good)}.statrow em.dn{color:var(--bad)}
+.statrow.sdl{grid-template-columns:120px 1fr 34px 30px}.statrow em{font-style:normal;font-family:var(--num);font-size:14px;font-weight:700;text-align:right;color:var(--dim)}.statrow em.up{color:var(--good)}.statrow em.dn{color:var(--bad)}
 .delta{color:var(--good)!important;font-weight:700}
 .delta.down{color:var(--bad)!important}
 .field{background:var(--surface-2);border:0;border-radius:14px;padding:14px 16px;color:var(--fg);font:inherit;font-size:16px;width:100%;min-width:0}
@@ -5471,7 +5471,7 @@ function driverTab(){
   const p=S.p,st=B.styles.find(s=>s.id===p.style),ac=p.academy?K.academies.find(a=>a.id===p.academy):null;
   return`<header class="top"><h1>드라이버</h1><button class="iconbtn" type="button" data-sheet="helmet">헬멧 꾸미기</button></header>${profileCard()}
   <section class="card"><div class="row"><h3 class="h3">능력치</h3><button class="infobtn" type="button" data-sheet="train" style="font-size:12px">훈련: ${trName()} ›</button></div>
-    ${STATS.map(k=>`<div class="statrow${dl?' dl':''}"><span${p.focus.includes(k)?' style="color:var(--accent)"':''}>${LBL[k]} <button class="ibtn" type="button" data-sheet="st_${k}" aria-label="${LBL[k]} 설명"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor" opacity=".18"/><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="6.2" r="1.25" fill="currentColor"/><rect x="9" y="8.6" width="2" height="6" rx="1" fill="currentColor"/></svg></button></span><div class="bar"><i style="width:${p.stats[k]}%"></i></div><b>${p.stats[k]}</b>${dl?`<em class="${(dl[k]||0)>0?'up':(dl[k]||0)<0?'dn':''}">${dl[k]?(dl[k]>0?'+':'')+dl[k]:''}</em>`:''}</div>`).join('')}</section>
+    ${STATS.map(k=>`<div class="statrow${dl?' sdl':''}"><span${p.focus.includes(k)?' style="color:var(--accent)"':''}>${LBL[k]} <button class="ibtn" type="button" data-sheet="st_${k}" aria-label="${LBL[k]} 설명"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor" opacity=".18"/><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="6.2" r="1.25" fill="currentColor"/><rect x="9" y="8.6" width="2" height="6" rx="1" fill="currentColor"/></svg></button></span><div class="bar"><i style="width:${p.stats[k]}%"></i></div><b>${p.stats[k]}</b>${dl?`<em class="${(dl[k]||0)>0?'up':(dl[k]||0)<0?'dn':''}">${dl[k]?(dl[k]>0?'+':'')+dl[k]:''}</em>`:''}</div>`).join('')}</section>
   ${scoutCard()}
   <section class="card kv">
     <div class="row"><span>잠재력</span><span${atLimit()?' style="color:var(--gold)"':''}>${atLimit()?'한계에 다가옴':isProsp()?'아직 성장 중인 유망주':'숨겨져 있어요'}</span></div>
@@ -6092,7 +6092,7 @@ const NOTES=[
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
 // v3 sheet file from 2026-12-10 (the v2 file hit Google's size limit on 12-09 17:10 KST and stopped taking rows; tools/logs.py still reads it)
-const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='1.10.4',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='1.10.5',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
