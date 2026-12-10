@@ -1908,7 +1908,7 @@ function seatCtx(){const p=S.p,LR=S.last&&S.last.rec;return{inF1Race:p.series===
 const rsvBoost=t=>{const p=S.p;return p.series==='F1'&&p.role==='reserve'&&scv(t.id)>=90&&t.tier!=='top'?8:0};
 // 40+: teams want more from an ageing driver, so only the very best stay on (Alonso is the exception)
 const oldPen=()=>Math.max(0,S.p.age-B.career.old_seat_from+1)*B.career.old_seat_per_year;
-// other teams' offers: the age penalty starts earlier (old_offer_from, v1.10.5-d2), so a driver pushed out at 35+ rarely finds another F1 seat
+// other teams' offers: the age penalty starts earlier (old_offer_from, v1.10.6-d1), so a driver pushed out at 35+ rarely finds another F1 seat
 const oldOffPen=()=>Math.max(0,S.p.age-(B.career.old_offer_from??B.career.old_seat_from)+1)*B.career.old_seat_per_year;
 function f1SeatThr(t,c=seatCtx()){const p=S.p,ac=p.academy?K.academies.find(a=>a.id===p.academy):null,mine=ac&&ac.teams.includes(t.id);
   const resBonus=c.inF1Race?0:c.champF2?10:c.f2Top?5:c.altRet===2?B.career.alt_return.champ:c.altRet?B.career.alt_return.top3:0;
@@ -2147,7 +2147,7 @@ function makeOffers(pos,field,h2h){
     const rook=pb>0&&p.history.filter(x=>x.sid==='F1'&&x.role==='race').length<=1;// a young rookie's first F1 season never ends in an early termination
     // a team legend gets one more chance after a bad season (not two in a row)
     const leg=isLegend(tm.id),grace=leg&&LR&&p.legGraceY!==LR.year-1,useGrace=()=>{p.legGraceY=LR.year};
-    // 세대교체 (v1.10.5-d2): from+ and not a standout season -> the team may pick a younger driver at re-signing time (a running contract is kept)
+    // 세대교체 (v1.10.6-d1): from+ and not a standout season -> the team may pick a younger driver at re-signing time (a running contract is kept)
     const GS=B.career.gen_swap,elite=(pos&&pos<=GS.pos)||(h2h&&h2h.tp&&h2h.tp[1]>0&&share>=GS.share),genOut=!!GS&&c.left<=0&&keepOK&&p.age>=GS.from&&!elite&&Math.random()<Math.min(1,GS.base+(p.age-GS.from)*GS.per_year);
     const legTr=()=>{const tr=terms(tm);if(leg&&tr.years<3){tr.years=Math.max(tr.years+1,2);tr.termTxt=tr.termTxt.replace(/^\d+년/,tr.years+'년')}return tr};
     const legKeep=msg=>{useGrace();evs.push(msg);
@@ -4628,7 +4628,7 @@ const NOTES=[
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
 // v3 sheet file from 2026-12-10 (the v2 file hit Google's size limit on 12-09 17:10 KST and stopped taking rows; tools/logs.py still reads it)
-const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='1.10.5-d2',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='1.10.6-d1',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
