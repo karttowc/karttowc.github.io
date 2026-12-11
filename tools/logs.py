@@ -21,8 +21,8 @@ URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_Xw
 SHEETS=[('https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec',''),(URL,'3')]
 OLD_URL='https://script.google.com/macros/s/AKfycbwQLNST9m47Rbh9GRou9a2Yrl0L0cYt8ImopVt-ZC0TKSZcxVAWrTCNkuFCChwJuKIE/exec'
 DB,ST='play_logs.json','play_logs_state.json'
-PATCH='1.10.3'  # latest balance patch: update this whenever a balance change goes public (CLAUDE.md)
-WINS=['1.8.10','1.9.0','1.9.2','1.10.0','1.10.3']  # balance windows for the main tables (start of each; add PATCH here too when it changes, CLAUDE.md)
+PATCH='1.10.7'  # latest balance patch: update this whenever a balance change goes public (CLAUDE.md)
+WINS=['1.8.10','1.9.0','1.9.2','1.10.0','1.10.3','1.10.6','1.10.7']  # balance windows for the main tables (start of each; add PATCH here too when it changes, CLAUDE.md)
 key=os.environ.get('LOG_KEY');args=sys.argv[1:];old='--old' in args
 if '--since' in args:i=args.index('--since');PATCH=args[i+1];del args[i:i+2]
 FBN=0
