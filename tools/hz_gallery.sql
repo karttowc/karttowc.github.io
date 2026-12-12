@@ -165,12 +165,14 @@ begin
 end $$;
 revoke execute on function public.hz_ban(bigint) from public, anon, authenticated;
 
--- ===== v1.10.8-d1 추가: 기기 막기 =====
--- 여기서부터 끝까지만 붙여 넣고 Run, 한 번만.
--- 게임이 올릴 때 갤러리용 무작위 기기 번호(dev)를 같이 보냄(플레이 기록 uid와 다름, anon은 못 읽음).
--- 문제 기기 막기:  select hz_ban_dev(123);   (헬멧 123을 올린 기기를 막고, 그 기기가 올린 헬멧을 전부 hz_ban으로 지움)
--- 이 SQL 전에 올라온 헬멧은 dev가 없어서 기기를 모름 → 그땐 hz_ban만.
-alter table public.hz_gallery add column if not exists dev text check (dev is null or dev ~ '^[0-9a-f]{24}$');
+-- ===== v1.10.8-d1 / v1.10.9-d1 추가: 기기 막기 =====
+-- 여기서부터 끝까지 붙여 넣고 Run. v1.10.8-d1 것을 이미 돌렸어도 다시 돌려도 됨.
+-- 게임이 올릴 때 그 기기의 플레이 기록 ID(k2wc-uid)를 dev 칸에 같이 보냄(v1.10.8은 갤러리 전용 번호였음, anon은 못 읽음).
+-- 헬멧으로 막기:  select hz_ban_dev(123);          (헬멧 123을 올린 기기를 막고, 그 기기 헬멧 전부 hz_ban. 기기를 모르면 -1)
+-- ID로 미리 막기: select hz_block_uid('전체ID');   (의견·플레이 기록의 ID. 이미 올린 헬멧도 전부 hz_ban)
+alter table public.hz_gallery add column if not exists dev text;
+alter table public.hz_gallery drop constraint if exists hz_gallery_dev_check;
+alter table public.hz_gallery add constraint hz_gallery_dev_check check (dev is null or dev ~ '^[0-9a-z]{6,32}$');
 grant insert (dev) on public.hz_gallery to anon;
 
 create table if not exists public.hz_ban_dev (
@@ -192,17 +194,26 @@ end $$;
 drop trigger if exists hzg_dev_chk on public.hz_gallery;
 create trigger hzg_dev_chk before insert on public.hz_gallery for each row execute function public.hzg_dev_chk();
 
--- 찬우만(SQL Editor): 헬멧 id로 그 기기를 막고, 그 기기 헬멧 전부 금지+삭제. 지운 개수를 돌려줌(기기를 모르면 -1)
-create or replace function public.hz_ban_dev(p_id bigint)
+-- 찬우만(SQL Editor): ID를 막고 그 ID 헬멧 전부 금지+삭제. 지운 개수를 돌려줌
+create or replace function public.hz_block_uid(p_uid text)
 returns integer language plpgsql security definer set search_path = public as $$
-declare d text; n integer := 0; r record;
+declare n integer := 0; r record;
 begin
-  select dev into d from hz_gallery where id = p_id;
-  if d is null then return -1; end if;
-  insert into hz_ban_dev (dev, note) select d, name || ' / ' || coalesce(author, '') from hz_gallery where id = p_id on conflict (dev) do nothing;
-  for r in select id from hz_gallery where dev = d loop
+  insert into hz_ban_dev (dev, note) values (p_uid, 'uid') on conflict (dev) do nothing;
+  for r in select id from hz_gallery where dev = p_uid loop
     n := n + hz_ban(r.id);
   end loop;
   return n;
+end $$;
+revoke execute on function public.hz_block_uid(text) from public, anon, authenticated;
+
+-- 찬우만(SQL Editor): 헬멧 id로 그 기기를 막음(기기를 모르면 -1)
+create or replace function public.hz_ban_dev(p_id bigint)
+returns integer language plpgsql security definer set search_path = public as $$
+declare d text;
+begin
+  select dev into d from hz_gallery where id = p_id;
+  if d is null then return -1; end if;
+  return hz_block_uid(d);
 end $$;
 revoke execute on function public.hz_ban_dev(bigint) from public, anon, authenticated;
