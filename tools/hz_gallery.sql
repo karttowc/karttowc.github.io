@@ -164,3 +164,45 @@ begin
   return n;
 end $$;
 revoke execute on function public.hz_ban(bigint) from public, anon, authenticated;
+
+-- ===== v1.10.8-d1 추가: 기기 막기 =====
+-- 여기서부터 끝까지만 붙여 넣고 Run, 한 번만.
+-- 게임이 올릴 때 갤러리용 무작위 기기 번호(dev)를 같이 보냄(플레이 기록 uid와 다름, anon은 못 읽음).
+-- 문제 기기 막기:  select hz_ban_dev(123);   (헬멧 123을 올린 기기를 막고, 그 기기가 올린 헬멧을 전부 hz_ban으로 지움)
+-- 이 SQL 전에 올라온 헬멧은 dev가 없어서 기기를 모름 → 그땐 hz_ban만.
+alter table public.hz_gallery add column if not exists dev text check (dev is null or dev ~ '^[0-9a-f]{24}$');
+grant insert (dev) on public.hz_gallery to anon;
+
+create table if not exists public.hz_ban_dev (
+  dev text primary key,
+  note text,
+  created_at timestamptz not null default now()
+);
+alter table public.hz_ban_dev enable row level security;
+revoke all on public.hz_ban_dev from anon, authenticated;
+
+-- 올릴 때 막힌 기기면 거절(PT403 → 게임엔 403, '이 기기에서는 갤러리에 올릴 수 없어요')
+create or replace function public.hzg_dev_chk() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if new.dev is not null and exists (select 1 from hz_ban_dev where dev = new.dev) then
+    raise exception 'hz_gallery: blocked' using errcode = 'PT403';
+  end if;
+  return new;
+end $$;
+drop trigger if exists hzg_dev_chk on public.hz_gallery;
+create trigger hzg_dev_chk before insert on public.hz_gallery for each row execute function public.hzg_dev_chk();
+
+-- 찬우만(SQL Editor): 헬멧 id로 그 기기를 막고, 그 기기 헬멧 전부 금지+삭제. 지운 개수를 돌려줌(기기를 모르면 -1)
+create or replace function public.hz_ban_dev(p_id bigint)
+returns integer language plpgsql security definer set search_path = public as $$
+declare d text; n integer := 0; r record;
+begin
+  select dev into d from hz_gallery where id = p_id;
+  if d is null then return -1; end if;
+  insert into hz_ban_dev (dev, note) select d, name || ' / ' || coalesce(author, '') from hz_gallery where id = p_id on conflict (dev) do nothing;
+  for r in select id from hz_gallery where dev = d loop
+    n := n + hz_ban(r.id);
+  end loop;
+  return n;
+end $$;
+revoke execute on function public.hz_ban_dev(bigint) from public, anon, authenticated;
