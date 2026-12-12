@@ -4912,7 +4912,7 @@ const hzgU=p=>SB_URL.replace(/ranking$/,p),HZG_MINE='k2wc-hzg-mine',HZG_REP='k2w
 const HZG_LIKE='k2wc-hzg-like',HZG_USED='k2wc-hzg-used',HZG_UQ='k2wc-hzg-uq',HZG_TABK='k2wc-hzg-tab',HZG_USE_N=1;
 const HZG_COLS='id,name,dz,b,lg,lx,ly,ls',HZG_ORD={new:'id.desc',like:'likes.desc,id.desc',use:'uses.desc,id.desc'};
 let hzgOld=false,hzgNoDev=false;
-function hzgDev(){let u=lsGet('k2wc-hzg-dev');if(!u){try{const a=new Uint8Array(12);crypto.getRandomValues(a);u=rkHex(a)}catch(e){return null}lsSet('k2wc-hzg-dev',u)}return /^[0-9a-f]{24}$/.test(u)?u:null}
+function hzgDev(){const u=logUid();return /^[0-9a-z]{6,32}$/.test(u)?u:null}
 const HZG_IC={heart:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.2S3.6 15.3 3.6 9.4A4.4 4.4 0 0 1 12 7.1a4.4 4.4 0 0 1 8.4 2.3c0 5.9-8.4 10.8-8.4 10.8z"/></svg>',
   user:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.3" r="3.8"/><path d="M4.6 20.3c.9-4 3.8-6.2 7.4-6.2s6.5 2.2 7.4 6.2"/></svg>'};
 const hzPack=s=>'~'+s.replace(/(.)\1*/g,m=>m[0]+(m.length>1?m.length:''));
@@ -4952,7 +4952,7 @@ async function hzgUp(name,au,src){const pk=hzgPre(src);if(!pk)return;const mine=
   let dk=null,dh=null;try{const u=new Uint8Array(16);crypto.getRandomValues(u);dk=rkHex(u);dh=await rkHash(dk)}catch(e){dk=dh=null}
   const body={name,dz:pk,b:src.b,lg,lx:lg?+(+src.lx).toFixed(3):null,ly:lg?+(+src.ly).toFixed(3):null,ls:lg?src.ls:null,del_hash:dh};
   const post=b=>fetch(hzgU('hz_gallery')+'?select=id',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(b)});
-  /* 올린 기기 ID(v1.10.8-d1, hz_ban_dev로 그 기기 올리기 막기). 플레이 기록 ID와 따로, 서버에서 안 보임. 칸이 아직 없으면(400) 빼고 다시 */
+  /* 올린 기기 = 플레이 기록 ID(v1.10.9-d1, 전엔 갤러리 전용 번호). hz_ban_dev·hz_block_uid로 막음, 서버에서 안 보임. 칸이 아직 없으면(400) 빼고 다시 */
   const dv=hzgDev(),b0=au&&!hzgOld?{...body,author:au}:body;
   try{let r=await post(dv&&!hzgNoDev?{...b0,dev:dv}:b0);
     if(r.status===400&&dv&&!hzgNoDev){r=await post(b0);if(r.ok)hzgNoDev=true}
@@ -6148,7 +6148,7 @@ const NOTES=[
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
 // v3 sheet file from 2026-12-10 (the v2 file hit Google's size limit on 12-09 17:10 KST and stopped taking rows; tools/logs.py still reads it)
-const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='1.10.8',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='1.10.9',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
