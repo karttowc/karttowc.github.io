@@ -6119,6 +6119,47 @@ const arcHas=()=>new Set(arcLoad().map(x=>x.cid));
 function arcOpen(cid){const x=arcLoad().find(y=>y.cid===cid);if(!x)return;if(xOk(cid))delete x.s.p.x;
   arcS={s:S,title};S=x.s;title=false;hofOpen=false;sheet=null;render();window.scrollTo(0,0)}
 function arcClose(){if(!arcS)return;S=arcS.s;title=arcS.title;arcS=null;hofOpen=true;sheet=null;render();window.scrollTo(0,0)}
+/* ---------- 세이브 코드 (v1.10.10-d4): 서버 없이 코드 복사/붙여넣기로 다른 기기·브라우저로 옮김 ----------
+   담는 것: 지금 커리어·내 랭킹 기록·지운 기록 표시·헬멧 보관함·갤러리 올린 것(삭제 열쇠)·좋아요·신고·쓴 것·나만의 색·기록 ID.
+   지난 커리어 다시 보기(k2wc-arc-v1)는 커서 뺌. 불러오면 커리어·기록 ID·나만의 색은 덮고, 목록(랭킹 기록·갤러리)은 합침 */
+const BK_KEYS=[KEY,'k2wc-last','k2wc-hof-v1','k2wc-hof-del','k2wc-uid',HZ_SLOTS,HZG_MINE,HZG_LIKE,HZG_REP,HZG_USED,'k2wc-own-helm','k2wc-own-suit'],BK_PRE='K2WC';
+let bkCode='',bkText='',bkData=null;
+const b64e=u=>{let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const b64d=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+async function zipU(u,on){const S2=on?CompressionStream:DecompressionStream;return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new S2('gzip'))).arrayBuffer())}
+async function bkMake(){const k={};BK_KEYS.forEach(x=>{const v=lsGet(x);if(v!=null)k[x]=v});
+  const u=new TextEncoder().encode(JSON.stringify({v:1,at:Date.now(),ver:LOG_VER,k}));
+  return typeof CompressionStream==='function'?BK_PRE+'1.'+b64e(await zipU(u,1)):BK_PRE+'0.'+b64e(u)}
+async function bkRead(t){t=String(t||'').replace(/\s+/g,'');const m=t.match(/^K2WC([01])\.([A-Za-z0-9_-]+)$/);if(!m)throw'코드가 올바르지 않아요';
+  let u=b64d(m[2]);if(m[1]==='1'){if(typeof DecompressionStream!=='function')throw'이 브라우저에서는 불러올 수 없어요';u=await zipU(u,0)}
+  const d=JSON.parse(new TextDecoder().decode(u));if(!d||!d.k||typeof d.k!=='object')throw'코드가 올바르지 않아요';return d}
+// 목록은 합침(같은 cid·id는 이 기기 것 유지), 보관함은 빈 칸만 채움, 나머지는 덮음
+function bkApply(d){const J=t=>{try{return JSON.parse(t)}catch(e){return null}};
+  Object.entries(d.k).forEach(([k,v])=>{if(!BK_KEYS.includes(k)||typeof v!=='string')return;const a=J(lsGet(k)),b=J(v);
+    if(k===HZ_SLOTS&&Array.isArray(a)&&Array.isArray(b)){lsSet(k,JSON.stringify(b.map((x,i)=>a[i]||x)));return}
+    if(k!==KEY&&Array.isArray(a)&&Array.isArray(b)){const id=x=>x&&typeof x==='object'?x.cid||x.id||JSON.stringify(x):x,has=new Set(a.map(id));lsSet(k,JSON.stringify([...a,...b.filter(x=>!has.has(id(x)))]));return}
+    if(k===KEY)try{localStorage.removeItem(KEY)}catch(e){}lsSet(k,v)})}
+const bkP=d=>{try{const s=JSON.parse(d.k[KEY]);return s&&s.p||null}catch(e){return null}};
+const bkWhat=d=>{const p=bkP(d);
+  return p?(p.retired?`${esc(p.name)} · 은퇴한 커리어`:`${esc(p.name)} · ${p.age}세`):'커리어 없음 (기록·헬멧만)'};
+async function bkCopy(){try{bkCode=await bkMake()}catch(e){toast('코드를 만들지 못했어요');return}render();
+  try{await navigator.clipboard.writeText(bkCode);toast('세이브 코드를 복사했어요')}catch(e){const x=document.getElementById('bkOut');if(x){x.focus();x.select()}toast('코드를 길게 눌러 복사해 주세요')}}
+async function bkCheck(){const x=document.getElementById('bkIn');if(x)bkText=x.value;try{bkData=await bkRead(bkText);sheet='bkgo';render()}catch(e){toast(typeof e==='string'?e:'코드가 올바르지 않아요')}}
+function bkGo(){if(!bkData)return;try{bkApply(bkData)}catch(e){toast('불러오지 못했어요');return}
+  bkData=null;bkText='';bkCode='';arcS=null;S=load();ob=null;sel=null;sheet=null;sheetBack=null;title=true;hofOpen=false;render();window.scrollTo(0,0);toast('세이브를 불러왔어요',1)}
+function bkSheet(){const p=S&&S.p&&bkData&&bkP(bkData);
+  if(sheet==='bkgo')return`<div class="sheet" id="sheetBg"><section class="card"><h3 class="h3">세이브 불러오기</h3>
+    <p style="margin:0">불러올 커리어: <b>${bkWhat(bkData)}</b></p>
+    <p class="muted" style="margin:0;font-size:13px">${p?'이 기기의 지금 커리어는 지워지고 코드 속 커리어로 바뀌어요. 되돌릴 수 없어요.':'코드 속 커리어로 이어서 할 수 있어요.'} 랭킹 내 기록·헬멧 보관함은 합쳐져요.</p>
+    <div class="grid2" style="grid-template-columns:1fr 1fr"><button class="btn ghost" type="button" id="bkBack">취소</button><button class="btn" type="button" id="bkGo"${p?' style="background:var(--bad)"':''}>불러오기</button></div></section></div>`;
+  return`<div class="sheet" id="sheetBg"><section class="card"><h3 class="h3">세이브 코드</h3>
+    <p class="muted" style="margin:0;font-size:13px">코드를 복사해 메모장 등에 보관해 두면, 다른 기기나 브라우저에서 붙여넣어 그대로 이어서 할 수 있어요. 커리어·랭킹 내 기록·헬멧 보관함이 들어가요.</p>
+    <button class="btn" type="button" id="bkCopy">${bkCode?'다시 복사하기':'코드 복사하기'}</button>
+    ${bkCode?`<textarea class="field num" id="bkOut" rows="3" readonly style="resize:none;font-size:11px;word-break:break-all">${esc(bkCode)}</textarea>`:''}
+    <div class="mgrp">불러오기</div>
+    <textarea class="field num" id="bkIn" rows="3" placeholder="복사해 둔 세이브 코드를 붙여넣어 주세요" style="resize:none;font-size:11px;word-break:break-all">${esc(bkText)}</textarea>
+    <button class="btn ghost" type="button" id="bkLoad">불러오기</button>
+    <button class="btn" type="button" id="closeSheet">닫기</button></section></div>`}
 /* ---------- anonymous play log (Google Apps Script -> Sheet) ---------- */
 // 개발자의 말 (찬우가 쓴 글, 고칠 땐 그대로 옮길 것). DEV_NOTE는 개발자의 말 창과 게임 소식에 같이 씀
 const DEV_NOTE=`      <p>안녕하세요, ‘카트부터 월챔까지’ 개발자입니다.</p>
@@ -6162,7 +6203,7 @@ const NOTES=[
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
 // v3 sheet file from 2026-12-10 (the v2 file hit Google's size limit on 12-09 17:10 KST and stopped taking rows; tools/logs.py still reads it)
-const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='1.10.10-d3',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='1.10.10-d4',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
@@ -6353,7 +6394,7 @@ function titleView(){
       <div class="grid2" style="grid-template-columns:1fr 1fr"><button class="btn ghost tico" type="button" id="tHof"><img class="ttro" src="${TROPHY.F1}" alt="">랭킹</button><button class="btn ghost tico" type="button" id="tHzg"><span class="tgal" aria-hidden="true">${OB_GAL.map(helmetImg).join('')}</span>헬멧 갤러리</button></div>`}
     </div>
     <p class="disc">비공식 팬 게임이에요. 수익을 내지 않으며 F1·FIA·각 팀과 관련이 없어요.<br>팀명·로고·선수명 등 상표는 각 소유자의 것이에요.</p>
-    <nav class="tfoot"><button type="button" id="fbOpen">의견 보내기</button><i>·</i><button type="button" data-sheet="dev">개발자의 말</button><i>·</i><a href="privacy.html">개인정보 처리방침</a><i>·</i><a href="guide.html">게임 가이드</a><i>·</i><a href="guides/">공략</a><i>·</i><a href="leagues/">리그 도감</a>
+    <nav class="tfoot"><button type="button" id="fbOpen">의견 보내기</button><i>·</i><button type="button" id="bkOpen">세이브 코드</button><i>·</i><button type="button" data-sheet="dev">개발자의 말</button><i>·</i><a href="privacy.html">개인정보 처리방침</a><i>·</i><a href="guide.html">게임 가이드</a><i>·</i><a href="guides/">공략</a><i>·</i><a href="leagues/">리그 도감</a>
       <span class="tver">v${LOG_VER}</span></nav>
   </div></section>${hofOpen?hofSheet(H):''}`}
 // same trophy names grouped: [[name,count]] in first-seen order
@@ -6714,7 +6755,7 @@ function render(){const g0=sheetGrp(sheet),c0=g0&&root.querySelector('#sheetBg>.
 function render0(){{const rs=JSON.stringify(S&&S.reb||0);if(rs!==rebSig){rebSig=rs;applyReb()}}
   root.classList.toggle('bare',!!title);
   if(S&&S.p&&S.p.retired&&!arcS){hofAdd();arcAdd()}
-  if(title){tabsEl.hidden=true;root.innerHTML=titleView()+(['fb','dev','notes','thx','prob'].includes(sheet)?sheetView():'');return}
+  if(title){tabsEl.hidden=true;root.innerHTML=titleView()+(['fb','dev','notes','thx','prob','bk','bkgo'].includes(sheet)?sheetView():'');return}
   if(!S){if(!ob)obInit();tabsEl.hidden=true;root.innerHTML=obView();return}
   if(S.p.retired){tabsEl.hidden=true;root.innerHTML=retiredView()+(hofOpen?hofSheet(hofLoad()):'')+(sheet?sheetView():'');
     try{const c=drawCard();cardURL=c.toDataURL('image/png');document.getElementById('cardImg').src=cardURL}catch(e){}
@@ -6935,6 +6976,7 @@ function sheetView(){
       <textarea class="field" id="fbText" maxlength="300" rows="5" placeholder="불편한 점, 어려운 구간, 바랐던 기능 등 뭐든 좋아요" style="resize:none">${esc(fbText)}</textarea>
       <p class="muted" style="margin:0;font-size:12px">이름 없이 익명으로 가요.</p>
       <div class="grid2" style="grid-template-columns:1fr 1fr"><button class="btn ghost" type="button" id="closeSheet">닫기</button><button class="btn" type="button" id="fbSend">보내기</button></div></section></div>`;
+  if(sheet==='bk'||sheet==='bkgo')return bkSheet();
   if(sheet==='priv'||sheet==='logdel')return privSheet();
   return menuSheet();
 }
@@ -6955,6 +6997,7 @@ function menuSheet(){
     <button class="btn ghost" type="button" id="toTitle">홈으로</button>
     <button class="btn ghost" type="button" id="fbOpen">의견 보내기</button>
     <button class="btn ghost" type="button" id="privOpen">개인정보 설정</button>
+    <button class="btn ghost" type="button" id="bkOpen">세이브 코드 (기기 옮기기)</button>
     <div class="mgrp">커리어</div>
     ${sheet==='retire'?yn('지금 은퇴하고 커리어 카드를 받을까요? 되돌릴 수 없어요.','cancelNew','confirmRetire','은퇴하기'):S&&S.phase!=='progress'?'<button class="btn ghost" type="button" id="askRetire">은퇴하기</button>':''}
     ${sheet==='confirm'?`<p style="margin:0">지금 커리어는 지워져요. 어떻게 새로 시작할까요?</p><div class="grid2" style="grid-template-columns:1fr 1fr"><button class="btn ghost" type="button" id="confirmNew" style="color:var(--bad)">새로 만들기</button><button class="btn ghost" type="button" id="sameNew" style="color:var(--bad)">같은 드라이버로</button></div><button class="oblink" type="button" id="cancelNew" style="margin:0;color:var(--muted)">취소</button>`:'<button class="btn ghost" type="button" id="askNew" style="color:var(--bad)">새 커리어 시작</button>'}
@@ -6973,6 +7016,7 @@ async function saveFile(filename,data){
 }
 root.addEventListener('input',e=>{
   if(e.target.id==='fbText'){fbText=e.target.value;return}
+  if(e.target.id==='bkIn'){bkText=e.target.value;return}
   if(!ob||S)return;
   if(e.target.id==='obName'){ob.name=e.target.value;ob.nameAuto=false;const b=document.getElementById('obNext');if(b)b.disabled=!ob.name.trim()}
   if(e.target.id==='obNum'){ob.num=clamp(parseInt(e.target.value)||2,2,99);const n=document.getElementById('obN17');if(n)n.hidden=parseInt(e.target.value)!==17}
@@ -7079,6 +7123,11 @@ root.addEventListener('click',e=>{
   if(id==='rkInfo'){rkInfo=!rkInfo;render();return}
   if(id==='hofClose'){hofOpen=false;render();return}
   if(id==='privOpen'){sheet='priv';sheetBack='menu';render();return}
+  if(id==='bkOpen'){sheetBack=sheet==='menu'?'menu':null;sheet='bk';bkCode='';render();return}
+  if(id==='bkCopy'){bkCopy();return}
+  if(id==='bkLoad'){bkCheck();return}
+  if(id==='bkBack'){sheet='bk';bkData=null;render();return}
+  if(id==='bkGo'){bkGo();return}
   if(id==='privBack'){sheet='priv';render();return}
   if(id==='logDel'){sheet='logdel';render();return}
   if(id==='logDelGo'){logDel();return}
