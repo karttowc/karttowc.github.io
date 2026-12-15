@@ -61,6 +61,7 @@ for(let i=0;i<300;i++){smart=i%2===0;
   {const H=S.p.history;for(let j=0;j+1<H.length;j++)if(H[j].dual){res.ds=(res.ds||0)+1;if(H[j+1].role==='race'&&H[j+1].lk==='F1')res.dr=(res.dr||0)+1}}
   {const H=S.p.history;for(let j=0;j+1<H.length;j++)if(H[j].role==='reserve'&&H[j].lk==='F1'){res.rs++;if(H[j+1].role==='race'&&H[j+1].lk==='F1')res.rr++;if(H[j].age<=30){res.ys++;if(H[j+1].role==='race'&&H[j+1].lk==='F1')res.yr++}}}
   {const F=S.p.history.filter(h=>h.lk==='F2');if(F.length){res.f2c=(res.f2c||0)+1;res.f2s=(res.f2s||0)+F.length;const t=F.filter(h=>h.titled).length;res.f2t=(res.f2t||0)+t;if(t){res.f2w=(res.f2w||0)+1;if(S.p.debutYear)res.f2wd=(res.f2wd||0)+1}else if(S.p.debutYear)res.f2nd=(res.f2nd||0)+1}}
+  if(S.p.debutYear){const H=S.p.history,i=H.findIndex(h=>h.sid==='F1'&&h.role==='race'),F=H.slice(0,i).filter(h=>h.lk==='F2'&&h.role==='race'),L=F[F.length-1];res.dbn=(res.dbn||0)+1;if(L&&L.titled)res.dbc=(res.dbc||0)+1;else if(L&&L.pos<=3)res.db23=(res.db23||0)+1}
   if(S.p.acFrom)(res.af=res.af||{})[S.p.acFrom]=(res.af[S.p.acFrom]||0)+1;if(S.p.debutYear){const t=S.p.history.find(h=>h.sid==='F1'&&h.role==='race');if(t)(res.dt=res.dt||{})[t.tid]=(res.dt[t.tid]||0)+1}
   if(skOff){const k=skNo?'declined':'took',g=(res.sk=res.sk||{})[k]=res.sk[k]||{n:0,f1:0,c1:0,c5:0,pk:0};g.n++;if(S.p.debutYear)g.f1++;if(S.p.tot.titles>=1)g.c1++;if(S.p.tot.titles>=5)g.c5++;g.pk+=S.p.peak}
   if(S.p.tot.titles>=1)res.ch1++;if(S.p.tot.titles>=5)res.ch5++;if(S.p.tot.titles>=10)res.ch10=(res.ch10||0)+1;if(S.p.tot.titles>=8)res.ch8=(res.ch8||0)+1;if(S.p.tot.titles>=12)res.ch12=(res.ch12||0)+1;res.tmax=Math.max(res.tmax||0,S.p.tot.titles);(res.rage=res.rage||[]).push(S.p.age);
@@ -79,5 +80,6 @@ if(res.dt)console.log('debut team',JSON.stringify(res.dt),'academy origin',JSON.
 if(res.hk)console.log('home kart n',res.hk.n,'top5',(res.hk.t5/res.hk.n*100).toFixed(0)+'%','went to home F4',(res.hk.nx/res.hk.n*100).toFixed(0)+'%');
 if(res.lgs)console.log('league (n debut champ1+)',Object.entries(res.lgs).map(([k,g])=>k+' '+g.n+' '+(g.f1/g.n*100).toFixed(0)+'% '+(g.c/g.n*100).toFixed(0)+'%').join(' | '));
 if(res.f2c)console.log('F2 careers',res.f2c,'champ',(res.f2w/res.f2c*100).toFixed(0)+'%','season title',(res.f2t/res.f2s*100).toFixed(1)+'%','debut champ/not',(res.f2wd/res.f2w*100).toFixed(0)+'%',((res.f2nd||0)/(res.f2c-res.f2w)*100).toFixed(0)+'%');
+if(res.dbn)console.log('debut last F2: champ',(res.dbc/res.dbn*100).toFixed(0)+'%','2-3',((res.db23||0)/res.dbn*100).toFixed(0)+'%');
 console.log('F1 debut',res.f1/res.n,'champ1+',res.ch1/res.n,'champ5+',res.ch5/res.n,'debut age avg',avg(res.debut).toFixed(1));
 `);

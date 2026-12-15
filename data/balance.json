@@ -337,7 +337,9 @@
    "keep_top_fraction": 0.33,
    "warn_bottom_fraction": 0.33,
    "expel_after_bad_seasons": 2,
-   "promote_chance": 0.5
+   "promote_chance": 0.5,
+   "top3_cut": 10,
+   "top3_chance": 0.6
   },
   "skip_offer": "rookie_champion",
   "f2_max_seasons": 3,

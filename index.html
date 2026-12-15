@@ -1202,7 +1202,9 @@ const B = {
    "keep_top_fraction": 0.33,
    "warn_bottom_fraction": 0.33,
    "expel_after_bad_seasons": 2,
-   "promote_chance": 0.5
+   "promote_chance": 0.5,
+   "top3_cut": 10,
+   "top3_chance": 0.6
   },
   "skip_offer": "rookie_champion",
   "f2_max_seasons": 3,
@@ -3715,7 +3717,9 @@ function makeOffers(pos,field,h2h){
       const thr=f1SeatThr(t,{inF1Race,champF2,f2Top,altRet});
       const fameBias=t.tier==='top'?(p.rep-50)/10:0;
       // McLaren gives an F2 top-3 rookie a chance (Norris, Piastri)
-      const rt=rbRoute&&ovr<thr&&t.id==='mclaren'&&f2Top&&ovr>=thr-TR.mc_cut?'mc':null;
+      const rt=rbRoute&&ovr<thr&&t.id==='mclaren'&&f2Top&&ovr>=thr-TR.mc_cut?'mc':
+        // academy F2 top-3 (not champion) rookie: the academy's own team gives them a chance (Norris, Tsunoda, Hadjar)
+        mine&&f2Top&&!champF2&&!inF1Race&&ovr<thr&&ovr>=thr-B.career.academy.top3_cut?'ac':null;
       const rivalJr=!inF1Race&&(S.jr||[]).filter(d=>d.st==='on'&&d.series==='F2'&&ovrOf(d.stats)>=76).sort((a,b)=>ovrOf(b.stats)-ovrOf(a.stats))[0];
       if(!rt&&rivalJr&&ovrOf(rivalJr.stats)+(rivalJr.last&&rivalJr.last.pos<=3?3:0)>ovr+2&&!mine&&!altRet&&!rsvBoost(t)){lostTo.push([rivalJr.name,t.name]);continue}
       if(ovr>=thr||rt)cands.push({t,score:t.machine+rnd(-4,4)+(mine?5:0)+fameBias,mine,rt});
@@ -3733,14 +3737,14 @@ function makeOffers(pos,field,h2h){
       else if(ovr>=f1SeatThr(t,{inF1Race,champF2,f2Top,altRet})-TR.mw_gap){const free=(S.vacancies||[]).includes(t.id),ds=S.f1.filter(d=>d.team===t.id);
         if(free||ds.length&&Math.random()<TR.mw_poach)cands.push({t,score:t.machine+10,mine:true,rt:'mw',...(free?{}:{poach:ds.reduce((a,b)=>ovrOf(a.stats)<=ovrOf(b.stats)?a:b)})})}}
     if(lostTo.length&&!cands.length)evs.push(`${lostTo[0][1]} 시트는 F2의 ${lostTo[0][0]}에게 돌아갔어요.`);
-    const RTX={mw:['메르세데스 루트','메르세데스 육성 코스',`메르세데스가 ${tnm('williams')}에서 경험을 쌓으라며 시트를 마련해 줬어요.`],mc:['맥라렌 루트','F2 상위권 루키 기회','맥라렌이 F2에서의 활약을 보고 루키 시트를 제안했어요.']};
+    const RTX={mw:['메르세데스 루트','메르세데스 육성 코스',`메르세데스가 ${tnm('williams')}에서 경험을 쌓으라며 시트를 마련해 줬어요.`],mc:['맥라렌 루트','F2 상위권 루키 기회','맥라렌이 F2에서의 활약을 보고 루키 시트를 제안했어요.'],ac:['아카데미 루트','아카데미 루키 기회',`${ac?ac.name:'아카데미'}에서 F2에서의 활약을 보고 루키 시트를 마련해 줬어요.`]};
     cands.sort((a,b)=>b.score-a.score).filter(c=>(!bound||c.t.machine>teamDef(p.team.id).machine)&&!o.some(x=>x.kind==='f1'&&x.teamId===c.t.id)).slice(0,bound?1:3).forEach(c=>{const tr=terms(c.t),X=c.rt&&RTX[c.rt];if(X)evs.push(X[2]);
       o.push({kind:'f1',teamId:c.t.id,...tr,...(c.poach?{poach:c.poach.id}:{}),...(c.rt==='mw'?{mwRoute:1}:{}),title:`${c.t.name} 레이스 시트`,
       sub:`${tr.termTxt} · ${TIER_LBL[c.t.tier]} · 머신 ${c.t.machine}${X?' · '+X[1]:''}${c.poach?` · ${c.poach.name} 대신`:''}${ac&&!c.mine?' · 아카데미 계약 해지':''}`,color:c.t.color,short:c.t.short,tag:X?X[0]:bound?'바이아웃 제안':altRet?'F1 재도전':scv(c.t.id)>=85&&!c.mine?'스카우트 제안':'F1'})});
     // academy F2 champion with no academy seat open: sometimes the academy drops a driver from its junior team to make room
-    if(ac&&champF2&&!inF1Race&&!o.some(x=>x.kind==='f1'&&ac.teams.includes(x.teamId))&&Math.random()<B.career.academy.promote_chance){
+    if(ac&&(champF2||f2Top)&&!inF1Race&&!o.some(x=>x.kind==='f1'&&ac.teams.includes(x.teamId))&&Math.random()<(champF2?B.career.academy.promote_chance:B.career.academy.top3_chance)){
       const t=teamDef([...ac.teams].filter(id=>!(rbRoute&&(id==='redbull'||id==='ferrari'))).sort((a,b)=>teamDef(a).machine-teamDef(b).machine)[0]),ds=S.f1.filter(d=>d.team===t.id);
-      if(ds.length&&ovr>=f1SeatThr(t,{inF1Race,champF2,f2Top,altRet})){const weak=ds.reduce((a,b)=>ovrOf(a.stats)<=ovrOf(b.stats)?a:b),tr=terms(t);
+      if(ds.length&&ovr>=f1SeatThr(t,{inF1Race,champF2,f2Top,altRet})-(champF2?0:B.career.academy.top3_cut)){const weak=ds.reduce((a,b)=>ovrOf(a.stats)<=ovrOf(b.stats)?a:b),tr=terms(t);
         evs.push(`${ac.name}에서 ${weak.name}${josa(weak.name)} 빼고 ${t.name} 시트를 주겠대요.`);
         o.unshift({kind:'f1',teamId:t.id,...tr,poach:weak.id,promo:true,title:`${t.name} 레이스 시트`,sub:`${tr.termTxt} · ${TIER_LBL[t.tier]} · 머신 ${t.machine} · ${weak.name} 대신`,color:t.color,short:t.short,tag:'아카데미 승격'})}}
     // F2 champion with no F1 offer at all: sometimes a bottom team drops its weaker driver to sign them
@@ -6148,7 +6152,7 @@ const NOTES=[
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
 // v3 sheet file from 2026-12-10 (the v2 file hit Google's size limit on 12-09 17:10 KST and stopped taking rows; tools/logs.py still reads it)
-const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='1.10.10-d1',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='1.10.10-d2',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
