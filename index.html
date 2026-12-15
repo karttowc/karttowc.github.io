@@ -413,6 +413,7 @@ label.lbl{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--
 .mlink{background:none;border:0;padding:2px 4px;color:var(--bad);font-size:14px;font-weight:600;align-self:flex-start;text-decoration:underline;text-underline-offset:3px}
 .sheet .stick{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom,0px));margin-bottom:calc(-24px - env(safe-area-inset-bottom,0px));padding:10px 0 calc(24px + env(safe-area-inset-bottom,0px));background:var(--surface);box-shadow:0 -14px 14px var(--surface)}
 .big{font-family:var(--num);font-weight:700;font-size:34px;line-height:1}
+.n17{padding:12px 14px;text-align:center}.n17[hidden]{display:none}.n17 b{display:block;font-size:14px}.n17 p{margin:6px 0 0;font-size:12px;line-height:1.55;color:var(--muted)}
 .statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center}
 .statgrid div{display:flex;flex-direction:column;gap:2px}
 .statgrid span{font-size:12px;color:var(--muted)}
@@ -5551,9 +5552,17 @@ function closestCard(){const p=S.p;if(p.history.some(h=>h.sid==='F1'&&h.titled))
   const gap=c.cp!=null?c.cp-c.points:null;
   return`<section class="card"><h3 class="h3">월챔에 가장 가까이 간 시즌</h3><div class="row"><span>${c.year} · ${esc(c.team)}</span><b class="num" style="font-size:20px">${c.pos}위</b></div>
     <p class="muted" style="margin:0;font-size:14px">${c.points}점${gap!=null?` · 챔피언 ${esc(jo(c.cn,'과','와'))} <b style="color:var(--fg)">${gap}점 차</b>`:''}</p></section>`}
+/* 지금 리그 통산(v1.10.10-d3): F1이 아닌 리그(WEC·인디카 등)에서 뛰는 중이면 그 리그 시즌을 합쳐 F1 통산 위에. 시즌 기록 lk로 묶음 */
+function lgTot(p){const h=p.history,L=h.at(-1);if(!L||L.sid==='F1'||L.sid!=='ALT')return'';
+  const A=h.filter(x=>x.sid==='ALT'&&x.lk===L.lk&&x.starts>0);if(!A.length)return'';const sm=k=>A.reduce((a,x)=>a+(x[k]||0),0);
+  const nm=L.series;
+  return`<section class="card"><h3 class="h3">${sLogo(L.lk)}${esc(nm)} 통산</h3>
+    <div class="statgrid"><div><b class="big num" style="color:var(--gold)">${A.filter(x=>x.titled).length}</b><span>챔피언</span></div><div><b class="big num">${sm('wins')}</b><span>우승</span></div><div><b class="big num">${sm('podiums')}</b><span>포디움</span></div>
+    <div><b class="big num">${sm('poles')}</b><span>폴</span></div><div><b class="big num">${sm('starts')}</b><span>출전</span></div><div><b class="big num">${sm('points')}</b><span>포인트</span></div></div></section>`}
 function recordsBody(){
   const p=S.p,T=p.tot,st=S.last&&!p.retired?S.last.standings:null;
-  return`<section class="card"><h3 class="h3">F1 통산</h3>
+  const lt=lgTot(p);
+  return`${lt||''}<section class="card"><h3 class="h3">F1 통산</h3>
     <div class="statgrid"><div><b class="big num" style="color:var(--gold)">${T.titles}</b><span>월드 챔피언</span></div><div><b class="big num">${T.wins}</b><span>우승</span></div><div><b class="big num">${T.podiums}</b><span>포디움</span></div>
     <div><b class="big num">${T.poles}</b><span>폴</span></div><div><b class="big num">${T.starts}</b><span>출전</span></div><div><b class="big num">${T.points}</b><span>포인트</span></div></div>
     ${p.jr.length||altTrophies().length?`<div class="chips">${p.jr.map(j=>`<span class="chip gold">${esc(j.name)} 챔피언 ${j.year}</span>`).join('')}${altTrophies().map(j=>`<span class="chip silver">${esc(j.n)} ${j.y}</span>`).join('')}</div>`:''}
@@ -6036,6 +6045,7 @@ function obView(){
     <section class="card obid"><div class="obidav">${avatar(ob.av,ob.helmet,76)}</div><div class="obidf"><label class="lbl" for="obName">이름<input class="field" id="obName" maxlength="12" placeholder="이름" value="${esc(ob.name)}"></label>
       <div class="obidr"><label class="lbl" for="obNat">국적<select class="field" id="obNat">${Object.entries(K.nationalities).sort((a,b)=>a[1].localeCompare(b[1],'ko')).map(([k,v])=>`<option value="${k}"${k===ob.nat?' selected':''}>${v}</option>`).join('')}</select></label>
       <label class="lbl" for="obNum">차량 번호<input class="field num" id="obNum" type="number" min="2" max="99" value="${ob.num}"></label></div></div></section>
+    <section class="card n17" id="obN17"${+ob.num===17?'':' hidden'}><b>영원한 17번, 쥘 비앙키를 기립니다</b><p>F1은 2015년, 쥘 비앙키를 기리며 그의 번호 17번을 영구 결번했습니다. 이 번호는 지금도 F1 그리드에서 그를 기억하는 자리로 남아 있습니다.</p></section>
     <button class="btn" type="button" id="obNext" ${ob.name.trim()?'':'disabled'}>다음</button>`}
   if(ob.step===2){const h=normHelmet(ob.helmet),tm=obSuitTeam(h),os=obOwn('k2wc-own-suit'),own=ob.suitOpen||!tm&&!!os&&h.base===os.b&&h.sec===os.s;
     return`${top}${head('슈트 색을 골라요')}
@@ -6152,7 +6162,7 @@ const NOTES=[
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
 // v3 sheet file from 2026-12-10 (the v2 file hit Google's size limit on 12-09 17:10 KST and stopped taking rows; tools/logs.py still reads it)
-const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='1.10.10-d2',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='1.10.10-d3',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
@@ -6965,7 +6975,7 @@ root.addEventListener('input',e=>{
   if(e.target.id==='fbText'){fbText=e.target.value;return}
   if(!ob||S)return;
   if(e.target.id==='obName'){ob.name=e.target.value;ob.nameAuto=false;const b=document.getElementById('obNext');if(b)b.disabled=!ob.name.trim()}
-  if(e.target.id==='obNum'){ob.num=clamp(parseInt(e.target.value)||2,2,99)}
+  if(e.target.id==='obNum'){ob.num=clamp(parseInt(e.target.value)||2,2,99);const n=document.getElementById('obN17');if(n)n.hidden=parseInt(e.target.value)!==17}
 });
 root.addEventListener('pointerdown',duelTip);root.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='mouse')duelTip(e)});
 root.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('hcust'))hcustOpen=e.target.open},true);
