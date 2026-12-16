@@ -11,7 +11,12 @@
 <link rel="canonical" href="https://karttowc.github.io/">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3">
 <link rel="icon" type="image/png" sizes="512x512" href="favicon.png?v=3">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="카트부터 월챔까지">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#0E0F12">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="카트부터 월챔까지">
@@ -413,6 +418,7 @@ label.lbl{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--
 .mlink{background:none;border:0;padding:2px 4px;color:var(--bad);font-size:14px;font-weight:600;align-self:flex-start;text-decoration:underline;text-underline-offset:3px}
 .sheet .stick{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom,0px));margin-bottom:calc(-24px - env(safe-area-inset-bottom,0px));padding:10px 0 calc(24px + env(safe-area-inset-bottom,0px));background:var(--surface);box-shadow:0 -14px 14px var(--surface)}
 .big{font-family:var(--num);font-weight:700;font-size:34px;line-height:1}
+.n17{padding:12px 14px;text-align:center}.n17[hidden]{display:none}.n17 b{display:block;font-size:14px}.n17 p{margin:6px 0 0;font-size:12px;line-height:1.55;color:var(--muted)}
 .statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center}
 .statgrid div{display:flex;flex-direction:column;gap:2px}
 .statgrid span{font-size:12px;color:var(--muted)}
@@ -579,7 +585,7 @@ html,body{margin:0}
 @media (prefers-reduced-motion:reduce){.fuel .gauge i{animation:none}}
 .tfoot .tver{flex-basis:100%;text-align:center;color:#6B7290;padding-top:2px}
 .tnews{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#D6DAEA;display:grid;place-items:center;cursor:pointer;z-index:3}
-.tban{position:absolute;top:20px;left:50%;transform:translateX(-50%);z-index:3;height:32px;width:max-content;max-width:calc(100% - 140px);padding:0 14px;border-radius:16px;background:rgba(255,196,0,.14);border:1px solid rgba(255,196,0,.4);color:#FFE08A;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.tban{position:absolute;top:20px;left:50%;transform:translateX(-50%);z-index:3;height:32px;width:max-content;max-width:calc(100% - 240px);padding:0 14px;border-radius:16px;background:rgba(255,196,0,.14);border:1px solid rgba(255,196,0,.4);color:#FFE08A;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .ttl.ban .in{padding-top:68px}
 .thxbg{align-items:center;padding:16px}
 .thx{position:relative;overflow:hidden;border-radius:24px!important;max-width:400px!important;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 18px 18px!important;background:radial-gradient(120% 70% at 50% 0%,#3A2A08 0%,#15161C 55%,#0E0F13 100%);border:1px solid rgba(255,196,0,.35)}
@@ -614,6 +620,8 @@ html,body{margin:0}
 .tban.new{background-image:linear-gradient(100deg,transparent 30%,rgba(255,236,160,.45) 50%,transparent 70%);background-size:250% 100%;animation:tbsh 2.4s ease-in-out infinite;border-color:rgba(255,196,0,.75)}
 @keyframes tbsh{0%{background-position:120% 0}60%,100%{background-position:-20% 0}}
 .tnews:active{background:rgba(255,255,255,.16)}
+.tnews.tset{right:auto;left:14px}.tnews.ta2h{right:66px}
+.a2st{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:15px}.a2st svg{vertical-align:-4px;margin:0 2px}
 .tnews.dot::after{content:'';position:absolute;top:8px;right:8px;width:10px;height:10px;border-radius:50%;background:#FF8A00;box-shadow:0 0 0 2px #10142A}
 .ttl .ask{background:#1A1D2B;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .lights{position:fixed;inset:0;z-index:99;background:rgba(4,5,9,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;cursor:pointer}
@@ -2241,7 +2249,9 @@ function makeOffers(pos,field,h2h){
       const thr=f1SeatThr(t,{inF1Race,champF2,f2Top,altRet});
       const fameBias=t.tier==='top'?(p.rep-50)/10:0;
       // McLaren gives an F2 top-3 rookie a chance (Norris, Piastri)
-      const rt=rbRoute&&ovr<thr&&t.id==='mclaren'&&f2Top&&ovr>=thr-TR.mc_cut?'mc':null;
+      const rt=rbRoute&&ovr<thr&&t.id==='mclaren'&&f2Top&&ovr>=thr-TR.mc_cut?'mc':
+        // academy F2 top-3 (not champion) rookie: the academy's own team gives them a chance (Norris, Tsunoda, Hadjar)
+        mine&&f2Top&&!champF2&&!inF1Race&&ovr<thr&&ovr>=thr-B.career.academy.top3_cut?'ac':null;
       const rivalJr=!inF1Race&&(S.jr||[]).filter(d=>d.st==='on'&&d.series==='F2'&&ovrOf(d.stats)>=76).sort((a,b)=>ovrOf(b.stats)-ovrOf(a.stats))[0];
       if(!rt&&rivalJr&&ovrOf(rivalJr.stats)+(rivalJr.last&&rivalJr.last.pos<=3?3:0)>ovr+2&&!mine&&!altRet&&!rsvBoost(t)){lostTo.push([rivalJr.name,t.name]);continue}
       if(ovr>=thr||rt)cands.push({t,score:t.machine+rnd(-4,4)+(mine?5:0)+fameBias,mine,rt});
@@ -2259,14 +2269,14 @@ function makeOffers(pos,field,h2h){
       else if(ovr>=f1SeatThr(t,{inF1Race,champF2,f2Top,altRet})-TR.mw_gap){const free=(S.vacancies||[]).includes(t.id),ds=S.f1.filter(d=>d.team===t.id);
         if(free||ds.length&&Math.random()<TR.mw_poach)cands.push({t,score:t.machine+10,mine:true,rt:'mw',...(free?{}:{poach:ds.reduce((a,b)=>ovrOf(a.stats)<=ovrOf(b.stats)?a:b)})})}}
     if(lostTo.length&&!cands.length)evs.push(`${lostTo[0][1]} 시트는 F2의 ${lostTo[0][0]}에게 돌아갔어요.`);
-    const RTX={mw:['메르세데스 루트','메르세데스 육성 코스',`메르세데스가 ${tnm('williams')}에서 경험을 쌓으라며 시트를 마련해 줬어요.`],mc:['맥라렌 루트','F2 상위권 루키 기회','맥라렌이 F2에서의 활약을 보고 루키 시트를 제안했어요.']};
+    const RTX={mw:['메르세데스 루트','메르세데스 육성 코스',`메르세데스가 ${tnm('williams')}에서 경험을 쌓으라며 시트를 마련해 줬어요.`],mc:['맥라렌 루트','F2 상위권 루키 기회','맥라렌이 F2에서의 활약을 보고 루키 시트를 제안했어요.'],ac:['아카데미 루트','아카데미 루키 기회',`${ac?ac.name:'아카데미'}에서 F2에서의 활약을 보고 루키 시트를 마련해 줬어요.`]};
     cands.sort((a,b)=>b.score-a.score).filter(c=>(!bound||c.t.machine>teamDef(p.team.id).machine)&&!o.some(x=>x.kind==='f1'&&x.teamId===c.t.id)).slice(0,bound?1:3).forEach(c=>{const tr=terms(c.t),X=c.rt&&RTX[c.rt];if(X)evs.push(X[2]);
       o.push({kind:'f1',teamId:c.t.id,...tr,...(c.poach?{poach:c.poach.id}:{}),...(c.rt==='mw'?{mwRoute:1}:{}),title:`${c.t.name} 레이스 시트`,
       sub:`${tr.termTxt} · ${TIER_LBL[c.t.tier]} · 머신 ${c.t.machine}${X?' · '+X[1]:''}${c.poach?` · ${c.poach.name} 대신`:''}${ac&&!c.mine?' · 아카데미 계약 해지':''}`,color:c.t.color,short:c.t.short,tag:X?X[0]:bound?'바이아웃 제안':altRet?'F1 재도전':scv(c.t.id)>=85&&!c.mine?'스카우트 제안':'F1'})});
     // academy F2 champion with no academy seat open: sometimes the academy drops a driver from its junior team to make room
-    if(ac&&champF2&&!inF1Race&&!o.some(x=>x.kind==='f1'&&ac.teams.includes(x.teamId))&&Math.random()<B.career.academy.promote_chance){
+    if(ac&&(champF2||f2Top)&&!inF1Race&&!o.some(x=>x.kind==='f1'&&ac.teams.includes(x.teamId))&&Math.random()<(champF2?B.career.academy.promote_chance:B.career.academy.top3_chance)){
       const t=teamDef([...ac.teams].filter(id=>!(rbRoute&&(id==='redbull'||id==='ferrari'))).sort((a,b)=>teamDef(a).machine-teamDef(b).machine)[0]),ds=S.f1.filter(d=>d.team===t.id);
-      if(ds.length&&ovr>=f1SeatThr(t,{inF1Race,champF2,f2Top,altRet})){const weak=ds.reduce((a,b)=>ovrOf(a.stats)<=ovrOf(b.stats)?a:b),tr=terms(t);
+      if(ds.length&&ovr>=f1SeatThr(t,{inF1Race,champF2,f2Top,altRet})-(champF2?0:B.career.academy.top3_cut)){const weak=ds.reduce((a,b)=>ovrOf(a.stats)<=ovrOf(b.stats)?a:b),tr=terms(t);
         evs.push(`${ac.name}에서 ${weak.name}${josa(weak.name)} 빼고 ${t.name} 시트를 주겠대요.`);
         o.unshift({kind:'f1',teamId:t.id,...tr,poach:weak.id,promo:true,title:`${t.name} 레이스 시트`,sub:`${tr.termTxt} · ${TIER_LBL[t.tier]} · 머신 ${t.machine} · ${weak.name} 대신`,color:t.color,short:t.short,tag:'아카데미 승격'})}}
     // F2 champion with no F1 offer at all: sometimes a bottom team drops its weaker driver to sign them
@@ -4073,9 +4083,17 @@ function closestCard(){const p=S.p;if(p.history.some(h=>h.sid==='F1'&&h.titled))
   const gap=c.cp!=null?c.cp-c.points:null;
   return`<section class="card"><h3 class="h3">월챔에 가장 가까이 간 시즌</h3><div class="row"><span>${c.year} · ${esc(c.team)}</span><b class="num" style="font-size:20px">${c.pos}위</b></div>
     <p class="muted" style="margin:0;font-size:14px">${c.points}점${gap!=null?` · 챔피언 ${esc(jo(c.cn,'과','와'))} <b style="color:var(--fg)">${gap}점 차</b>`:''}</p></section>`}
+/* 지금 리그 통산(v1.10.10-d3): F1이 아닌 리그(WEC·인디카 등)에서 뛰는 중이면 그 리그 시즌을 합쳐 F1 통산 위에. 시즌 기록 lk로 묶음 */
+function lgTot(p){const h=p.history,L=h.at(-1);if(!L||L.sid==='F1'||L.sid!=='ALT')return'';
+  const A=h.filter(x=>x.sid==='ALT'&&x.lk===L.lk&&x.starts>0);if(!A.length)return'';const sm=k=>A.reduce((a,x)=>a+(x[k]||0),0);
+  const nm=L.series;
+  return`<section class="card"><h3 class="h3">${sLogo(L.lk)}${esc(nm)} 통산</h3>
+    <div class="statgrid"><div><b class="big num" style="color:var(--gold)">${A.filter(x=>x.titled).length}</b><span>챔피언</span></div><div><b class="big num">${sm('wins')}</b><span>우승</span></div><div><b class="big num">${sm('podiums')}</b><span>포디움</span></div>
+    <div><b class="big num">${sm('poles')}</b><span>폴</span></div><div><b class="big num">${sm('starts')}</b><span>출전</span></div><div><b class="big num">${sm('points')}</b><span>포인트</span></div></div></section>`}
 function recordsBody(){
   const p=S.p,T=p.tot,st=S.last&&!p.retired?S.last.standings:null;
-  return`<section class="card"><h3 class="h3">F1 통산</h3>
+  const lt=lgTot(p);
+  return`${lt||''}<section class="card"><h3 class="h3">F1 통산</h3>
     <div class="statgrid"><div><b class="big num" style="color:var(--gold)">${T.titles}</b><span>월드 챔피언</span></div><div><b class="big num">${T.wins}</b><span>우승</span></div><div><b class="big num">${T.podiums}</b><span>포디움</span></div>
     <div><b class="big num">${T.poles}</b><span>폴</span></div><div><b class="big num">${T.starts}</b><span>출전</span></div><div><b class="big num">${T.points}</b><span>포인트</span></div></div>
     ${p.jr.length||altTrophies().length?`<div class="chips">${p.jr.map(j=>`<span class="chip gold">${esc(j.name)} 챔피언 ${j.year}</span>`).join('')}${altTrophies().map(j=>`<span class="chip silver">${esc(j.n)} ${j.y}</span>`).join('')}</div>`:''}
@@ -4558,6 +4576,7 @@ function obView(){
     <section class="card obid"><div class="obidav">${avatar(ob.av,ob.helmet,76)}</div><div class="obidf"><label class="lbl" for="obName">이름<input class="field" id="obName" maxlength="12" placeholder="이름" value="${esc(ob.name)}"></label>
       <div class="obidr"><label class="lbl" for="obNat">국적<select class="field" id="obNat">${Object.entries(K.nationalities).sort((a,b)=>a[1].localeCompare(b[1],'ko')).map(([k,v])=>`<option value="${k}"${k===ob.nat?' selected':''}>${v}</option>`).join('')}</select></label>
       <label class="lbl" for="obNum">차량 번호<input class="field num" id="obNum" type="number" min="2" max="99" value="${ob.num}"></label></div></div></section>
+    <section class="card n17" id="obN17"${+ob.num===17?'':' hidden'}><b>영원한 17번, 쥘 비앙키를 기립니다</b><p>F1은 2015년, 쥘 비앙키를 기리며 그의 번호 17번을 영구 결번했습니다. 이 번호는 지금도 F1 그리드에서 그를 기억하는 자리로 남아 있습니다.</p></section>
     <button class="btn" type="button" id="obNext" ${ob.name.trim()?'':'disabled'}>다음</button>`}
   if(ob.step===2){const h=normHelmet(ob.helmet),tm=obSuitTeam(h),os=obOwn('k2wc-own-suit'),own=ob.suitOpen||!tm&&!!os&&h.base===os.b&&h.sec===os.s;
     return`${top}${head('슈트 색을 골라요')}
@@ -4631,6 +4650,47 @@ const arcHas=()=>new Set(arcLoad().map(x=>x.cid));
 function arcOpen(cid){const x=arcLoad().find(y=>y.cid===cid);if(!x)return;if(xOk(cid))delete x.s.p.x;
   arcS={s:S,title};S=x.s;title=false;hofOpen=false;sheet=null;render();window.scrollTo(0,0)}
 function arcClose(){if(!arcS)return;S=arcS.s;title=arcS.title;arcS=null;hofOpen=true;sheet=null;render();window.scrollTo(0,0)}
+/* ---------- 세이브 코드 (v1.10.10-d4): 서버 없이 코드 복사/붙여넣기로 다른 기기·브라우저로 옮김 ----------
+   담는 것: 지금 커리어·내 랭킹 기록·지운 기록 표시·헬멧 보관함·갤러리 올린 것(삭제 열쇠)·좋아요·신고·쓴 것·나만의 색·기록 ID.
+   지난 커리어 다시 보기(k2wc-arc-v1)는 커서 뺌. 불러오면 커리어·기록 ID·나만의 색은 덮고, 목록(랭킹 기록·갤러리)은 합침 */
+const BK_KEYS=[KEY,'k2wc-last','k2wc-hof-v1','k2wc-hof-del','k2wc-uid',HZ_SLOTS,HZG_MINE,HZG_LIKE,HZG_REP,HZG_USED,'k2wc-own-helm','k2wc-own-suit'],BK_PRE='K2WC';
+let bkCode='',bkText='',bkData=null;
+const b64e=u=>{let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const b64d=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+async function zipU(u,on){const S2=on?CompressionStream:DecompressionStream;return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new S2('gzip'))).arrayBuffer())}
+async function bkMake(){const k={};BK_KEYS.forEach(x=>{const v=lsGet(x);if(v!=null)k[x]=v});
+  const u=new TextEncoder().encode(JSON.stringify({v:1,at:Date.now(),ver:LOG_VER,k}));
+  return typeof CompressionStream==='function'?BK_PRE+'1.'+b64e(await zipU(u,1)):BK_PRE+'0.'+b64e(u)}
+async function bkRead(t){t=String(t||'').replace(/\s+/g,'');const m=t.match(/^K2WC([01])\.([A-Za-z0-9_-]+)$/);if(!m)throw'코드가 올바르지 않아요';
+  let u=b64d(m[2]);if(m[1]==='1'){if(typeof DecompressionStream!=='function')throw'이 브라우저에서는 불러올 수 없어요';u=await zipU(u,0)}
+  const d=JSON.parse(new TextDecoder().decode(u));if(!d||!d.k||typeof d.k!=='object')throw'코드가 올바르지 않아요';return d}
+// 목록은 합침(같은 cid·id는 이 기기 것 유지), 보관함은 빈 칸만 채움, 나머지는 덮음
+function bkApply(d){const J=t=>{try{return JSON.parse(t)}catch(e){return null}};
+  Object.entries(d.k).forEach(([k,v])=>{if(!BK_KEYS.includes(k)||typeof v!=='string')return;const a=J(lsGet(k)),b=J(v);
+    if(k===HZ_SLOTS&&Array.isArray(a)&&Array.isArray(b)){lsSet(k,JSON.stringify(b.map((x,i)=>a[i]||x)));return}
+    if(k!==KEY&&Array.isArray(a)&&Array.isArray(b)){const id=x=>x&&typeof x==='object'?x.cid||x.id||JSON.stringify(x):x,has=new Set(a.map(id));lsSet(k,JSON.stringify([...a,...b.filter(x=>!has.has(id(x)))]));return}
+    if(k===KEY)try{localStorage.removeItem(KEY)}catch(e){}lsSet(k,v)})}
+const bkP=d=>{try{const s=JSON.parse(d.k[KEY]);return s&&s.p||null}catch(e){return null}};
+const bkWhat=d=>{const p=bkP(d);
+  return p?(p.retired?`${esc(p.name)} · 은퇴한 커리어`:`${esc(p.name)} · ${p.age}세`):'커리어 없음 (기록·헬멧만)'};
+async function bkCopy(){try{bkCode=await bkMake()}catch(e){toast('코드를 만들지 못했어요');return}render();
+  try{await navigator.clipboard.writeText(bkCode);toast('세이브 코드를 복사했어요')}catch(e){const x=document.getElementById('bkOut');if(x){x.focus();x.select()}toast('코드를 길게 눌러 복사해 주세요')}}
+async function bkCheck(){const x=document.getElementById('bkIn');if(x)bkText=x.value;try{bkData=await bkRead(bkText);sheet='bkgo';render()}catch(e){toast(typeof e==='string'?e:'코드가 올바르지 않아요')}}
+function bkGo(){if(!bkData)return;try{bkApply(bkData)}catch(e){toast('불러오지 못했어요');return}
+  bkData=null;bkText='';bkCode='';arcS=null;S=load();ob=null;sel=null;sheet=null;sheetBack=null;title=true;hofOpen=false;render();window.scrollTo(0,0);toast('세이브를 불러왔어요',1)}
+function bkSheet(){const p=S&&S.p&&bkData&&bkP(bkData);
+  if(sheet==='bkgo')return`<div class="sheet" id="sheetBg"><section class="card"><h3 class="h3">세이브 불러오기</h3>
+    <p style="margin:0">불러올 커리어: <b>${bkWhat(bkData)}</b></p>
+    <p class="muted" style="margin:0;font-size:13px">${p?'이 기기의 지금 커리어는 지워지고 코드 속 커리어로 바뀌어요. 되돌릴 수 없어요.':'코드 속 커리어로 이어서 할 수 있어요.'} 랭킹 내 기록·헬멧 보관함은 합쳐져요.</p>
+    <div class="grid2" style="grid-template-columns:1fr 1fr"><button class="btn ghost" type="button" id="bkBack">취소</button><button class="btn" type="button" id="bkGo"${p?' style="background:var(--bad)"':''}>불러오기</button></div></section></div>`;
+  return`<div class="sheet" id="sheetBg"><section class="card"><h3 class="h3">세이브 코드</h3>
+    <p class="muted" style="margin:0;font-size:13px">코드를 복사해 메모장 등에 보관해 두면, 다른 기기나 브라우저에서 붙여넣어 그대로 이어서 할 수 있어요. 커리어·랭킹 내 기록·헬멧 보관함이 들어가요.</p>
+    <button class="btn" type="button" id="bkCopy">${bkCode?'복사하기':'코드 복사하기'}</button>
+    ${bkCode?`<textarea class="field num" id="bkOut" rows="3" readonly style="resize:none;font-size:11px;word-break:break-all">${esc(bkCode)}</textarea>`:''}
+    <div class="mgrp">불러오기</div>
+    <textarea class="field num" id="bkIn" rows="3" placeholder="복사해 둔 세이브 코드를 붙여넣어 주세요" style="resize:none;font-size:11px;word-break:break-all">${esc(bkText)}</textarea>
+    <button class="btn ghost" type="button" id="bkLoad">불러오기</button>
+    <button class="btn" type="button" id="closeSheet">닫기</button></section></div>`}
 /* ---------- anonymous play log (Google Apps Script -> Sheet) ---------- */
 // 개발자의 말 (찬우가 쓴 글, 고칠 땐 그대로 옮길 것). DEV_NOTE는 개발자의 말 창과 게임 소식에 같이 씀
 const DEV_NOTE=`      <p>안녕하세요, ‘카트부터 월챔까지’ 개발자입니다.</p>
@@ -4643,6 +4703,7 @@ const FUEL_URL='https://qr.kakaopay.com/FR5iI9U5C';
 // 선택지 확률 정확도 공지 표: [구간, 표시 평균, 실제] (11-15 플레이 기록)
 const PROB=[[10,15.6,15.3],[20,24.4,24.3],[30,34.7,34.8],[40,44.1,43.9],[50,53.9,54.2],[60,62.9,62.8],[70,73.9,73.4],[80,84.0,84.0]].map(r=>[r[0],r[1].toFixed(1),r[2].toFixed(1)]);
 const NOTES=[
+ {v:'1.10.10',d:'2026.12.16',hot:true,t:'세이브 코드, 홈 화면에 추가',items:['설정의 세이브 코드로 커리어를 다른 기기나 브라우저로 옮길 수 있습니다. 코드를 복사해 두었다가 새 기기에서 붙여넣으면 그대로 이어서 할 수 있습니다','첫 화면과 설정에 홈 화면에 추가 버튼이 생겼습니다. 홈 화면에 추가하면 앱처럼 전체 화면으로 바로 열립니다','첫 화면 왼쪽 위에 설정 버튼이 생겼습니다','아카데미 소속 드라이버는 F2 챔피언이 아니어도 상위권 성적으로 자기 팀 F1 데뷔 기회를 얻을 수 있습니다','F1 시트를 얻기 전 상위 팀의 관심도가 조금 더 잘 오릅니다','기록 탭에 지금 뛰고 있는 리그(WEC·인디카 등)의 통산 기록이 함께 표시됩니다','드라이버 번호로 17번을 고르면 쥘 비앙키를 기리는 문구가 나옵니다','보내 주신 의견이 이번 업데이트에 반영됐습니다. 감사합니다']},
  {v:'1.10.3',d:'2026.12.09',hot:true,t:'이적 시장 개편, 패독 새 단장',items:['이적 시장에서는 다음 시즌 머신 성능과 팀 체급을 알 수 없습니다. 지난 시즌 컨스트럭터 순위와 패독의 소문을 보고 팀을 골라야 하며, 실제 머신은 계약 뒤 비시즌 테스트에서 공개됩니다','계약 기간 중 다른 팀의 영입 제안이 드물어졌습니다. F1에서 팀을 옮기면 첫 시즌 초반에 새 팀 적응 기간이 있습니다','팀 옵션은 첫 F1 계약에만 붙습니다. 탈출 조항은 팀이 지난 시즌 컨스트럭터 7위 밖이면 발동됩니다','연속 우승 뒤 생기던 챔피언 부담(체력 피로·라이벌 각성·후반기 추격)과 상위 팀 AI 실력 보너스를 없앴습니다','메르세데스·페라리·레드불·맥라렌이 아닌 팀은 한 번에 한 팀만 상위권에 오릅니다. 새 규정에서 중하위 팀이 판을 뒤집는 일은 그대로 일어납니다','패독 탭을 새로 단장했습니다. 드라이버·컨스트럭터 순위와 머신 판도를 한 카드에서 보고, 소식은 한눈에 읽히게 정리했습니다','팀 정보에서 최근 시즌 팀 순위와 머신 순위를 표로 볼 수 있고, 지금 규정이 몇 년부터 몇 년까지인지도 표시됩니다','시즌이 끝나면 전문가 분석과 기사에서 머신 평가와 판도 이야기를 더 자세히 다룹니다']},
  {v:'1.10.0',d:'2026.12.07',hot:true,t:'새 F4 리그·국적, 라이벌 구도',items:['일본·미국·프랑스·독일 F4가 생겼습니다. 리그마다 연결된 F1 팀이 있고, 좋은 성적을 내면 그 팀이 더 주목합니다','첫 카트 시즌에 나라별 카트 대회가 열립니다. 상위권에 들면 그 나라 F4 제안이 옵니다','고를 수 있는 국적이 14개 늘었습니다','같은 팀메이트와의 누적 맞대결, 같은 선수에게 타이틀을 연달아 놓친 이야기가 분석에 나옵니다. 은퇴하면 커리어 최대 라이벌을 보여 줍니다','시즌 결과에 올해의 경쟁 포인트 그래프가 생겼습니다','패독에서 F1 드라이버 전체 순위를 볼 수 있습니다','팀 관심도 방식을 개선했습니다']},
  {v:'1.9.1',d:'2026.12.01',t:'헬멧 갤러리 개편',items:['헬멧 갤러리가 새로워졌습니다. 헬멧을 누르면 크게 볼 수 있고, 좋아요와 사용자수가 표시됩니다','갤러리를 최신순, 좋아요순, 사용자순으로 정렬할 수 있습니다','헬멧을 올릴 때 만든 사람 이름을 함께 적을 수 있고, 올린 뒤에도 이름을 고칠 수 있습니다','오로라 바이저의 색이 더 자연스러워졌습니다','팀 레전드가 되는 기준이 같은 팀 연속 12시즌 또는 그 팀으로 월드 챔피언 3회로 높아졌습니다','카트에서 19세까지 뛸 수 있고, 늦게라도 카트 3위 안에 들면 FRECA 월반 제안이 옵니다','커리어 결산 카드 이미지에 게임 주소가 들어갑니다','보내 주신 의견이 이번 업데이트에 반영됐습니다. 감사합니다']},
@@ -4674,7 +4735,7 @@ const NOTES=[
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
 // v3 sheet file from 2026-12-10 (the v2 file hit Google's size limit on 12-09 17:10 KST and stopped taking rows; tools/logs.py still reads it)
-const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='1.10.9',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='1.10.10',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
@@ -4851,6 +4912,8 @@ function titleView(){
   const cur=p?(p.retired?'은퇴한 커리어 · 커리어 카드 보기':`${esc(p.name)} · ${p.age}세 · ${esc(currentLine().series)}`):'';
   const H=hofLoad();
   return`<section class="ttl${banOn()&&!titleAsk?' ban':''}"><div class="stars">${stars}</div><div class="in">
+    <button type="button" class="tnews tset" id="menuBtn" aria-label="설정"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+    ${a2hShow()?`<button type="button" class="tnews ta2h" id="a2hBtn" aria-label="홈 화면에 추가"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M12 8v7M8.5 11.5h7"/></svg></button>`:''}
     <button type="button" class="tnews${lsGet('k2wc-notes-seen')!==noteKey()?' dot':''}" data-sheet="notes" aria-label="게임 소식"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></button>
     ${banOn()&&!titleAsk?`<button type="button" class="tban${lsGet(BAN.k)?'':' new'}" data-sheet="thx">${BAN.t} ›</button>`:''}
     <div class="eb">F1 DRIVER CAREER</div>
@@ -4865,7 +4928,7 @@ function titleView(){
       <div class="grid2" style="grid-template-columns:1fr 1fr"><button class="btn ghost tico" type="button" id="tHof"><img class="ttro" src="${TROPHY.F1}" alt="">랭킹</button><button class="btn ghost tico" type="button" id="tHzg"><span class="tgal" aria-hidden="true">${OB_GAL.map(helmetImg).join('')}</span>헬멧 갤러리</button></div>`}
     </div>
     <p class="disc">비공식 팬 게임이에요. 수익을 내지 않으며 F1·FIA·각 팀과 관련이 없어요.<br>팀명·로고·선수명 등 상표는 각 소유자의 것이에요.</p>
-    <nav class="tfoot"><button type="button" id="fbOpen">의견 보내기</button><i>·</i><button type="button" data-sheet="dev">개발자의 말</button><i>·</i><a href="privacy.html">개인정보 처리방침</a><i>·</i><a href="guide.html">게임 가이드</a><i>·</i><a href="guides/">공략</a><i>·</i><a href="leagues/">리그 도감</a>
+    <nav class="tfoot"><button type="button" id="fbOpen">의견 보내기</button><i>·</i><button type="button" id="bkOpen">세이브 코드</button><i>·</i><button type="button" data-sheet="dev">개발자의 말</button><i>·</i><a href="privacy.html">개인정보 처리방침</a><i>·</i><a href="guide.html">게임 가이드</a><i>·</i><a href="guides/">공략</a><i>·</i><a href="leagues/">리그 도감</a>
       <span class="tver">v${LOG_VER}</span></nav>
   </div></section>${hofOpen?hofSheet(H):''}`}
 // same trophy names grouped: [[name,count]] in first-seen order
@@ -5226,7 +5289,7 @@ function render(){const g0=sheetGrp(sheet),c0=g0&&root.querySelector('#sheetBg>.
 function render0(){{const rs=JSON.stringify(S&&S.reb||0);if(rs!==rebSig){rebSig=rs;applyReb()}}
   root.classList.toggle('bare',!!title);
   if(S&&S.p&&S.p.retired&&!arcS){hofAdd();arcAdd()}
-  if(title){tabsEl.hidden=true;root.innerHTML=titleView()+(['fb','dev','notes','thx','prob'].includes(sheet)?sheetView():'');return}
+  if(title){tabsEl.hidden=true;root.innerHTML=titleView()+(['fb','dev','notes','thx','prob','bk','bkgo','menu','priv','logdel','a2h'].includes(sheet)?sheetView():'');return}
   if(!S){if(!ob)obInit();tabsEl.hidden=true;root.innerHTML=obView();return}
   if(S.p.retired){tabsEl.hidden=true;root.innerHTML=retiredView()+(hofOpen?hofSheet(hofLoad()):'')+(sheet?sheetView():'');
     try{const c=drawCard();cardURL=c.toDataURL('image/png');document.getElementById('cardImg').src=cardURL}catch(e){}
@@ -5447,6 +5510,8 @@ function sheetView(){
       <textarea class="field" id="fbText" maxlength="300" rows="5" placeholder="불편한 점, 어려운 구간, 바랐던 기능 등 뭐든 좋아요" style="resize:none">${esc(fbText)}</textarea>
       <p class="muted" style="margin:0;font-size:12px">이름 없이 익명으로 가요.</p>
       <div class="grid2" style="grid-template-columns:1fr 1fr"><button class="btn ghost" type="button" id="closeSheet">닫기</button><button class="btn" type="button" id="fbSend">보내기</button></div></section></div>`;
+  if(sheet==='bk'||sheet==='bkgo')return bkSheet();
+  if(sheet==='a2h')return a2hSheet();
   if(sheet==='priv'||sheet==='logdel')return privSheet();
   return menuSheet();
 }
@@ -5460,16 +5525,44 @@ function privSheet(){
     <a class="muted" href="privacy.html" style="font-size:13px">개인정보 처리방침</a>
     <button class="btn" type="button" id="closeSheet">닫기</button></section></div>`;
 }
+/* 홈 화면에 추가(v1.10.10-d7): 안드로이드 크롬·삼성 인터넷은 설치 창(beforeinstallprompt)을 바로, 아이폰은 공유 → 홈 화면에 추가 안내,
+   카톡·인스타 등 앱 안 브라우저는 다른 브라우저로 열기 안내. 이미 홈 화면 앱으로 열었으면 버튼 숨김 */
+let a2hEv=null;
+if(typeof window!=='undefined'&&window.addEventListener){window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();a2hEv=e});window.addEventListener('appinstalled',()=>{a2hEv=null;render()})}
+const a2hUA=()=>typeof navigator!=='undefined'&&navigator.userAgent||'';
+const a2hStand=()=>{try{return!!(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)}catch(e){return false}};
+const a2hShow=()=>!a2hStand();
+const a2hIOS=()=>/iPhone|iPad|iPod/.test(a2hUA())||/Macintosh/.test(a2hUA())&&typeof navigator!=='undefined'&&navigator.maxTouchPoints>1;
+const a2hSam=()=>/SamsungBrowser/i.test(a2hUA());
+const a2hInApp=()=>/KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp|Line\/|everytimeApp|DaumApps|; wv\)/i.test(a2hUA());
+async function a2hGo(){if(a2hEv&&!a2hInApp()){const e=a2hEv;a2hEv=null;try{await e.prompt();const c=await e.userChoice;if(c&&c.outcome==='accepted')toast('홈 화면에 추가했어요')}catch(x){sheetBack=sheet==='menu'?'menu':null;sheet='a2h';render()}return}
+  sheetBack=sheet==='menu'?'menu':null;sheet='a2h';render()}
+const SHARE_SVG='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#4A9BFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+function a2hSheet(){const ios=a2hIOS(),inapp=a2hInApp(),sam=a2hSam();
+  const body=inapp?`<p style="margin:0">지금 브라우저(카카오톡·인스타그램 등 앱 안 화면)에서는 홈 화면에 추가할 수 없어요.</p>
+      <ol class="a2st"><li>오른쪽 위나 아래의 메뉴(⋮ 또는 ···)를 눌러요</li><li>'다른 브라우저로 열기'(${ios?'사파리':'크롬'})를 골라요</li><li>열린 화면에서 다시 '홈 화면에 추가'를 눌러요</li></ol>
+      <button class="btn ghost" type="button" id="a2hCopy">주소 복사하기</button>`
+    :ios?`<ol class="a2st"><li>화면 아래(아이패드는 위)의 공유 버튼 ${SHARE_SVG} 을 눌러요</li><li>목록을 내려 <b>'홈 화면에 추가'</b>를 눌러요</li><li>오른쪽 위 <b>'추가'</b>를 누르면 끝!</li></ol>
+      <p class="muted" style="margin:0;font-size:12px">홈 화면 앱은 사파리와 저장 공간이 따로예요. 지금 커리어는 '세이브 코드'로 옮겨 주세요.</p>
+      <button class="btn ghost" type="button" id="bkOpen">세이브 코드</button>`
+    :sam?`<ol class="a2st"><li>화면 아래 오른쪽 메뉴(≡)를 눌러요</li><li><b>'현재 페이지 추가'</b>(또는 '페이지 추가')를 눌러요</li><li><b>'홈 화면'</b>을 고르면 끝!</li></ol>
+      <p class="muted" style="margin:0;font-size:12px">주소창에 설치 아이콘이 보이면 그걸 눌러도 돼요.</p>`
+    :`<ol class="a2st"><li>브라우저 오른쪽 위 메뉴(⋮)를 눌러요</li><li><b>'홈 화면에 추가'</b> 또는 <b>'앱 설치'</b>를 눌러요</li></ol>`;
+  return`<div class="sheet" id="sheetBg"><section class="card"><h3 class="h3">홈 화면에 추가</h3>
+    <p class="muted" style="margin:0;font-size:13px">홈 화면에 추가하면 앱처럼 전체 화면으로 바로 열 수 있어요.</p>
+    ${body}<button class="btn" type="button" id="closeSheet">닫기</button></section></div>`}
 function menuSheet(){
   const yn=(msg,no,go,lab,red)=>`<p style="margin:0">${msg}</p><div class="grid2" style="grid-template-columns:1fr 1fr"><button class="btn ghost" type="button" id="${no}">취소</button><button class="btn" type="button" id="${go}"${red?' style="background:var(--bad)"':''}>${lab}</button></div>`;
   return`<div class="sheet" id="sheetBg"><section class="card"><h3 class="h3">설정</h3>
     <div class="mgrp">기본 설정</div>
-    <button class="btn ghost" type="button" id="toTitle">홈으로</button>
+    ${title?'':'<button class="btn ghost" type="button" id="toTitle">홈으로</button>'}
     <button class="btn ghost" type="button" id="fbOpen">의견 보내기</button>
     <button class="btn ghost" type="button" id="privOpen">개인정보 설정</button>
-    <div class="mgrp">커리어</div>
+    <button class="btn ghost" type="button" id="bkOpen">세이브 코드 (기기 옮기기)</button>
+    ${a2hShow()?'<button class="btn ghost" type="button" id="a2hBtn">홈 화면에 추가</button>':''}
+    ${title?'':`<div class="mgrp">커리어</div>
     ${sheet==='retire'?yn('지금 은퇴하고 커리어 카드를 받을까요? 되돌릴 수 없어요.','cancelNew','confirmRetire','은퇴하기'):S&&S.phase!=='progress'?'<button class="btn ghost" type="button" id="askRetire">은퇴하기</button>':''}
-    ${sheet==='confirm'?`<p style="margin:0">지금 커리어는 지워져요. 어떻게 새로 시작할까요?</p><div class="grid2" style="grid-template-columns:1fr 1fr"><button class="btn ghost" type="button" id="confirmNew" style="color:var(--bad)">새로 만들기</button><button class="btn ghost" type="button" id="sameNew" style="color:var(--bad)">같은 드라이버로</button></div><button class="oblink" type="button" id="cancelNew" style="margin:0;color:var(--muted)">취소</button>`:'<button class="btn ghost" type="button" id="askNew" style="color:var(--bad)">새 커리어 시작</button>'}
+    ${sheet==='confirm'?`<p style="margin:0">지금 커리어는 지워져요. 어떻게 새로 시작할까요?</p><div class="grid2" style="grid-template-columns:1fr 1fr"><button class="btn ghost" type="button" id="confirmNew" style="color:var(--bad)">새로 만들기</button><button class="btn ghost" type="button" id="sameNew" style="color:var(--bad)">같은 드라이버로</button></div><button class="oblink" type="button" id="cancelNew" style="margin:0;color:var(--muted)">취소</button>`:'<button class="btn ghost" type="button" id="askNew" style="color:var(--bad)">새 커리어 시작</button>'}`}
     <button class="btn" type="button" id="closeSheet">닫기</button>
     <p class="muted" style="margin:0;font-size:11px;text-align:center">v${LOG_VER}</p></section></div>`;
 }
@@ -5485,9 +5578,10 @@ async function saveFile(filename,data){
 }
 root.addEventListener('input',e=>{
   if(e.target.id==='fbText'){fbText=e.target.value;return}
+  if(e.target.id==='bkIn'){bkText=e.target.value;return}
   if(!ob||S)return;
   if(e.target.id==='obName'){ob.name=e.target.value;ob.nameAuto=false;const b=document.getElementById('obNext');if(b)b.disabled=!ob.name.trim()}
-  if(e.target.id==='obNum'){ob.num=clamp(parseInt(e.target.value)||2,2,99)}
+  if(e.target.id==='obNum'){ob.num=clamp(parseInt(e.target.value)||2,2,99);const n=document.getElementById('obN17');if(n)n.hidden=parseInt(e.target.value)!==17}
 });
 root.addEventListener('pointerdown',duelTip);root.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='mouse')duelTip(e)});
 root.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('hcust'))hcustOpen=e.target.open},true);
@@ -5591,6 +5685,13 @@ root.addEventListener('click',e=>{
   if(id==='rkInfo'){rkInfo=!rkInfo;render();return}
   if(id==='hofClose'){hofOpen=false;render();return}
   if(id==='privOpen'){sheet='priv';sheetBack='menu';render();return}
+  if(id==='bkOpen'){sheetBack=sheet==='menu'||sheet==='a2h'?sheet:null;sheet='bk';bkCode='';render();return}
+  if(id==='bkCopy'){bkCopy();return}
+  if(id==='a2hBtn'){a2hGo();return}
+  if(id==='a2hCopy'){const u=location.href.split('#')[0];(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('주소를 복사했어요')).catch(()=>toast(u));return}
+  if(id==='bkLoad'){bkCheck();return}
+  if(id==='bkBack'){sheet='bk';bkData=null;render();return}
+  if(id==='bkGo'){bkGo();return}
   if(id==='privBack'){sheet='priv';render();return}
   if(id==='logDel'){sheet='logdel';render();return}
   if(id==='logDelGo'){logDel();return}
