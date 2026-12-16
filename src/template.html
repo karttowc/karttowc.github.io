@@ -585,7 +585,7 @@ html,body{margin:0}
 @media (prefers-reduced-motion:reduce){.fuel .gauge i{animation:none}}
 .tfoot .tver{flex-basis:100%;text-align:center;color:#6B7290;padding-top:2px}
 .tnews{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#D6DAEA;display:grid;place-items:center;cursor:pointer;z-index:3}
-.tban{position:absolute;top:20px;left:50%;transform:translateX(-50%);z-index:3;height:32px;width:max-content;max-width:calc(100% - 140px);padding:0 14px;border-radius:16px;background:rgba(255,196,0,.14);border:1px solid rgba(255,196,0,.4);color:#FFE08A;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.tban{position:absolute;top:20px;left:50%;transform:translateX(-50%);z-index:3;height:32px;width:max-content;max-width:calc(100% - 240px);padding:0 14px;border-radius:16px;background:rgba(255,196,0,.14);border:1px solid rgba(255,196,0,.4);color:#FFE08A;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .ttl.ban .in{padding-top:68px}
 .thxbg{align-items:center;padding:16px}
 .thx{position:relative;overflow:hidden;border-radius:24px!important;max-width:400px!important;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 18px 18px!important;background:radial-gradient(120% 70% at 50% 0%,#3A2A08 0%,#15161C 55%,#0E0F13 100%);border:1px solid rgba(255,196,0,.35)}
@@ -620,6 +620,8 @@ html,body{margin:0}
 .tban.new{background-image:linear-gradient(100deg,transparent 30%,rgba(255,236,160,.45) 50%,transparent 70%);background-size:250% 100%;animation:tbsh 2.4s ease-in-out infinite;border-color:rgba(255,196,0,.75)}
 @keyframes tbsh{0%{background-position:120% 0}60%,100%{background-position:-20% 0}}
 .tnews:active{background:rgba(255,255,255,.16)}
+.tnews.tset{right:auto;left:14px}.tnews.ta2h{right:66px}
+.a2st{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:15px}.a2st svg{vertical-align:-4px;margin:0 2px}
 .tnews.dot::after{content:'';position:absolute;top:8px;right:8px;width:10px;height:10px;border-radius:50%;background:#FF8A00;box-shadow:0 0 0 2px #10142A}
 .ttl .ask{background:#1A1D2B;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .lights{position:fixed;inset:0;z-index:99;background:rgba(4,5,9,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;cursor:pointer}
@@ -4732,7 +4734,7 @@ const NOTES=[
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
 // v3 sheet file from 2026-12-10 (the v2 file hit Google's size limit on 12-09 17:10 KST and stopped taking rows; tools/logs.py still reads it)
-const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='1.10.10-d6',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='1.10.10-d7',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
@@ -4909,6 +4911,8 @@ function titleView(){
   const cur=p?(p.retired?'은퇴한 커리어 · 커리어 카드 보기':`${esc(p.name)} · ${p.age}세 · ${esc(currentLine().series)}`):'';
   const H=hofLoad();
   return`<section class="ttl${banOn()&&!titleAsk?' ban':''}"><div class="stars">${stars}</div><div class="in">
+    <button type="button" class="tnews tset" id="menuBtn" aria-label="설정"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+    ${a2hShow()?`<button type="button" class="tnews ta2h" id="a2hBtn" aria-label="홈 화면에 추가"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M12 8v7M8.5 11.5h7"/></svg></button>`:''}
     <button type="button" class="tnews${lsGet('k2wc-notes-seen')!==noteKey()?' dot':''}" data-sheet="notes" aria-label="게임 소식"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></button>
     ${banOn()&&!titleAsk?`<button type="button" class="tban${lsGet(BAN.k)?'':' new'}" data-sheet="thx">${BAN.t} ›</button>`:''}
     <div class="eb">F1 DRIVER CAREER</div>
@@ -5284,7 +5288,7 @@ function render(){const g0=sheetGrp(sheet),c0=g0&&root.querySelector('#sheetBg>.
 function render0(){{const rs=JSON.stringify(S&&S.reb||0);if(rs!==rebSig){rebSig=rs;applyReb()}}
   root.classList.toggle('bare',!!title);
   if(S&&S.p&&S.p.retired&&!arcS){hofAdd();arcAdd()}
-  if(title){tabsEl.hidden=true;root.innerHTML=titleView()+(['fb','dev','notes','thx','prob','bk','bkgo'].includes(sheet)?sheetView():'');return}
+  if(title){tabsEl.hidden=true;root.innerHTML=titleView()+(['fb','dev','notes','thx','prob','bk','bkgo','menu','priv','logdel','a2h'].includes(sheet)?sheetView():'');return}
   if(!S){if(!ob)obInit();tabsEl.hidden=true;root.innerHTML=obView();return}
   if(S.p.retired){tabsEl.hidden=true;root.innerHTML=retiredView()+(hofOpen?hofSheet(hofLoad()):'')+(sheet?sheetView():'');
     try{const c=drawCard();cardURL=c.toDataURL('image/png');document.getElementById('cardImg').src=cardURL}catch(e){}
@@ -5506,6 +5510,7 @@ function sheetView(){
       <p class="muted" style="margin:0;font-size:12px">이름 없이 익명으로 가요.</p>
       <div class="grid2" style="grid-template-columns:1fr 1fr"><button class="btn ghost" type="button" id="closeSheet">닫기</button><button class="btn" type="button" id="fbSend">보내기</button></div></section></div>`;
   if(sheet==='bk'||sheet==='bkgo')return bkSheet();
+  if(sheet==='a2h')return a2hSheet();
   if(sheet==='priv'||sheet==='logdel')return privSheet();
   return menuSheet();
 }
@@ -5519,17 +5524,41 @@ function privSheet(){
     <a class="muted" href="privacy.html" style="font-size:13px">개인정보 처리방침</a>
     <button class="btn" type="button" id="closeSheet">닫기</button></section></div>`;
 }
+/* 홈 화면에 추가(v1.10.10-d7): 안드로이드 크롬·삼성 인터넷은 설치 창(beforeinstallprompt)을 바로, 아이폰은 공유 → 홈 화면에 추가 안내,
+   카톡·인스타 등 앱 안 브라우저는 다른 브라우저로 열기 안내. 이미 홈 화면 앱으로 열었으면 버튼 숨김 */
+let a2hEv=null;
+if(typeof window!=='undefined'&&window.addEventListener){window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();a2hEv=e});window.addEventListener('appinstalled',()=>{a2hEv=null;render()})}
+const a2hUA=()=>typeof navigator!=='undefined'&&navigator.userAgent||'';
+const a2hStand=()=>{try{return!!(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)}catch(e){return false}};
+const a2hShow=()=>!a2hStand();
+const a2hIOS=()=>/iPhone|iPad|iPod/.test(a2hUA())||/Macintosh/.test(a2hUA())&&typeof navigator!=='undefined'&&navigator.maxTouchPoints>1;
+const a2hInApp=()=>/KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp|Line\/|everytimeApp|DaumApps|; wv\)/i.test(a2hUA());
+async function a2hGo(){if(a2hEv&&!a2hInApp()){const e=a2hEv;a2hEv=null;try{await e.prompt();const c=await e.userChoice;if(c&&c.outcome==='accepted')toast('홈 화면에 추가했어요')}catch(x){sheetBack=sheet==='menu'?'menu':null;sheet='a2h';render()}return}
+  sheetBack=sheet==='menu'?'menu':null;sheet='a2h';render()}
+const SHARE_SVG='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#4A9BFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+function a2hSheet(){const ios=a2hIOS(),inapp=a2hInApp();
+  const body=inapp?`<p style="margin:0">지금 브라우저(카카오톡·인스타그램 등 앱 안 화면)에서는 홈 화면에 추가할 수 없어요.</p>
+      <ol class="a2st"><li>오른쪽 위나 아래의 메뉴(⋮ 또는 ···)를 눌러요</li><li>'다른 브라우저로 열기'(${ios?'사파리':'크롬'})를 골라요</li><li>열린 화면에서 다시 '홈 화면에 추가'를 눌러요</li></ol>
+      <button class="btn ghost" type="button" id="a2hCopy">주소 복사하기</button>`
+    :ios?`<ol class="a2st"><li>화면 아래(아이패드는 위)의 공유 버튼 ${SHARE_SVG} 을 눌러요</li><li>목록을 내려 <b>'홈 화면에 추가'</b>를 눌러요</li><li>오른쪽 위 <b>'추가'</b>를 누르면 끝!</li></ol>
+      <p class="muted" style="margin:0;font-size:12px">홈 화면 앱은 사파리와 저장 공간이 따로예요. 지금 커리어는 '세이브 코드'로 옮겨 주세요.</p>
+      <button class="btn ghost" type="button" id="bkOpen">세이브 코드</button>`
+    :`<ol class="a2st"><li>브라우저 오른쪽 위 메뉴(⋮)를 눌러요</li><li><b>'홈 화면에 추가'</b> 또는 <b>'앱 설치'</b>를 눌러요</li></ol>`;
+  return`<div class="sheet" id="sheetBg"><section class="card"><h3 class="h3">홈 화면에 추가</h3>
+    <p class="muted" style="margin:0;font-size:13px">홈 화면에 추가하면 앱처럼 전체 화면으로 바로 열 수 있어요.</p>
+    ${body}<button class="btn" type="button" id="closeSheet">닫기</button></section></div>`}
 function menuSheet(){
   const yn=(msg,no,go,lab,red)=>`<p style="margin:0">${msg}</p><div class="grid2" style="grid-template-columns:1fr 1fr"><button class="btn ghost" type="button" id="${no}">취소</button><button class="btn" type="button" id="${go}"${red?' style="background:var(--bad)"':''}>${lab}</button></div>`;
   return`<div class="sheet" id="sheetBg"><section class="card"><h3 class="h3">설정</h3>
     <div class="mgrp">기본 설정</div>
-    <button class="btn ghost" type="button" id="toTitle">홈으로</button>
+    ${title?'':'<button class="btn ghost" type="button" id="toTitle">홈으로</button>'}
     <button class="btn ghost" type="button" id="fbOpen">의견 보내기</button>
     <button class="btn ghost" type="button" id="privOpen">개인정보 설정</button>
     <button class="btn ghost" type="button" id="bkOpen">세이브 코드 (기기 옮기기)</button>
-    <div class="mgrp">커리어</div>
+    ${a2hShow()?'<button class="btn ghost" type="button" id="a2hBtn">홈 화면에 추가</button>':''}
+    ${title?'':`<div class="mgrp">커리어</div>
     ${sheet==='retire'?yn('지금 은퇴하고 커리어 카드를 받을까요? 되돌릴 수 없어요.','cancelNew','confirmRetire','은퇴하기'):S&&S.phase!=='progress'?'<button class="btn ghost" type="button" id="askRetire">은퇴하기</button>':''}
-    ${sheet==='confirm'?`<p style="margin:0">지금 커리어는 지워져요. 어떻게 새로 시작할까요?</p><div class="grid2" style="grid-template-columns:1fr 1fr"><button class="btn ghost" type="button" id="confirmNew" style="color:var(--bad)">새로 만들기</button><button class="btn ghost" type="button" id="sameNew" style="color:var(--bad)">같은 드라이버로</button></div><button class="oblink" type="button" id="cancelNew" style="margin:0;color:var(--muted)">취소</button>`:'<button class="btn ghost" type="button" id="askNew" style="color:var(--bad)">새 커리어 시작</button>'}
+    ${sheet==='confirm'?`<p style="margin:0">지금 커리어는 지워져요. 어떻게 새로 시작할까요?</p><div class="grid2" style="grid-template-columns:1fr 1fr"><button class="btn ghost" type="button" id="confirmNew" style="color:var(--bad)">새로 만들기</button><button class="btn ghost" type="button" id="sameNew" style="color:var(--bad)">같은 드라이버로</button></div><button class="oblink" type="button" id="cancelNew" style="margin:0;color:var(--muted)">취소</button>`:'<button class="btn ghost" type="button" id="askNew" style="color:var(--bad)">새 커리어 시작</button>'}`}
     <button class="btn" type="button" id="closeSheet">닫기</button>
     <p class="muted" style="margin:0;font-size:11px;text-align:center">v${LOG_VER}</p></section></div>`;
 }
@@ -5652,8 +5681,10 @@ root.addEventListener('click',e=>{
   if(id==='rkInfo'){rkInfo=!rkInfo;render();return}
   if(id==='hofClose'){hofOpen=false;render();return}
   if(id==='privOpen'){sheet='priv';sheetBack='menu';render();return}
-  if(id==='bkOpen'){sheetBack=sheet==='menu'?'menu':null;sheet='bk';bkCode='';render();return}
+  if(id==='bkOpen'){sheetBack=sheet==='menu'||sheet==='a2h'?sheet:null;sheet='bk';bkCode='';render();return}
   if(id==='bkCopy'){bkCopy();return}
+  if(id==='a2hBtn'){a2hGo();return}
+  if(id==='a2hCopy'){const u=location.href.split('#')[0];(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('주소를 복사했어요')).catch(()=>toast(u));return}
   if(id==='bkLoad'){bkCheck();return}
   if(id==='bkBack'){sheet='bk';bkData=null;render();return}
   if(id==='bkGo'){bkGo();return}
