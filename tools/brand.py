@@ -1,5 +1,5 @@
 """Make site images from the game's own art: og.png (1200x630 share/search image) + favicon/apple-touch icons.
-Usage: python3 tools/build.py && python3 tools/brand.py   (writes og.png, favicon.png/.ico, favicon-32.png, apple-touch-icon.png)
+Usage: python3 tools/build.py && python3 tools/brand.py   (writes og.png, favicon.png/.ico, favicon-32.png; home-screen icons are tools/app_icon.py)
 """
 import pathlib
 from playwright.sync_api import sync_playwright
@@ -59,7 +59,7 @@ T=max(hel.size)+8;im=Image.new('RGBA',(T,T),(0,0,0,0));im.alpha_composite(hel,((
 im=im.resize((512,512),Image.LANCZOS)
 im.resize((32,32),Image.LANCZOS).save(R/'favicon-32.png')
 # iOS rounds corners itself and dislikes transparency: full-bleed square
-bg.convert('RGB').resize((180,180),Image.LANCZOS).save(R/'apple-touch-icon.png')
+# apple-touch-icon.png: tools/app_icon.py since v1.10.10-d6 (title logo)
 im.save(R/'favicon.png',optimize=True)
 im.save(R/'favicon.ico',sizes=[(16,16),(32,32),(48,48)])
 print('ok')
