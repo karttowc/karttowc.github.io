@@ -4734,7 +4734,7 @@ const NOTES=[
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
 // v3 sheet file from 2026-12-10 (the v2 file hit Google's size limit on 12-09 17:10 KST and stopped taking rows; tools/logs.py still reads it)
-const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='1.10.10-d7',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='1.10.10-d8',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
@@ -5532,17 +5532,20 @@ const a2hUA=()=>typeof navigator!=='undefined'&&navigator.userAgent||'';
 const a2hStand=()=>{try{return!!(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)}catch(e){return false}};
 const a2hShow=()=>!a2hStand();
 const a2hIOS=()=>/iPhone|iPad|iPod/.test(a2hUA())||/Macintosh/.test(a2hUA())&&typeof navigator!=='undefined'&&navigator.maxTouchPoints>1;
+const a2hSam=()=>/SamsungBrowser/i.test(a2hUA());
 const a2hInApp=()=>/KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp|Line\/|everytimeApp|DaumApps|; wv\)/i.test(a2hUA());
 async function a2hGo(){if(a2hEv&&!a2hInApp()){const e=a2hEv;a2hEv=null;try{await e.prompt();const c=await e.userChoice;if(c&&c.outcome==='accepted')toast('홈 화면에 추가했어요')}catch(x){sheetBack=sheet==='menu'?'menu':null;sheet='a2h';render()}return}
   sheetBack=sheet==='menu'?'menu':null;sheet='a2h';render()}
 const SHARE_SVG='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#4A9BFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
-function a2hSheet(){const ios=a2hIOS(),inapp=a2hInApp();
+function a2hSheet(){const ios=a2hIOS(),inapp=a2hInApp(),sam=a2hSam();
   const body=inapp?`<p style="margin:0">지금 브라우저(카카오톡·인스타그램 등 앱 안 화면)에서는 홈 화면에 추가할 수 없어요.</p>
       <ol class="a2st"><li>오른쪽 위나 아래의 메뉴(⋮ 또는 ···)를 눌러요</li><li>'다른 브라우저로 열기'(${ios?'사파리':'크롬'})를 골라요</li><li>열린 화면에서 다시 '홈 화면에 추가'를 눌러요</li></ol>
       <button class="btn ghost" type="button" id="a2hCopy">주소 복사하기</button>`
     :ios?`<ol class="a2st"><li>화면 아래(아이패드는 위)의 공유 버튼 ${SHARE_SVG} 을 눌러요</li><li>목록을 내려 <b>'홈 화면에 추가'</b>를 눌러요</li><li>오른쪽 위 <b>'추가'</b>를 누르면 끝!</li></ol>
       <p class="muted" style="margin:0;font-size:12px">홈 화면 앱은 사파리와 저장 공간이 따로예요. 지금 커리어는 '세이브 코드'로 옮겨 주세요.</p>
       <button class="btn ghost" type="button" id="bkOpen">세이브 코드</button>`
+    :sam?`<ol class="a2st"><li>화면 아래 오른쪽 메뉴(≡)를 눌러요</li><li><b>'현재 페이지 추가'</b>(또는 '페이지 추가')를 눌러요</li><li><b>'홈 화면'</b>을 고르면 끝!</li></ol>
+      <p class="muted" style="margin:0;font-size:12px">주소창에 설치 아이콘이 보이면 그걸 눌러도 돼요.</p>`
     :`<ol class="a2st"><li>브라우저 오른쪽 위 메뉴(⋮)를 눌러요</li><li><b>'홈 화면에 추가'</b> 또는 <b>'앱 설치'</b>를 눌러요</li></ol>`;
   return`<div class="sheet" id="sheetBg"><section class="card"><h3 class="h3">홈 화면에 추가</h3>
     <p class="muted" style="margin:0;font-size:13px">홈 화면에 추가하면 앱처럼 전체 화면으로 바로 열 수 있어요.</p>
