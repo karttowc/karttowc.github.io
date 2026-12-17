@@ -46,7 +46,7 @@ if(process.env.TOPX)B.career.f1_top_extra=+process.env.TOPX;// TOPX=6: try anoth
 if(process.env.SKB!=null)B.driver.skip_growth.bonus=+process.env.SKB;// SKB=0: 월반 growth bonus off
 if(process.env.F2AI)AI_MEAN.F2=+process.env.F2AI;// F2AI=73: try another F2 AI mean
 for(let i=0;i<300;i++){smart=i%2===0;
-  const st=styleStats(45,'racer');newGame({name:'T',num:7,nat:process.env.NAT||'KOR',helmet:'#fff',style:'racer',stats:st,focus:['race','quali']});
+  const st=styleStats(45,'racer');newGame({name:'T',num:7,nat:process.env.NAT||'KOR',helmet:'#fff',style:'racer',stats:st,focus:['race','quali'],sy:+process.env.START||0});
   if(process.env.ACAD){S.p.academy=process.env.ACAD;S.p.academyBad=0}// ACAD=mercedes: every career starts in that academy (route check)
   let guard=0,skOff=0,skNo=process.env.SKIP50?Math.random()<.5:false;// SKIP50=1: half the careers decline 월반 (compare took vs declined)
   while(!S.p.retired&&guard++<40){quickSeason();
