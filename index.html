@@ -2889,9 +2889,9 @@ function updateMachines(ev){
 function mechOf(e){const D=B.race.dnf,M=D.mech_tier,t=M&&e.teamId&&S.teams&&S.teams.find(x=>x.id===e.teamId);return t&&M[t.tier]!=null?M[t.tier]:D.mechanical}
 function entrant(o){return Object.assign({pts:0,wins:0,pod:0,poles:0,dnf:0,starts:0,qv:[],fp:[],absent:new Set()},o)}
 function fromStats(st){return{q:skill(st,'quali'),d:skill(st,'dry'),w:skill(st,'wet'),cons:st.consistency,mental:st.mental}}
-function simulate(ents,races,orders,cal){
+function simulate(ents,races,orders,cal,r0=0){// r0: start at this round (a mid-season swap runs the season in two parts)
   const dw=B.race.driver_weight,cw=B.race.car_weight,P=B.race.points;let wet=0;
-  for(let r=0;r<races;r++){
+  for(let r=r0;r<races;r++){
     const T=cal?cal[r%cal.length]:null,isWet=Math.random()<B.race.wet_race_chance*(T?T.w:1);if(isWet)wet++;
     const sd=isWet?B.race.wet_noise_sd:B.race.noise_sd;
     const pr=ents.filter(e=>!e.absent.has(r));let best=null;
@@ -2956,6 +2956,44 @@ function contractCheck(r){const p=S.p,Z=S.season,c=p.contract;if(!c||p.series!==
   if(c.left>1||KJ.keepOK)return null;
   const why=h<.4?`팀메이트에게 밀리는 게 걸린대요 (${hh})`:expP&&pos>expP?`차에 비해 순위가 아쉽대요 (전력 ${expP}위급 → 지금 ${pos}위)`:'남은 경기에서 보여 줘야 해요';
   return`계약 소식: ${jo(n,'과','와')}의 재계약 협상이 난항이래요. ${why}.`}
+/* v2.0.0-d26 역사 모드 시즌 중 승격·강등 (레드불 ↔ 2군): 그 라운드까지 먼저 돌리고 판정한 뒤 바뀐 차로 나머지를 돌림.
+   내가 2군이면 팀메이트보다 포인트가 많을 때 내가 올라감, 내가 레드불의 실제 강등 자리면 팀메이트 포인트 25% 밑일 때 내려감. */
+const H_SWAP={2016:{r:4,up:'racingbulls',dn:'redbull',uk:'d01',dk:'h_kvyat'},2019:{r:12,up:'racingbulls',dn:'redbull',uk:'d15',dk:'d11'},2025:{r:2,up:'racingbulls',dn:'redbull',uk:'b01',dk:'d13'}};
+/* v2.0.0-d26 깜짝 공석: 그해 실제 발표 때쯤 소식, 다음 해 그 시트는 실제 후임보다 OVR이 같거나 높기만 하면 나에게 제안(시트 기준·+6 대신) */
+const H_OPEN={2016:{t:'mercedes',k:'h_rosberg',at:1,txt:'깜짝 소식: 챔피언 로즈버그가 시즌 직후 은퇴를 발표했어요! 내년 메르세데스 시트가 비어요.'},
+  2018:{t:'redbull',k:'h_ricciardo',at:.55,txt:'깜짝 소식: 리카도가 레드불을 떠나 르노로 간대요! 내년 레드불 시트가 비어요.'},
+  2020:{t:'ferrari',k:'h_vettel',at:0,txt:'깜짝 소식: 페라리가 베텔과 재계약하지 않기로 했어요! 내년 페라리 시트가 비어요.'},
+  2024:{t:'mercedes',k:'d04',at:0,txt:'깜짝 소식: 해밀턴이 내년 페라리로 간대요! 내년 메르세데스 시트가 비어요.'}};
+function hOpenNews(evR,races){const X=histStart()&&S.year<HY&&H_OPEN[S.year];if(!X||!S.f1.some(d=>d.id===X.k&&d.team===X.t))return;
+  S.hOpen={y:S.year+1,t:X.t};if(['F1','F2','F3'].includes(S.p.series))evR.push({t:X.txt,r:Math.min(races-1,Math.round((races-1)*X.at))})}
+const hOpenSeat=id=>!!(S.hOpen&&S.hOpen.y===S.year&&S.hOpen.t===id);
+function hSwapSim(ents,races,orders,W){const X=histStart()&&S.year<HY&&H_SWAP[S.year];
+  if(!X||races<=X.r){simulate(ents,races,orders,W);return null}
+  simulate(ents,X.r,orders,W);
+  const U=ents.filter(e=>e.teamId===X.up),D=ents.filter(e=>e.teamId===X.dn),me=ents.find(e=>e.isPlayer&&S.p.role==='race'),byP=(L,hi)=>[...L].sort((x,y)=>hi?y.pts-x.pts:x.pts-y.pts)[0];
+  let a=null,b=null,kind=null;
+  if(me&&me.teamId===X.up){const m=U.find(e=>e!==me);b=D.find(e=>e.key===X.dk)||byP(D);if(m&&b){if(me.pts>m.pts){a=me;kind='meUp'}else{a=m;kind='mateUp'}}else b=null}
+  else if(me&&me.teamId===X.dn){const m=D.find(e=>e!==me),up=U.find(e=>e.key===X.uk)||byP(U,1);
+    if(m&&m.key===X.dk){if(up){a=up;b=m;kind='mateDn'}}
+    else if(m&&up){if(me.pts<m.pts*.25){a=up;b=me;kind='meDn'}else kind='meKeep'}}
+  else{a=U.find(e=>e.key===X.uk);b=D.find(e=>e.key===X.dk);if(a&&b)kind='ai';else a=b=null}
+  const sw={r:X.r,kind,up:X.up,dn:X.dn,uk:X.uk,dk:X.dk};
+  if(a&&b){sw.a=a.key;sw.b=b.key;sw.an=a.name;sw.bn=b.name;sw.pre={[a.key]:a.pts,[b.key]:b.pts};
+    for(const f of['car','team','teamId','color']){const t=a[f];a[f]=b[f];b[f]=t}}
+  simulate(ents,races,orders,W,X.r);return kind?sw:null}
+// the season's swap made real: the drivers' teams (and mine) from now on
+function hSwapApply(sw){if(!sw||!sw.a)return;const mv={[sw.a]:sw.dn,[sw.b]:sw.up};
+  for(const k in mv){if(k==='me'){S.p.team={id:mv[k]}}else{const d=S.f1.find(x=>x.id===k);if(d)d.team=mv[k]}}}
+// constructor points before the swap belong to the old team
+function hSwapCons(sw,cons,pre){if(!sw||!sw.a)return;[[sw.a,sw.up,sw.dn],[sw.b,sw.dn,sw.up]].forEach(([k,from,to])=>{const v=pre[k]||0;cons[to]=(cons[to]||0)-v;cons[from]=(cons[from]||0)+v})}
+function hSwapText(sw){const U=teamDef(sw.up).name,D=teamDef(sw.dn).name,R=sw.r+1,L=[];
+  if(sw.kind==='meUp'){L.push(`시즌 중 승격! ${R}라운드부터 ${D}에서 달려요. ${jo(sw.bn,'은','는')} ${joRo(U)} 내려갔어요.`);if(hNm(sw.uk))L.push(`원래 역사에선 ${jo(hNm(sw.uk),'이','가')} ${joRo(D)} 올라갔어요.`)}
+  else if(sw.kind==='mateUp')L.push(`시즌 중 교체: 팀메이트 ${jo(sw.an,'이','가')} ${joRo(D)} 올라가고 ${jo(sw.bn,'이','가')} 새 팀메이트로 왔어요.`);
+  else if(sw.kind==='meDn')L.push(`시즌 중 강등: ${R}라운드부터 ${U}에서 달려요. ${jo(sw.an,'이','가')} 내 ${D} 시트에 앉았어요.`);
+  else if(sw.kind==='mateDn')L.push(`시즌 중 교체: ${jo(sw.bn,'이','가')} ${joRo(U)} 내려가고 ${jo(sw.an,'이','가')} 새 팀메이트로 왔어요.`);
+  else if(sw.kind==='meKeep')L.push(`원래 역사에선 여기서 ${D} 시트 주인이 바뀌었지만, 성적으로 자리를 지켰어요.`);
+  else if(sw.kind==='ai')L.push(`시즌 중 교체: ${jo(sw.an,'이','가')} ${joRo(D)}, ${jo(sw.bn,'이','가')} ${joRo(U)} 자리를 바꿨어요.`);
+  return L}
 function startSeason(){
   const p=S.p,ev=[],evR=[],ovrBefore=ovrOf(p.stats),statsBefore={...p.stats},LG=lgOf(p);
   S.events=[];S.challenge=null;
@@ -3022,23 +3060,28 @@ function startSeason(){
    const avgD=oth.reduce((a,e)=>a+e.d,0)/n,avgC=oth.reduce((a,e)=>a+e.car,0)/n,pvO=oth.map(e=>dw*e.d+cw*e.car);
    const rk=v=>1+pvO.filter(x=>x>v).length,dNo=me.d-mb;
    var why0={r0:rk(dw*avgD+cw*avgC),r1:rk(dw*dNo+cw*avgC),r2:rk(dw*dNo+cw*me.car),r3:rk(dw*me.d+cw*me.car),r3a:rk(dw*(me.d-avgAd)+cw*me.car)}}
-  const orders=[];simulate(ents,races,orders,p.series==='F1'?f1W(S.year):p.series==='ALT'?altCal(p.alt):[{w:LG&&LG.w||1,q:B.race.junior_quali_carry||0}]);// junior races keep some of the grid order too
+  const orders=[];let sw=null;if(p.series==='F1'){sw=hSwapSim(ents,races,orders,f1W(S.year));
+    if(sw){if(sw.a&&p.role==='race')mate=ents.find(e=>e.teamId===me.teamId&&e!==me)||mate;hSwapText(sw).forEach(t=>{ev.push(t);evR.push({t,r:sw.r})})}}
+  else simulate(ents,races,orders,p.series==='ALT'?altCal(p.alt):[{w:LG&&LG.w||1,q:B.race.junior_quali_carry||0}]);// junior races keep some of the grid order too
   // low stamina: tired mistakes turn some finishes into retirements
   if(p.morale<40){const pr=(40-p.morale)*.004;orders.forEach(o=>{const i=o.fin.indexOf('me');if(i>=0&&Math.random()<pr){o.fin.splice(i,1);o.dnf.push('me')}})}
   const cand=[];orders.forEach((o,r)=>{if(r>0&&o.fin.includes('me'))cand.push(r)});
   const n=cand.length&&Math.random()<.5?1:0;
   const recentInc=new Set(S.recentInc||[]);
-  let pool=INC.filter(x=>(!x.f1||(p.series==='F1'&&p.role==='race'))&&!recentInc.has(x.id));if(!pool.length)pool=INC.filter(x=>!x.f1);
+  let pool=INC.filter(x=>!x.hist&&(!x.f1||(p.series==='F1'&&p.role==='race'))&&!recentInc.has(x.id));if(!pool.length)pool=INC.filter(x=>!x.f1&&!x.hist);
   const incidents=[...cand].sort(()=>Math.random()-.5).slice(0,n).sort((a,b)=>a-b).map(r=>{const lead=orders[r].fin[0]==='me',pl=lead?pool.filter(x=>!x.ahead):pool;return{r,id:pick(pl.length?pl:pool).id,done:false}}); // P1 has nobody ahead to attack
   S.recentInc=[...(S.recentInc||[]),...incidents.map(x=>x.id)].slice(-6);
   let gacha=null;
   if(p.role==='race'){const mid=Math.floor(races/2);if(orders[mid]&&!me.absent.has(mid)&&!incidents.some(x=>x.r===mid)){const rg=new Set(S.recentGa||[]);let pool=GACHA.filter(g=>gaOK(g,p)&&!rg.has(g.id));if(!pool.length)pool=GACHA.filter(g=>gaOK(g,p));if(pool.length){gacha={r:mid,id:pick(pool).id,done:false};S.recentGa=[...(S.recentGa||[]),gacha.id].slice(-4)}}}
-  leaveRumors(evR,races);genRumor(evR,races);
+  leaveRumors(evR,races);genRumor(evR,races);hOpenNews(evR,races);
   // contract check about two thirds in (v1.10.7-d1): F1 race seat under contract, not a team legend (they get a grace year), a teammate to compare with
   const ckR=p.series==='F1'&&p.role==='race'&&p.contract&&mate&&races>=6&&!isLegend(p.team.id)?Math.round(races*.65)-1:null;
-  S.season={races,orders,meAbsent:[...me.absent],evR,mateKey:mate?mate.key:null,incidents,gacha,...(ckR!=null?{ckR}:{}),
+  S.season={races,orders,meAbsent:[...me.absent],evR,mateKey:mate?mate.key:null,incidents,gacha,...(sw?{sw}:{}),...(ckR!=null?{ckR}:{}),
     ents:ents.map(e=>({key:e.key,name:e.name,team:e.team,teamId:e.teamId||null,color:e.color||null,isPlayer:!!e.isPlayer,...(e.no?{no:e.no}:{}),...(e.cn?{cn:e.cn}:{}),...(e.cm?{cm:e.cm,crew:e.crew}:{})})),
     ctx:{why0,firstLeague,newTeam,sid:lgKey(p),seriesName,teamName,teamColor,ovrBefore,statsBefore,ev,f1:p.series==='F1',role:p.role,year:S.year}};
+  // v2.0.0-d26 2021 아부다비: 최종전 전 타이틀 경쟁 중(1위, 또는 최종전 최대 점수 안)이고 최종전을 달리면 막판 세이프티카 선택
+  if(histStart()&&S.year===2021&&p.series==='F1'&&p.role==='race'&&races>1&&orders[races-1].fin.includes('me')){const st=standingsOf(Object.values(tally(races-2))),i=st.findIndex(e=>e.key==='me'),mx=rMaxPts(orders[races-1]);
+    if(i>=0&&st[1]&&(i===0?st[0].pts-st[1].pts<=mx:st[0].pts-st[i].pts<=mx)){S.season.incidents=S.season.incidents.filter(x=>x.r!==races-1);S.season.incidents.push({r:races-1,id:'h21abu',done:false})}}
   S.phase='progress';sel=null;save();
 }
 function tally(upto){
@@ -3055,6 +3098,7 @@ function tally(upto){
 }
 function finishSeason(){
   const p=S.p,Z=S.season,C=Z.ctx,ev=C.ev,races=Z.races;hzgSeason(p);
+  if(Z.sw&&Z.sw.a){const pre=tally(Z.sw.r-1);Z.sw.pre={[Z.sw.a]:pre[Z.sw.a].pts,[Z.sw.b]:pre[Z.sw.b].pts};hSwapApply(Z.sw);if(Z.sw.a==='me'||Z.sw.b==='me'){const t=teamDef(p.team.id);C.teamName=t.name;C.teamColor=t.color}}
   const m0=tally(races);let wetN=0,wetPod=0;Z.orders.forEach((o,r)=>{if(o.wet&&m0.me.fp[r]){wetN++;if(m0.me.fp[r]<=3)wetPod++}});
   const m=m0,ents=Object.values(m),me=m.me,mate=Z.mateKey?m[Z.mateKey]:null;
   const ovrBefore=C.ovrBefore,statsBefore=C.statsBefore,teamName=C.teamName,teamColor=C.teamColor;
@@ -3064,8 +3108,9 @@ function finishSeason(){
   const st=standingsOf(ents);
   let f1st=null;const prevSum=S.f1sum&&S.f1sum.year===S.year-1?S.f1sum:null;
   {let fe=p.series==='F1'?ents:null;
-   if(!fe){fe=S.f1.map(d=>{const t=teamDef(d.team);return entrant({key:d.id,name:d.name,team:t.short,teamId:t.id,color:t.color,car:t.machine,...fromStats(d.stats)})});simulate(fe,f1Races(S.year),null,f1W(S.year))}
-   const fs=standingsOf(fe),cons={};f1st=fs;fe.forEach(e=>{cons[e.teamId]=(cons[e.teamId]||0)+e.pts});
+   let fsw=p.series==='F1'?Z.sw:null;
+   if(!fe){fe=S.f1.map(d=>{const t=teamDef(d.team);return entrant({key:d.id,name:d.name,team:t.short,teamId:t.id,color:t.color,car:t.machine,...fromStats(d.stats)})});fsw=hSwapSim(fe,f1Races(S.year),null,f1W(S.year));hSwapApply(fsw)}
+   const fs=standingsOf(fe),cons={};f1st=fs;fe.forEach(e=>{cons[e.teamId]=(cons[e.teamId]||0)+e.pts});if(fsw&&fsw.a)hSwapCons(fsw,cons,fsw.pre);
    S.f1sum={year:S.year,champ:{name:fs[0].name,team:teamDef(fs[0].teamId).name,me:!!fs[0].isPlayer},
      top:fs.slice(0,5).map(e=>({name:e.name,team:e.team,color:e.color,pts:e.pts,me:!!e.isPlayer})),all:fs.map(e=>({name:e.name,team:e.team,tid:e.teamId,pts:e.pts,me:!!e.isPlayer})),
      cons:Object.entries(cons).sort((a,b)=>b[1]-a[1]).map(([id,pts])=>({id,name:teamDef(id).name,color:teamDef(id).color,pts}))};
@@ -3898,7 +3943,7 @@ function makeOffers(pos,field,h2h){
         // academy F2 top-3 (not champion) rookie: the academy's own team gives them a chance (Norris, Tsunoda, Hadjar)
         mine&&f2Top&&!champF2&&!inF1Race&&ovr<thr&&ovr>=thr-B.career.academy.top3_cut?'ac':null;
       // 역사 모드: 그 자리에 실제로 오기로 한 선수(S.hPend)가 나보다 강하면 그 선수가 가져감 (빈자리가 오는 선수보다 많으면 그냥 빈자리)
-      {const hp=(S.hPend||[]).filter(x=>x.to===t.id);if(hp.length&&hp.length>=2-seatsTaken(t.id)){const w=hp.reduce((a,b)=>ovrOf(a.d.stats)<=ovrOf(b.d.stats)?a:b);if(ovrOf(w.d.stats)+(t.tier==='top'?B.career.h_steal_top??6:2)>ovr&&!altRet){hLost.push([w.d.name,t.name]);continue}}}
+      {const hp=(S.hPend||[]).filter(x=>x.to===t.id);if(hp.length&&hp.length>=2-seatsTaken(t.id)){const w=hp.reduce((a,b)=>ovrOf(a.d.stats)<=ovrOf(b.d.stats)?a:b);const op=hOpenSeat(t.id);if(ovrOf(w.d.stats)+(op?0:t.tier==='top'?B.career.h_steal_top??6:2)>ovr&&!altRet){hLost.push([w.d.name,t.name]);continue}if(op){cands.push({t,score:t.machine+20,open:1});continue}}}
       const rivalJr=!inF1Race&&(S.jr||[]).filter(d=>d.st==='on'&&d.series==='F2'&&!d.hk&&ovrOf(d.stats)>=76).sort((a,b)=>ovrOf(b.stats)-ovrOf(a.stats))[0];
       if(!rt&&rivalJr&&ovrOf(rivalJr.stats)+(rivalJr.last&&rivalJr.last.pos<=3?3:0)>ovr+2&&!mine&&!altRet&&!rsvBoost(t)){lostTo.push([rivalJr.name,t.name]);continue}
       if(ovr>=thr||rt)cands.push({t,score:t.machine+rnd(-4,4)+(mine?5:0)+fameBias,mine,rt});
@@ -3920,7 +3965,7 @@ function makeOffers(pos,field,h2h){
     const RTX={mw:['메르세데스 루트','메르세데스 육성 코스',`메르세데스가 ${tnm('williams')}에서 경험을 쌓으라며 시트를 마련해 줬어요.`],mc:['맥라렌 루트','F2 상위권 루키 기회','맥라렌이 F2에서의 활약을 보고 루키 시트를 제안했어요.'],ac:['아카데미 루트','아카데미 루키 기회',`${ac?ac.name:'아카데미'}에서 F2에서의 활약을 보고 루키 시트를 마련해 줬어요.`]};
     cands.sort((a,b)=>b.score-a.score).filter(c=>(!bound||c.t.machine>teamDef(p.team.id).machine)&&!o.some(x=>x.kind==='f1'&&x.teamId===c.t.id)).slice(0,bound?1:3).forEach(c=>{const tr=terms(c.t),X=c.rt&&RTX[c.rt];if(X)evs.push(X[2]);
       o.push({kind:'f1',teamId:c.t.id,...tr,...(c.poach?{poach:c.poach.id}:{}),...(c.rt==='mw'?{mwRoute:1}:{}),title:`${c.t.name} 레이스 시트`,
-      sub:`${tr.termTxt} · ${TIER_LBL[c.t.tier]} · 머신 ${c.t.machine}${X?' · '+X[1]:''}${c.poach?` · ${c.poach.name} 대신`:''}${ac&&!c.mine?' · 아카데미 계약 해지':''}`,color:c.t.color,short:c.t.short,tag:X?X[0]:bound?'바이아웃 제안':altRet?'F1 재도전':scv(c.t.id)>=85&&!c.mine?'스카우트 제안':'F1'})});
+      sub:`${tr.termTxt} · ${TIER_LBL[c.t.tier]} · 머신 ${c.t.machine}${X?' · '+X[1]:''}${c.poach?` · ${c.poach.name} 대신`:''}${ac&&!c.mine?' · 아카데미 계약 해지':''}`,color:c.t.color,short:c.t.short,tag:c.open?'깜짝 공석':X?X[0]:bound?'바이아웃 제안':altRet?'F1 재도전':scv(c.t.id)>=85&&!c.mine?'스카우트 제안':'F1'})});
     // academy F2 champion with no academy seat open: sometimes the academy drops a driver from its junior team to make room
     if(ac&&(champF2||f2Top)&&!inF1Race&&!o.some(x=>x.kind==='f1'&&ac.teams.includes(x.teamId))&&Math.random()<(champF2?B.career.academy.promote_chance:B.career.academy.top3_chance)){
       const t=teamDef([...ac.teams].filter(id=>teamDef(id)&&!teamDef(id).gone&&!(rbRoute&&(id==='redbull'||id==='ferrari'))).sort((a,b)=>teamDef(a).machine-teamDef(b).machine)[0]),ds=t?S.f1.filter(d=>d.team===t.id):[];
@@ -4111,6 +4156,9 @@ function recProg(){const sc=statScore();return[...PROGS].sort((a,b)=>b.st.reduce
 function trWhen(){return S.train==='rest'?'이번 시즌 휴식 · 체력 회복':trOpen()?(S.progFree==='stage'?'새 무대! 훈련을 다시 고를 수 있어요':S.progFree==='max'?'최대치 달성! 훈련을 바꿀 수 있어요':'훈련 프로그램을 고를 수 있어요'):`${S.progYear+PROG_LOCK}년에 변경 가능`}
 /* ---------- race incidents ---------- */
 const INC=[
+ {id:'h21abu',hist:1,title:'최종전 막판 세이프티카!',desc:'타이틀이 걸린 마지막 몇 바퀴. 피트 창이 열렸어요. 새 타이어냐, 트랙 순위냐.',choices:[
+   {label:'새 소프트 타이어로 피트인',risk:'bet',p:.55,good:[-2,-2],bad:[1,1]},
+   {label:'트랙 순위를 지킨다',fixed:{delta:0}}]},// v2.0.0-d26 역사 모드 2021 아부다비만
  {id:'rain',title:'갑자기 비가 내리기 시작했어요',desc:'트랙이 빠르게 젖고 있어요. 지금 결정해야 해요.',choices:[
    {label:'곧바로 인터미디엇으로 교체',risk:'safe',stat:'wet',good:[-2,0],bad:[1,2]},
    {label:'슬릭으로 버틴다',risk:'bet',stat:'mental',good:[-6,-3],bad:[1,3],dnf:.05}]},
@@ -4164,7 +4212,7 @@ const incMean=()=>S.p.series==='F1'?84:AI_MEAN[S.p.series]||70;
 // safe vs bet: the base decides the choice, the stat only nudges it (±10%p) so a bet never turns into the safe pick
 const INC_BASE={safe:.7,bet:.35};
 const incStat=c=>c.stat?Math.round(clamp((S.p.stats[c.stat]-incMean())/80,-.1,.1)*100):0;
-const incChance=c=>clamp((INC_BASE[c.risk]||.5)+incStat(c)/100,.05,.95);
+const incChance=c=>c.p??clamp((INC_BASE[c.risk]||.5)+incStat(c)/100,.05,.95);
 const ISVG='<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor" opacity=".18"/><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="6.2" r="1.25" fill="currentColor"/><rect x="9" y="8.6" width="2" height="6" rx="1" fill="currentColor"/></svg>';
 function applyIncident(inc,j){
   const p=S.p,def=INC.find(x=>x.id===inc.id),c=def.choices[j],o=S.season.orders[inc.r];
@@ -6427,7 +6475,7 @@ const NOTES=[
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
 // v3 sheet file from 2026-12-10 (the v2 file hit Google's size limit on 12-09 17:10 KST and stopped taking rows; tools/logs.py still reads it)
-const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.0-d25',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.0-d26',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
