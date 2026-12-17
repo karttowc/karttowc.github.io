@@ -33,7 +33,23 @@ KO={'Aaro Vainio':'아로 바이니오','Adrian Quaife-Hobbs':'에이드리언 �
 'Sami Meguetounif':'사미 메게투니프','Santino Ferrucci':'산티노 페루치','Sergio Sette Camara':'세르지우 세치 카마라','Stefano Coletti':'스테파노 콜레티','Stephane Richelmi':'스테판 리셸미','Tamas Pal Kiss':'터마시 팔 키시',
 'Taylor Barnard':'테일러 바너드','Theo Pourchaire':'테오 푸르셰르','Tim Tramnitz':'팀 트람니츠','Tio Ellinas':'티오 엘리나스','Tom Dillmann':'톰 딜만','Victor Martins':'빅토르 마르탱','Zak O\'Sullivan':'잭 오설리번','Zane Maloney':'제인 멀로니'}
 KO['Kevin Ceccon']='케빈 체콘'
-out={}
+exec(open('/home/user/karttowc.github.io/tools/hist_src/ko2.py').read())
+KO.update(KO2);FK.update(FK2)
+# 2026 하부리그 실제 선수(JR_REAL) 생년: 같은 한국어 이름이면 2026에 그대로 이어짐
+tp=open('/home/user/karttowc.github.io/src/template.html').read();jb=tp[tp.index('const JR_REAL='):];jb=jb[:jb.index('};')]
+JRBY={m.group(1):int(m.group(2)) for m in re.finditer(r"\['([^']+)','[A-Z]{3}',(\d{4})",jb)}
+# 전체 순위표(위키 시즌 페이지 Drivers' championship, tools/hist_src/stand.json: [순위,이름,국기,출전]) 13위 아래 + 위 txt 상위 12명
+ST=json.load(open('/home/user/karttowc.github.io/tools/hist_src/stand.json'))
+def ent(en,nat,pos):
+    en=ALIAS.get(en,en)
+    if en in FK:k=FK[en];nm,_,by=K[k];return [nm,nat,by,pos,k]
+    if en in JR:nm,by=JR[en];return [nm,nat,by,pos]
+    if en in KO:return [KO[en],nat,JRBY.get(KO[en]),pos]
+    miss.add(en)
+out={};miss=set();starts={}
+for y,d in ST.items():
+    for ser,r in d.items():
+        for p_,n,c,st in r:starts[(y,ser,norm(ALIAS.get(norm(n),norm(n))))]=st
 miss=set()
 for ser,files in (('F2',['/home/user/karttowc.github.io/tools/hist_src/jr_f2a.txt','/home/user/karttowc.github.io/tools/hist_src/jr_f2b.txt']),('F3',['/home/user/karttowc.github.io/tools/hist_src/jr_f3a.txt','/home/user/karttowc.github.io/tools/hist_src/jr_f3b.txt'])):
     for f in files:
@@ -45,7 +61,22 @@ for ser,files in (('F2',['/home/user/karttowc.github.io/tools/hist_src/jr_f2a.tx
                 elif en in JR:nm,by=JR[en];e=[nm,nat,by,pos]
                 elif en in KO:e=[KO[en],nat,None,pos]
                 else:miss.add(en);continue
-                out.setdefault(y.strip(),{}).setdefault(ser,[]).append(e)
+                out.setdefault(y.strip(),{}).setdefault(ser,[]).append(e);e.append(norm(en))
+for y,d in ST.items():
+    for ser,r in d.items():
+        for p_,n,c,st in r:
+            if not p_.isdigit() or int(p_)<=12 or 0<st<=3:continue  # 한 라운드 대타(3경기 이하) 뺌, 출전 0은 표 모양이 달라 못 셈(2020 F3)
+            e=ent(norm(n),NAT.get(c,c),int(p_))
+            if e:e.append(norm(ALIAS.get(norm(n),norm(n))));out.setdefault(y,{}).setdefault(ser,[]).append(e)
+# 같은 해 F2·F3 둘 다면 더 많이 뛴 쪽만(같으면 순위 높은 쪽)
+for y,d in out.items():
+    a2={e[-1]:e for e in d.get('F2',[])};a3={e[-1]:e for e in d.get('F3',[])}
+    for k in set(a2)&set(a3):
+        s2,s3=[starts.get((y,s,k),0) or 18 for s in ('F2','F3')]  # 출전 0 = 못 셈(2020 F3), 풀시즌으로
+        drop='F3' if (s2,-a2[k][3])>(s3,-a3[k][3]) else 'F2';d[drop]=[e for e in d[drop] if e[-1]!=k];print('both',y,k,'drop',drop,s2,s3)
+    for ser in d:
+        d[ser].sort(key=lambda e:e[3])
+        for e in d[ser]:e.pop()
 print('missing',miss)
 H=json.load(open('/home/user/karttowc.github.io/data/history.json'))
 H['jr']=out;json.dump(H,open('/home/user/karttowc.github.io/data/history.json','w'),ensure_ascii=False,separators=(',',':'))

@@ -1477,7 +1477,7 @@ function startSeason(){
       const per=Math.ceil(field/Object.keys(JG).length),seat=[];for(const t in JG)for(let j=0;j<per;j++)seat.push(t);
       const take=t=>{let i=seat.indexOf(t);if(i<0)i=ri(0,seat.length-1);return seat.splice(i,1)[0]};
       if(seat.includes(me.team))take(me.team);
-      if(S.jr)S.jr.filter(d=>d.st==='on'&&d.series===p.series).forEach(d=>{if(ents.length<field&&seat.length){const t=take(d.team);d.team=t;d.tier=JG[t];
+      if(S.jr)S.jr.filter(d=>d.st==='on'&&d.series===p.series).sort((a,b)=>ovrOf(b.stats)-ovrOf(a.stats)).forEach(d=>{if(ents.length<field&&seat.length){const t=take(d.team);d.team=t;d.tier=JG[t];
         ents.push(entrant({key:d.id,name:d.name,team:t,car:carT[JG[t]]||carT.mid,...fromStats(d.stats)}))}});
       for(let i=ents.length;i<field&&seat.length;i++){const o=mean+gauss()*5,t=take(null);
         ents.push(entrant({key:'a'+i,name:genName(natPick()),team:t,car:carT[JG[t]]||carT.mid,q:o+gauss()*2,d:o+gauss()*2,w:o+gauss()*3,cons:o,mental:o}))}}
@@ -4847,7 +4847,7 @@ const NOTES=[
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
 // v3 sheet file from 2026-12-10 (the v2 file hit Google's size limit on 12-09 17:10 KST and stopped taking rows; tools/logs.py still reads it)
-const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.0-d6',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.0-d7',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
