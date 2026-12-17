@@ -1782,8 +1782,9 @@ function preLogo(k,sz){const T=HI.preT[k];if(!T)return'';let src=null;
 const f1Lg=(e,sz)=>e.pt?preLogo(e.pt,sz):e.tid&&kTeam(e.tid)?logo(e.tid,sz):e.team&&teamByShort(e.team)?logo(teamByShort(e.team).id,sz):'';
 function hMach(y){const H=hYear(y);if(!H)return null;const M={};
   if(H.k){K.teams.forEach(t=>M[t.id]={m:t.machine_2026,t:t.tier});return M}
-  const ids=H.order.filter(id=>tExists(id,y));let i=0;
-  for(const[tier,n]of[['top',4],['mid',3],['bottom',ids.length-7]]){const[a,b]=B.machine.tiers[tier];for(let j=0;j<n;j++)M[ids[i+j]]={m:r1(n>1?b-(b-a)*j/(n-1):(a+b)/2),t:tier};i+=n}return M}
+  const F=HI.mach&&HI.mach[Math.max(y,HI.first)];// v2.0.0-d22: car numbers fitted to that year's real points (tools/hist_src/fitcar.js)
+  const ids=F?Object.keys(F).filter(id=>tExists(id,y)).sort((a,b)=>F[b]-F[a]):H.order.filter(id=>tExists(id,y));let i=0;
+  for(const[tier,n]of[['top',4],['mid',3],['bottom',ids.length-7]]){const[a,b]=B.machine.tiers[tier];for(let j=0;j<n;j++)M[ids[i+j]]={m:F?F[ids[i+j]]:r1(n>1?b-(b-a)*j/(n-1):(a+b)/2),t:tier};i+=n}return M}
 function hTeams(y){const M=hMach(y);return K.teams.map((t,i)=>[t,K_BASE.t[i]]).filter(([t])=>tExists(t.id,y)).map(([t,b])=>{const n=hName(t.id,y),m=M&&M[t.id];
   return{id:t.id,name:n?n[1]:b.name,short:n?n[2]:b.short,color:n?n[3]:b.color,machine:m?m.m:t.machine_2026,tier:m?m.t:t.tier}})}
 const hLineup=y=>Object.entries(hYear(y).lineup).filter(([id])=>tExists(id,y)).flatMap(([id,ks])=>ks.map(k=>{const d=hDriver(k,y);if(d)d.team=id;return d}).filter(Boolean));
@@ -4920,7 +4921,7 @@ const NOTES=[
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
 // v3 sheet file from 2026-12-10 (the v2 file hit Google's size limit on 12-09 17:10 KST and stopped taking rows; tools/logs.py still reads it)
-const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.0-d21',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.0-d22',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
