@@ -15,7 +15,7 @@ JR={'Rafael Camara':('라파엘 카마라',2005),'Joshua Durksen':('조슈아 �
 'Laurens van Hoepen':('로런스 판호펜',2005),'Theophile Nael':('테오필 나엘',2007),'Noah Strmsted':('노아 스트룀스테드',2007),'Tuukka Taponen':('투카 타포넨',2006),'Alessandro Giusti':('알레산드로 주스티',2006)}
 KO={'Aaro Vainio':'아로 바이니오','Adrian Quaife-Hobbs':'에이드리언 퀘이프홉스','Alessio Lorandi':'알레시오 로란디','Alex Fontana':'알렉스 폰타나','Alex Lynn':'알렉스 린','Alex Palou':'알렉스 팔로우','Alex Peroni':'알렉스 페로니',
 'Alexander Rossi':'알렉산더 로시','Alexander Sims':'알렉산더 심스','Alexander Smolyar':'알렉산드르 스몰랴르','Alfonso Celis Jr':'알폰소 셀리스 주니어','Andre Negrao':'안드레 네그랑','Andrea Caldarelli':'안드레아 칼다렐리',
-'Anthoine Hubert':'앙투안 위베르','Antonio Felix da Costa':'안토니우 펠릭스 다코스타','Antonio Fuoco':'안토니오 푸오코','Arjun Maini':'아르준 마이니','Artem Markelov':'아르툠 마르켈로프','Arthur Leclerc':'아르튀르 르끌레르',
+'Anthoine Hubert':'앙투안 위베르','Antonio Felix da Costa':'안토니우 펠릭스 다코스타','Antonio Fuoco':'안토니오 푸오코','Arjun Maini':'아르준 마이니','Artem Markelov':'아르툠 마르켈로프','Arthur Leclerc':'아르튀르 르클레르',
 'Arthur Pic':'아르튀르 픽','Ayumu Iwasa':'아유무 이와사','Caio Collet':'카이우 콜레','Callum Ilott':'캘럼 아일럿','Callum Voisin':'캘럼 보이신','Christian Lundgaard':'크리스티안 룬고르','Christian Mansell':'크리스천 맨셀',
 'Christian Vietoris':'크리스티안 피에토리스','Clement Novalak':'클레망 노발락','Conor Daly':'코너 데일리','Dan Ticktum':'댄 틱텀','Dani Clos':'다니 클로스','Daniel Abt':'다니엘 아프트','Daniel Morad':'대니얼 모라드',
 'David Beckmann':'다비트 베크만','David Fumanelli':'다비드 푸마넬리','David Schumacher':'다비트 슈마허','Davide Valsecchi':'다비데 발세키','Dean Smith':'딘 스미스','Dean Stoneman':'딘 스톤먼','Dennis Hauger':'데니스 하우게르',
