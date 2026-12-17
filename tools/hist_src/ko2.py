@@ -9,7 +9,7 @@ KO2={'Adam Carroll':'애덤 캐럴','Adderly Fong':'애덜리 퐁','Adrian Zaugg
 'David Vidales':'다비드 비달레스','Davide Rigon':'다비데 리곤','Denis Nagulin':'데니스 나굴린','Devlin DeFrancesco':'데블린 디프란체스코','Diego Menchaca':'디에고 멘차카','Dmitry Suranovich':'드미트리 수라노비치',
 'Dominic Storey':'도미닉 스토리','Doru Sechelariu':'도루 세켈라리우','Edoardo Piscopo':'에도아르도 피스코포','Emanuele Zonzini':'에마누엘레 존지니','Enaam Ahmed':'에남 아메드','Enzo Trulli':'엔초 트룰리',
 'Eric Lichtenstein':'에릭 리히텐슈타인','Ethan Ringel':'이선 링걸','Fabiano Machado':'파비아누 마샤두','Fabio Gamberini':'파비우 감베리니','Fabio Onidi':'파비오 오니디','Fabio Scherer':'파비오 셰러',
-'Fabrizio Crestani':'파브리치오 크레스타니','Fairuz Fauzy':'파이루즈 파우지','Federico Leo':'페데리코 레오','Federico Malvestiti':'페데리코 말베스티티','Felipe Guimaraes':'펠리피 기마랑이스',
+'Fabrizio Crestani':'파브리치오 크레스타니','Fairuz Fauzy':'파이루즈 파우지','Federico Leo':'페데리코 레오','Federico Malvestiti':'페데리코 말베스티티','Felipe Guimaraes':'펠리페 기마랑이스',
 'Fernando Barrichello':'페르난두 바리셸루','Filip Ugran':'필리프 우그란','Francesco Pizzi':'프란체스코 피치','Francesco Simonazzi':'프란체스코 시모나치','Freddie Slater':'프레디 슬레이터','Gabriel Aubry':'가브리엘 오브리',
 'Gabriel Chaves':'가브리엘 차베스','Gerrard Xie':'제라드 셰','Giacomo Ricci':'자코모 리치','Giancarlo Serenelli':'잔카를로 세레넬리','Gianluca Petecof':'잔루카 페테코프','Gianmarco Raimondo':'잔마르코 라이몬도',
 'Giorgio Carrara':'조르조 카라라','Giovanni Venturini':'조반니 벤투리니','Gregoire Saucy':'그레구아르 소시','Guilherme Samaia':'길례르미 사마이아','Gustav Malja':'구스타브 말야','Ho-Pin Tung':'둥허핀',

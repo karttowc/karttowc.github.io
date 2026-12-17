@@ -20,7 +20,7 @@ KO={'Aaro Vainio':'아로 바이니오','Adrian Quaife-Hobbs':'에이드리언 �
 'Christian Vietoris':'크리스티안 피에토리스','Clement Novalak':'클레망 노발락','Conor Daly':'코너 데일리','Dan Ticktum':'댄 틱텀','Dani Clos':'다니 클로스','Daniel Abt':'다니엘 아프트','Daniel Morad':'대니얼 모라드',
 'David Beckmann':'다비트 베크만','David Fumanelli':'다비드 푸마넬리','David Schumacher':'다비트 슈마허','Davide Valsecchi':'다비데 발세키','Dean Smith':'딘 스미스','Dean Stoneman':'딘 스톤먼','Dennis Hauger':'데니스 하우게르',
 'Dino Zamparelli':'디노 잠파렐리','Dorian Boccolacci':'도리안 보콜라치','Emil Bernstorff':'에밀 베른스토르프','Enzo Fittipaldi':'엔조 피티팔디','Fabio Leimer':'파비오 라이머','Facu Regalia':'파쿠 레갈리아',
-'Felipe Drugovich':'펠리피 드루고비치','Frederik Vesti':'프레데리크 베스티','Giuliano Alesi':'줄리아노 알레시','Jack Aitken':'잭 에이트컨','Jack Harvey':'잭 하비','Jak Crawford':'잭 크로퍼드','Jake Dennis':'제이크 데니스',
+'Felipe Drugovich':'펠리페 드루고비치','Frederik Vesti':'프레데리크 베스티','Giuliano Alesi':'줄리아노 알레시','Jack Aitken':'잭 에이트컨','Jack Harvey':'잭 하비','Jak Crawford':'잭 크로퍼드','Jake Dennis':'제이크 데니스',
 'Jake Hughes':'제이크 휴스','James Calado':'제임스 칼라도','James Jakes':'제임스 제이크스','Jann Mardenborough':'잰 마든버러','Jehan Daruvala':'제한 다루발라','Jimmy Eriksson':'지미 에릭손','Johnny Cecotto Jr':'조니 세코토 주니어',
 'Jon Lancaster':'존 랭커스터','Jonny Edgar':'조니 에드거','Jordan King':'조던 킹','Juan Manuel Correa':'후안 마누엘 코레아','Julian Leal':'훌리안 레알','Juri Vips':'유리 빕스','Kevin Ceccon':'케빈 체코ン',
 'Kevin Jorg':'케빈 외르크','Kevin Korjus':'케빈 코르유스','Leonardo Fornaroli':'레오나르도 포르나롤리','Leonardo Pulcini':'레오나르도 풀치니','Lewis Williamson':'루이스 윌리엄슨','Lirim Zendeli':'리림 첸델리',
