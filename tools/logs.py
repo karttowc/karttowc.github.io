@@ -219,6 +219,21 @@ if HX:
         if not n:continue
         pc=lambda k:f"{100*sum(TT[c]>=k for c in G)/n:.1f}%"
         print(f"  {lb} {n} (not retired {sum(c not in RC for c in G)}): F1 debut {100*sum(c in DB for c in G)/n:.0f}% · champ1+ {pc(1)} · champ5+ {pc(5)} · champ10+ {pc(10)}")
+# v2.0.1-d1: 모드(새 커리어 mode)·역사 사건(season hs)
+MD=[d for d in K['new'] if d.get('mode')]
+if MD:
+    n=len(MD);h=[d for d in MD if d['mode']=='h']
+    print(f"mode (new careers with mode, v2.0.1-d1~): {n} · history {100*len(h)/n:.1f}% (of which 2026 start {100*sum((d.get('sy') or 2026)>=2026 for d in h)/max(1,len(h)):.0f}%)")
+HS=collections.Counter();OPN={}
+for d in K['season']:
+    for t in d.get('hs') or []:
+        k=t.split(':');HS[k[0]+(':'+k[1] if k[0] in('open','sw') else ':'+k[1]+':'+k[2] if k[0]=='abu' else '')]+=1
+        if k[0]=='open':OPN[d['cid']]=max(OPN.get(d['cid'],0),int(k[1]))
+if HS:
+    print("history events (season hs; open:1 taken/0 offered not taken, seat = took a real driver's seat, chg = real move blocked, sw = mid-season swap, abu:choice:ok):")
+    print("  "+" · ".join(f"{k} {v}" for k,v in sorted(HS.items())))
+    for lb,g in (('surprise seat taken',[c for c,v in OPN.items() if v==1]),('offered, not taken',[c for c,v in OPN.items() if v==0])):
+        if g:print(f"  {lb} {len(g)}: champ1+ {100*sum(TT[c]>=1 for c in g)/len(g):.1f}% · champ5+ {100*sum(TT[c]>=5 for c in g)/len(g):.1f}%")
 TS=collections.defaultdict(lambda:[0,0])
 for c,L in SB.items():
     if c in FX:continue
