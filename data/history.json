@@ -1,0 +1,20 @@
+{
+ "note": "역사 모드(v2.0.0~). first = 고를 수 있는 가장 이른 시작 연도. regs = 실제 대규정 해. names[팀id] = [[이 해부터, 이름, 약자, 색, 영어 이름, 아카데미 이름]] (2026 전까지, null 이름이면 기본). exist[팀id] = 처음 F1에 나온 해. years[해] = order(그해 실제 컨스트럭터 순위로 본 머신 서열), lineup(시즌 시작 라인업, 드라이버 키 = skin d번호·bench b번호·drivers 키). drivers = skin에 없는 옛 드라이버 [이름, 국적, 생년, 그해 OVR, 잠재력, 스타일, 기준 해]",
+ "first": 2025,
+ "regs": [2009, 2014, 2017, 2022, 2026],
+ "names": {
+  "audi": [[2025, "킥 자우버", "SAU", "#52E252", "Kick Sauber", "자우버 드라이버 프로그램"]]
+ },
+ "exist": {"cadillac": 2026},
+ "years": {
+  "2025": {
+   "order": ["mclaren", "mercedes", "redbull", "ferrari", "williams", "racingbulls", "astonmartin", "haas", "audi", "alpine"],
+   "lineup": {
+    "mclaren": ["d07", "d08"], "mercedes": ["d05", "d06"], "redbull": ["d01", "d13"], "ferrari": ["d03", "d04"],
+    "williams": ["d15", "d16"], "racingbulls": ["b01", "d02"], "astonmartin": ["d09", "d10"], "haas": ["d17", "d18"],
+    "audi": ["d19", "d20"], "alpine": ["d11", "b02"]
+   }
+  }
+ },
+ "drivers": {}
+}
