@@ -353,7 +353,6 @@ details.hcust[open]>summary{margin-bottom:10px}
 .sypop .lnk{background:none;border:0;color:rgba(255,255,255,.7);font-size:14px;padding:6px}
 @keyframes sypIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.sypop{animation:none}.obm{transition:none}}
-.obsy .obsyb{display:flex;align-items:center;gap:10px}.obsy .obsyb b{font-size:20px;min-width:52px;text-align:center}.obsy .iconbtn[disabled]{opacity:.3}
 .obsuit{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}
 .oblast{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:16px;padding:8px 14px 8px 8px;font-size:15px;text-align:left}.oblast span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.oblast i{font-style:normal;color:var(--dim);font-size:20px}
 .obid{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;padding:14px;align-items:center}.obidav .avface{border-radius:18px}.obidf{display:flex;flex-direction:column;gap:8px}.obidf .lbl{margin:0}.obidr{display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:8px}.obid .field{padding-left:12px;padding-right:8px}.obid select.field{padding-right:4px}
@@ -4703,14 +4702,12 @@ function syPop(){const y=ob.sy||=Math.min(syGet(),K.start_year-1),a=syMin(),z=K.
     <div class="sybig"><button type="button" data-sy="-1" aria-label="이전 해"${y<=a?' disabled':''}>‹</button><b id="syY">${y}</b><button type="button" data-sy="1" aria-label="다음 해"${y>=z?' disabled':''}>›</button></div>
     <input type="range" id="syR" min="${a}" max="${z}" value="${y}" aria-label="시작 연도"><div class="syticks"><span>${a}</span><span>${z}</span></div>
     <div class="syinfo" id="syInfo">${syInfo(y)}</div>
-    <p style="margin:0;font-size:13px;color:rgba(255,255,255,.7);line-height:1.5">F1은 그해 실제 라인업으로 굴러가고, 내가 끼어든 곳부터 역사가 바뀌어요.${a<HI.first?` ${HI.first} 전 시즌은 실제 순위만 보여 줘요.`:''}</p>
+    <p style="margin:0;font-size:13px;color:rgba(255,255,255,.7);line-height:1.5">F1은 그해 실제 라인업으로 굴러가고, 내가 끼어든 곳부터 역사가 바뀌어요.</p>
     <button class="btn gold" type="button" id="syGo">${y}년에 시작</button><button class="lnk" type="button" id="syX">모드 다시 고르기</button></section></div>`}
 // the slider moves without a full render (keeps the drag going)
 function syPatch(){const y=ob.sy,a=syMin(),z=K.start_year-1,$=i=>document.getElementById(i);if(!$('syY')){render();return}
   $('syY').textContent=y;$('syInfo').innerHTML=syInfo(y);$('syGo').textContent=`${y}년에 시작`;if($('syR').value!=y)$('syR').value=y;
   document.querySelector('[data-sy="-1"]').disabled=y<=a;document.querySelector('[data-sy="1"]').disabled=y>=z}
-function syCard(){if(ob.mode!=='h')return'';const y=ob.sy||=syGet();
-  return`<section class="card obsy"><div class="row"><span class="h3">역사 모드 · <span class="num">${y}</span>년 시작</span><button class="iconbtn" type="button" id="syOpen">바꾸기</button></div></section>`}
 function obLastGo(){if(!ob)obInit();const L=ob.last;if(!L)return;Object.assign(ob,{name:L.name,nameAuto:false,num:L.num,nat:L.nat,av:L.av,avPick:true});if(!ob.pend)ob.helmet=L.helmet;ob.step=4;render();window.scrollTo(0,0)}
 function obInit(){hcustOpen=false;
   const c={};B.styles.forEach(s=>c[s.id]=styleStats(B.driver.start_ovr,s.id));
@@ -4738,8 +4735,8 @@ function obView(){
     return`<header class="top obtop"><span class="obtl"></span><span></span><button class="iconbtn" type="button" id="toTitle">홈으로</button></header>
     <div class="obmh"><div class="eyebrow">새 커리어</div><h2 class="h2">14세로 시작되는 카트 커리어</h2></div>
     <div class="obmode">
-      <button class="obm n" type="button" data-obm="n" style="--im:url(${M.n||''})">${lt('n')}<span class="t">일반 모드</span><span class="d"><b>2026년 시작</b><span>지금의 F1 팀·드라이버</span></span></button>
       <button class="obm h" type="button" data-obm="h" style="--im:url(${M.h||''})">${lt('h')}<span class="t">역사 모드</span><span class="d"><b>시작 연도 설정 가능</b><span>${syMin()}~${K.start_year-1} 실제 F1</span></span></button>
+      <button class="obm n" type="button" data-obm="n" style="--im:url(${M.n||''})">${lt('n')}<span class="t">일반 모드</span><span class="d"><b>2026년 시작</b><span>지금의 F1 팀·드라이버</span></span></button>
     </div>${ob.yp?syPop():''}`}
   if(ob.step===1){const L=ob.last;
     return`${top}${head('드라이버를 골라요')}
@@ -4772,8 +4769,7 @@ function obView(){
       <span class="row"><span class="h3">${s.name}</span><span class="tick">✓</span></span><span class="muted" style="font-size:14px">${s.desc}</span>
       <span class="chips">${top2.map(k=>`<span class="chip blue">${LBL[k]} ${st[k]}</span>`).join('')}<span class="chip">훈련: ${progDef(STYLE_PROG[s.id]).name}</span></span>
       ${ob.style===s.id&&ob.statsOpen?STATS.map(k=>`<span class="statrow"><span class="muted">${LBL[k]}</span><span class="bar"><i style="width:${st[k]}%"></i></span><b>${st[k]}</b></span>`).join(''):''}</button>${ob.style===s.id?`<button class="oblink" type="button" id="obStats">${ob.statsOpen?'능력치 접기':'능력치 전체 보기'}</button>`:''}`}).join('')}
-    ${syCard()}
-    <button class="btn" type="button" id="obDone" ${ob.style?'':'disabled'}>이 스타일로 시작</button>${ob.yp?syPop():''}`;
+    <button class="btn" type="button" id="obDone" ${ob.style?'':'disabled'}>${ob.mode==='h'?`역사 모드 · ${ob.sy||syGet()}년 시작`:'이 스타일로 시작'}</button>`;
 }
 
 /* ---------- render & events ---------- */
@@ -4908,7 +4904,7 @@ const NOTES=[
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
 // v3 sheet file from 2026-12-10 (the v2 file hit Google's size limit on 12-09 17:10 KST and stopped taking rows; tools/logs.py still reads it)
-const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.0-d14',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.0-d15',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
@@ -5803,10 +5799,9 @@ root.addEventListener('click',e=>{
   if(id==='obBack'){ob.step--;render();window.scrollTo(0,0);return}
   if(d.style){if(ob.style!==d.style)ob.statsOpen=false;ob.style=d.style;render();return}
   if(d.sy&&ob){ob.sy=clamp((ob.sy||syGet())+ +d.sy,syMin(),K.start_year-1);lsSet('k2wc-sy',ob.sy);syPatch();return}
-  if(d.obm&&ob){if(d.obm==='n'){ob.mode='n';lsSet('k2wc-mode','n');ob.step=1;render();window.scrollTo(0,0)}else{ob.yp=true;render()}return}
+  if(d.obm&&ob){if(d.obm==='n'){ob.mode='n';lsSet('k2wc-mode','n');lightsGo(()=>{if(!ob)return;ob.step=1;render();window.scrollTo(0,0)})}else{ob.yp=true;render()}return}
   if(id==='syBg'&&e.target===t||id==='syX'){ob.yp=false;render();return}
-  if(id==='syGo'&&ob){ob.mode='h';lsSet('k2wc-mode','h');lsSet('k2wc-sy',ob.sy);ob.yp=false;if(!ob.step)ob.step=1;render();window.scrollTo(0,0);return}
-  if(id==='syOpen'&&ob){ob.yp=true;render();return}
+  if(id==='syGo'&&ob){ob.mode='h';lsSet('k2wc-mode','h');lsSet('k2wc-sy',ob.sy);ob.yp=false;if(ob.step){render();return}render();lightsGo(()=>{if(!ob)return;ob.step=1;render();window.scrollTo(0,0)});return}
   if(id==='obDone'){newGame({name:ob.name.trim(),num:ob.num,nat:ob.nat,avatar:ob.av,helmet:ob.helmet,style:ob.style,stats:ob.cands[ob.style],sy:ob.mode==='h'?ob.sy||syGet():K.start_year});ob=null;tab='home';render();window.scrollTo(0,0);return}
   // game
   if(id==='playBtn'){chain=true;chainSeen={};nextStep();return}
@@ -5859,13 +5854,13 @@ root.addEventListener('click',e=>{
   if(id==='tCont'){lightsGo(enterGame);return}
   if(id==='altgoYes'){const p=S.p,cl=hasClause();p.altGo=S.year;p.altWant=altWnt||null;p.xfer=null;if(!cl)for(const k of Object.keys(p.scout||{}))p.scout[k]=Math.max(0,p.scout[k]-10);save();toast(cl?'전향 의사를 밝혔어요 · 탈출 조항이라 손해 없음':'전향 의사를 밝혔어요 · F1 팀 관심도 -10');sheet=null;render();return}
   if(id==='xferYes'){const cl=hasClause();S.p.altGo=null;S.p.xfer=S.year;S.p.xferCl=cl||null;const m=cl?'':applyEff({rep:-6});save();toast(cl?'탈출 조항으로 이적을 요청했어요 · 손해 없음':`이적 요청을 공개했어요 · ${m}`);if(chain){nextStep();return}sheet=null;render();return}
-  if(id==='tNew'){if(S&&S.p){titleAsk=true;render();return}lightsGo(()=>{S=null;try{localStorage.removeItem(KEY)}catch(_){}ob=null;enterGame()});return}
-  if(id==='tYes'){lightsGo(()=>{S=null;try{localStorage.removeItem(KEY)}catch(_){}ob=null;enterGame()});return}
+  if(id==='tNew'){if(S&&S.p){titleAsk=true;render();return}S=null;try{localStorage.removeItem(KEY)}catch(_){}ob=null;enterGame();return}
+  if(id==='tYes'){S=null;try{localStorage.removeItem(KEY)}catch(_){}ob=null;enterGame();return}
   if(id==='tNo'){titleAsk=false;obPend=null;render();return}
   if(id==='tHof'){rkOpen();render();return}
   if(id==='tHzg'||id==='hzgOpenB'){hzgOpen('out');return}
   if(id==='nGoHzg'){sheet=null;render();hzgOpen('out');return}
-  if(id==='thxGo'){sheet=null;const p=S&&S.p;if(p&&!p.retired){lightsGo(enterGame);return}if(p){titleAsk=true;render();return}lightsGo(()=>{S=null;ob=null;enterGame()});return}
+  if(id==='thxGo'){sheet=null;const p=S&&S.p;if(p&&!p.retired){lightsGo(enterGame);return}if(p){titleAsk=true;render();return}S=null;ob=null;enterGame();return}
   if(d.rk||d.rklg||d.rkera){if(d.rk)rkTab=d.rk;if(d.rklg)rkLg=d.rklg;if(d.rkera)rkEra=d.rkera;if(rkOn(rkTab)&&rkNeed(rkKey()))rkLoad(rkKey());render();return}
   if(id==='rkRetry'){rkLoad(rkKey());render();return}
   if(id==='rkInfo'){rkInfo=!rkInfo;render();return}
