@@ -329,7 +329,11 @@ details.hcust>summary::after{content:'›';transform:rotate(90deg);color:var(--d
 details.hcust[open]>summary::after{transform:rotate(-90deg)}
 details.hcust[open]>summary{margin-bottom:10px}
 .hsuit{display:flex;align-items:flex-end;gap:2px}
-.obmh{text-align:center;margin:8vh 0 4px}.obmh .h2{font-size:24px}
+.sheet.obmbg{align-items:center;padding:16px;background:rgba(6,7,9,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:obmIn .25s ease-out}
+.obmc{position:relative;width:100%;max-width:480px;display:flex;flex-direction:column;gap:16px;animation:sypIn .35s cubic-bezier(.2,.8,.3,1)}
+.obmx{position:absolute;top:-54px;right:0;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--fg);font-size:22px;line-height:1}
+@keyframes obmIn{from{opacity:0}to{opacity:1}}
+.obmh{text-align:center;margin:0 0 2px}.obmh .h2{font-size:24px}
 .obmode{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .obm{position:relative;aspect-ratio:1;border:2px solid var(--line);border-radius:20px;overflow:hidden;padding:0;background:#111 var(--im) center/cover no-repeat;color:#fff;text-align:left;display:flex;flex-direction:column;justify-content:space-between;transition:transform .15s,border-color .15s}
 .obm::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0,rgba(0,0,0,0) 30%,rgba(0,0,0,0) 52%,rgba(0,0,0,.92) 82%);pointer-events:none}
@@ -352,7 +356,7 @@ details.hcust[open]>summary{margin-bottom:10px}
 .sypop .btn.gold{background:linear-gradient(180deg,#f2b24e,#d98a1c);color:#1b1005;font-weight:800}
 .sypop .lnk{background:none;border:0;color:rgba(255,255,255,.7);font-size:14px;padding:6px}
 @keyframes sypIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.sypop{animation:none}.obm{transition:none}}
+@media (prefers-reduced-motion:reduce){.sypop,.sheet.obmbg,.obmc{animation:none}.obm{transition:none}}
 .obsuit{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}
 .oblast{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:16px;padding:8px 14px 8px 8px;font-size:15px;text-align:left}.oblast span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.oblast i{font-style:normal;color:var(--dim);font-size:20px}
 .obid{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;padding:14px;align-items:center}.obidav .avface{border-radius:18px}.obidf{display:flex;flex-direction:column;gap:8px}.obidf .lbl{margin:0}.obidr{display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:8px}.obid .field{padding-left:12px;padding-right:8px}.obid select.field{padding-right:4px}
@@ -6228,12 +6232,12 @@ function obView(){
   const head=t=>`<div class="obh"><h2 class="h2">${t}</h2><button class="iconbtn" type="button" id="obRandom">랜덤</button></div>`;
   const sw=(k,v)=>`<div class="obsw">${HCOL.map(c=>`<button class="sw" type="button" data-${k}="${c}" aria-label="${c}" aria-pressed="${c===v}" style="background:${c}"></button>`).join('')}</div>`;
   if(ob.step===0){const M=K.mode_bg||{},lt=k=>ob.mLast===k?'<span class="lt">지난번</span>':'';
-    return`<header class="top obtop"><span class="obtl"></span><span></span><button class="iconbtn" type="button" id="toTitle">홈으로</button></header>
+    return`<div class="sheet obmbg" id="obmBg"><section class="obmc" role="dialog" aria-label="모드 고르기"><button class="obmx" type="button" id="obmX" aria-label="닫기">×</button>
     <div class="obmh"><div class="eyebrow">새 커리어</div><h2 class="h2">14세로 시작되는 카트 커리어</h2></div>
     <div class="obmode">
       <button class="obm h" type="button" data-obm="h" style="--im:url(${M.h||''})">${lt('h')}<span class="t">역사 모드</span><span class="d"><b>시작 연도 설정 가능</b><span>${syMin()}~${K.start_year-1} 실제 F1</span></span></button>
       <button class="obm n" type="button" data-obm="n" style="--im:url(${M.n||''})">${lt('n')}<span class="t">일반 모드</span><span class="d"><b>2026년 시작</b><span>지금의 F1 팀·드라이버</span></span></button>
-    </div>${ob.yp?syPop():''}`}
+    </div></section></div>${ob.yp?syPop():''}`}
   if(ob.step===1){const L=ob.last;
     return`${top}${head('드라이버를 골라요')}
     ${L?`<button class="oblast" type="button" id="obLast">${avatar(L.av,ob.pend?ob.helmet:L.helmet,36)}<span><b>${esc(L.name)}</b> #${esc(L.num)}로 바로 시작</span><i>›</i></button>`:''}
@@ -6400,7 +6404,7 @@ const NOTES=[
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
 // v3 sheet file from 2026-12-10 (the v2 file hit Google's size limit on 12-09 17:10 KST and stopped taking rows; tools/logs.py still reads it)
-const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.0-d15',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.0-d16',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
@@ -6962,7 +6966,7 @@ function render0(){{const rs=JSON.stringify(S&&S.reb||0)+(S&&S.year);if(rs!==reb
   root.classList.toggle('bare',!!title);
   if(S&&S.p&&S.p.retired&&!arcS){hofAdd();arcAdd()}
   if(title){tabsEl.hidden=true;root.innerHTML=titleView()+(['fb','dev','notes','thx','prob','bk','bkgo','menu','priv','logdel','a2h'].includes(sheet)?sheetView():'');return}
-  if(!S){if(!ob)obInit();tabsEl.hidden=true;root.innerHTML=obView();return}
+  if(!S){if(!ob)obInit();tabsEl.hidden=true;if(!ob.step){root.classList.add('bare');root.innerHTML=titleView()+obView();return}root.innerHTML=obView();return}
   if(S.p.retired){tabsEl.hidden=true;root.innerHTML=retiredView()+(hofOpen?hofSheet(hofLoad()):'')+(sheet?sheetView():'');
     try{const c=drawCard();cardURL=c.toDataURL('image/png');document.getElementById('cardImg').src=cardURL}catch(e){}
     if(!arcS&&!S.p.cerDone&&!document.getElementById('cer'))startCeremony();
@@ -7262,7 +7266,7 @@ root.addEventListener('change',e=>{if(e.target.id==='obNat'){ob.nat=e.target.val
 root.addEventListener('click',e=>{
   {const ib=e.target.closest('span.ibtn[data-sheet]');if(ib){openSheet(ib.dataset.sheet);return}}
   if(rkInfo&&!e.target.closest('#rkInfo')){rkInfo=false;render();return}
-  const t=e.target.closest('button,[data-hzv],[data-arc],#sheetBg,#hofBg,#syBg');if(!t)return;
+  const t=e.target.closest('button,[data-hzv],[data-arc],#sheetBg,#hofBg,#syBg,#obmBg');if(!t)return;
   if(t.dataset&&t.dataset.rkdel){rkDel=rkDel===t.dataset.rkdel?null:t.dataset.rkdel;render();return}
   if(t.id==='rkDelNo'){rkDel=null;render();return}
   if(t.id==='rkDelYes'){if(rkDel)hofRemove(rkDel);render();return}
@@ -7297,6 +7301,7 @@ root.addEventListener('click',e=>{
   if(d.sy&&ob){ob.sy=clamp((ob.sy||syGet())+ +d.sy,syMin(),K.start_year-1);lsSet('k2wc-sy',ob.sy);syPatch();return}
   if(d.obm&&ob){if(d.obm==='n'){ob.mode='n';lsSet('k2wc-mode','n');lightsGo(()=>{if(!ob)return;ob.step=1;render();window.scrollTo(0,0)})}else{ob.yp=true;render()}return}
   if(id==='syBg'&&e.target===t||id==='syX'){ob.yp=false;render();return}
+  if(ob&&!ob.step&&(id==='obmBg'&&e.target===t||id==='obmX')){ob=null;title=true;render();return}
   if(id==='syGo'&&ob){ob.mode='h';lsSet('k2wc-mode','h');lsSet('k2wc-sy',ob.sy);ob.yp=false;if(ob.step){render();return}render();lightsGo(()=>{if(!ob)return;ob.step=1;render();window.scrollTo(0,0)});return}
   if(id==='obDone'){newGame({name:ob.name.trim(),num:ob.num,nat:ob.nat,avatar:ob.av,helmet:ob.helmet,style:ob.style,stats:ob.cands[ob.style],sy:ob.mode==='h'?ob.sy||syGet():K.start_year});ob=null;tab='home';render();window.scrollTo(0,0);return}
   // game
