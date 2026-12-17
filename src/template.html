@@ -2186,6 +2186,11 @@ const SF_PTS=[20,15,11,8,6,5,4,3,2,1],SF_QP=[3,2,1];
 const DTM_PTS=[25,20,16,13,11,10,9,8,7,6,5,4,3,2,1];
 const ptsTab=o=>o&&o.ip?INDY_PTS:o&&o.sf?SF_PTS:o&&o.dt?DTM_PTS:B.race.points;
 /* the grid for this year: real names at first, then retirements get replaced and kept in the save */
+// 역사 모드: 다른 리그 명단은 2026 명단이라, 그해 18세 미만이거나 F1·F2·F3에서 뛰는 사람 자리엔 대신 뛰는 무작위 선수(so = 원래 사람), 자리가 풀리면 원래 사람이 돌아옴
+function hAltFix(sid,R){const busy=new Set([...S.f1.map(d=>d.name),...(S.jr||[]).filter(d=>d.st==='on').map(d=>d.name)]);
+  R.forEach((d,i)=>{const O=d.so||d,ok=S.year-O.by>=18&&!busy.has(O.n);
+    if(ok&&d.so)R[i]={...O,t:d.t,c:d.c};
+    else if(!ok&&!d.so){const nat=natPick();R[i]={t:d.t,c:d.c,fy:S.year,n:genName(nat),nat,by:S.year-ri(22,30),lv:d.lv,so:O}}})}
 function altRoster(sid){
   const D=ALT_DRV[sid];if(!D)return null;S.altR=S.altR||{};
   const crew=sid==='WEC';if(crew&&S.altR.WEC&&S.altR.WEC.some(d=>d.c==null))delete S.altR.WEC;
@@ -2194,6 +2199,7 @@ function altRoster(sid){
   const R=S.altR[sid],lim=d=>(crew?42:40)+[...d.n].reduce((a,c)=>a+c.charCodeAt(0),0)%(crew?5:4);
   R.forEach((d,i)=>{if(S.year>K.start_year&&S.year-d.by>lim(d)){const nat=natPick();R[i]={t:d.t,c:d.c,fy:S.year,n:genName(nat),nat,by:S.year-ri(19,24),lv:(ALT_TEAMS[sid].find(x=>x.n===d.t)||{}).tier==='top'?ri(1,2):ri(-1,2)};
     if(S.altNews&&S.altNews[sid])S.altNews[sid].push(`${d.n} 은퇴 · ${d.t}${d.c?' #'+d.c:''}에 새 얼굴 ${R[i].n}`)}});
+  if(histStart())hAltFix(sid,R);
   return R}
 /* drivers grouped into cars: a WEC car is its three-driver crew, an IndyCar car is one driver */
 const altSh=d=>d.sh||d.n.split(' ').at(-1);
@@ -4848,7 +4854,7 @@ const NOTES=[
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
 // v3 sheet file from 2026-12-10 (the v2 file hit Google's size limit on 12-09 17:10 KST and stopped taking rows; tools/logs.py still reads it)
-const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.0-d9',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.0-d10',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
