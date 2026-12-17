@@ -329,6 +329,30 @@ details.hcust>summary::after{content:'›';transform:rotate(90deg);color:var(--d
 details.hcust[open]>summary::after{transform:rotate(-90deg)}
 details.hcust[open]>summary{margin-bottom:10px}
 .hsuit{display:flex;align-items:flex-end;gap:2px}
+.obmh{text-align:center;margin:8vh 0 4px}.obmh .h2{font-size:24px}
+.obmode{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.obm{position:relative;aspect-ratio:1;border:2px solid var(--line);border-radius:20px;overflow:hidden;padding:0;background:#111 var(--im) center/cover no-repeat;color:#fff;text-align:left;display:flex;flex-direction:column;justify-content:space-between;transition:transform .15s,border-color .15s}
+.obm::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0,rgba(0,0,0,0) 30%,rgba(0,0,0,0) 52%,rgba(0,0,0,.92) 82%);pointer-events:none}
+.obm>*{position:relative;z-index:1}.obm:active{transform:scale(.97)}.obm:focus-visible{border-color:var(--accent)}
+.obm.h{border-color:#7a5a2e}.obm.n{border-color:#5a2026}
+.obm .t{padding:12px 12px 0;font-size:20px;font-weight:800;letter-spacing:-.02em;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.obm .d{padding:0 12px 12px;display:flex;flex-direction:column;gap:2px}.obm .d b{font-size:14px}.obm .d span{font-size:12px;color:rgba(255,255,255,.75)}
+.obm .lt{position:absolute;top:10px;right:10px;z-index:2;font-size:11px;font-weight:700;background:rgba(255,255,255,.9);color:#111;border-radius:99px;padding:2px 8px}
+#syBg{align-items:center;padding:16px}
+.sypop{position:relative;width:100%;max-width:420px;border-radius:24px;overflow:hidden;padding:22px 18px 18px;background:#1a120a var(--im) center/cover;color:#fff;display:flex;flex-direction:column;gap:12px;animation:sypIn .35s cubic-bezier(.2,.8,.3,1)}
+.sypop::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,12,4,.72),rgba(20,12,4,.9) 55%,rgba(10,6,2,.97))}
+.sypop>*{position:relative}.sypop .eyebrow{color:#f2c27a;font-weight:700}
+.sybig{display:flex;align-items:center;justify-content:center;gap:14px}
+.sybig b{font-family:var(--num);font-size:84px;line-height:1;letter-spacing:.01em;min-width:3.2ch;text-align:center;color:#ffd79a;text-shadow:0 0 24px rgba(255,170,60,.45)}
+.sybig button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:24px}.sybig button[disabled]{opacity:.25}
+#syR{width:100%;accent-color:#f2a541;height:28px}
+.syticks{display:flex;justify-content:space-between;font-family:var(--num);font-size:13px;color:rgba(255,255,255,.55);margin-top:-6px}
+.syinfo{display:grid;gap:6px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 12px;font-size:14px}
+.syinfo div{display:flex;gap:10px}.syinfo span{color:rgba(255,255,255,.6);flex:none;width:6.2em}.syinfo b{font-weight:600}
+.sypop .btn.gold{background:linear-gradient(180deg,#f2b24e,#d98a1c);color:#1b1005;font-weight:800}
+.sypop .lnk{background:none;border:0;color:rgba(255,255,255,.7);font-size:14px;padding:6px}
+@keyframes sypIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.sypop{animation:none}.obm{transition:none}}
 .obsy .obsyb{display:flex;align-items:center;gap:10px}.obsy .obsyb b{font-size:20px;min-width:52px;text-align:center}.obsy .iconbtn[disabled]{opacity:.3}
 .obsuit{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}
 .oblast{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:16px;padding:8px 14px 8px 8px;font-size:15px;text-align:left}.oblast span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.oblast i{font-style:normal;color:var(--dim);font-size:20px}
@@ -1243,7 +1267,7 @@ function rivalLine(){const rv=S.rival;if(!rv)return'';
 function newGame(o){
   S=null;applyReb();
   const pot=Math.round(clamp(B.driver.potential.mean+gauss()*B.driver.potential.sd,B.driver.potential.min,B.driver.potential.max));
-  const Y=o.sy>=HI.first&&o.sy<K.start_year&&hYear(o.sy)?o.sy:K.start_year;
+  const Y=o.sy>=syMin()&&o.sy<K.start_year&&hYear(o.sy)?o.sy:K.start_year;
   S={v:1,startYear:Y,year:Y,phase:'ready',train:'focus',prog:STYLE_PROG[o.style]||'craft',progYear:Y,progFree:'first',
     teams:Y<K.start_year?hTeams(Y):K.teams.filter(t=>!t.x).map(t=>({id:t.id,name:t.name,short:t.short,color:t.color,machine:t.machine_2026,tier:t.tier})),
     f1:Y<K.start_year?hLineup(Y):K.drivers.map(d=>({id:d.id,name:d.name,nationality:d.nationality,age:K.start_year-d.birth_year,team:d.team,style:d.style,potential:d.potential,stats:{...d.stats}})),bench:benchInit(Y),
@@ -1543,9 +1567,10 @@ function finishSeason(){
    if(!fe){fe=S.f1.map(d=>{const t=teamDef(d.team);return entrant({key:d.id,name:d.name,team:t.short,teamId:t.id,color:t.color,car:t.machine,...fromStats(d.stats)})});simulate(fe,seriesDef('F1').races,null,F1W)}
    const fs=standingsOf(fe),cons={};f1st=fs;fe.forEach(e=>{cons[e.teamId]=(cons[e.teamId]||0)+e.pts});
    S.f1sum={year:S.year,champ:{name:fs[0].name,team:teamDef(fs[0].teamId).name,me:!!fs[0].isPlayer},
-     top:fs.slice(0,5).map(e=>({name:e.name,team:e.team,color:e.color,pts:e.pts,me:!!e.isPlayer})),all:fs.map(e=>({name:e.name,team:e.team,pts:e.pts,me:!!e.isPlayer})),
+     top:fs.slice(0,5).map(e=>({name:e.name,team:e.team,color:e.color,pts:e.pts,me:!!e.isPlayer})),all:fs.map(e=>({name:e.name,team:e.team,tid:e.teamId,pts:e.pts,me:!!e.isPlayer})),
      cons:Object.entries(cons).sort((a,b)=>b[1]-a[1]).map(([id,pts])=>({id,name:teamDef(id).name,color:teamDef(id).color,pts}))};
-   {const H=S.conHist??={};H[S.year]=S.f1sum.cons.map(c=>c.id);Object.keys(H).forEach(y=>{if(+y<S.year-5)delete H[y]})}}
+   if(histStart()&&HI.pre&&HI.pre[S.year])S.f1sum=hPreSum(S.year);
+   {const H=S.conHist??={};H[S.year]=S.f1sum.cons.map(c=>c.gid||c.id);Object.keys(H).forEach(y=>{if(+y<S.year-5)delete H[y]})}}
   altSeasons(Z,m);
   const pos=me.starts>0?st.indexOf(me)+1:null, fieldN=st.length;
   const rvRes=rivalResult(m,st,fieldN,f1st,pos);jrSeason(m,st,fieldN);
@@ -1723,9 +1748,9 @@ const benchInit=(y=K.start_year)=>{const L=y<K.start_year?Object.values(hYear(y)
  라인업은 해마다 실제 이적·데뷔·복귀를 걸어 두고(hGrid → S.hPend) 시장이 닫힐 때 자리가 있으면 앉힘(fillVacancies).
  내가 그 자리를 차지했거나 그 선수가 이미 F1을 떠났으면 건너뜀 → 그 자리는 시뮬레이션이 채움. 2026(데이터 기준 해)부터는 예전 그대로 */
 const HY=K.start_year,histStart=()=>!!S&&S.startYear<HY;
-function hYear(y){if(y===HY)return{order:K.teams.filter(t=>!t.x).sort((a,b)=>b.machine_2026-a.machine_2026).map(t=>t.id),lineup:K.drivers.reduce((o,d)=>((o[d.team]=o[d.team]||[]).push(d.id),o),{}),k:1};return HI.years[y]||null}
-const tExists=(id,y)=>!(HI.exist[id]>y)&&!(HI.gone&&HI.gone[id]!=null&&HI.gone[id]<y);
-function hName(id,y){if(y>=HY)return null;let e=null;for(const x of HI.names[id]||[])if(x[0]<=y)e=x;return e&&e[1]?e:null}
+function hYear(y){if(y===HY)return{order:K.teams.filter(t=>!t.x).sort((a,b)=>b.machine_2026-a.machine_2026).map(t=>t.id),lineup:K.drivers.reduce((o,d)=>((o[d.team]=o[d.team]||[]).push(d.id),o),{}),k:1};return HI.years[Math.max(y,HI.first)]||null}
+const tExists=(id,y)=>(y=Math.max(y,HI.first),!(HI.exist[id]>y)&&!(HI.gone&&HI.gone[id]!=null&&HI.gone[id]<y));
+function hName(id,y){if(y>=HY)return null;y=Math.max(y,HI.first);let e=null;for(const x of HI.names[id]||[])if(x[0]<=y)e=x;return e&&e[1]?e:null}
 // 2026 능력치에서 거꾸로 y년 능력치: 어릴 땐 그 뒤에 성장한 만큼 낮게, 30대 중반 넘으면 예전이 조금 더 좋게 (ageAI와 같은 흐름)
 function deAge(stats,age,yrs){let d=0;for(let k=0;k<yrs;k++){const a=age-k;d+=a<=23?2:a<=28?.5:a<=32?0:a<=35?-1:-1.5}return STATS.reduce((o,k)=>(o[k]=clamp(Math.round(stats[k]-d),1,99),o),{})}
 // 기준점 [[해,OVR],...] 사이를 이어서 y년 OVR (밖이면 가까운 끝값)
@@ -1744,6 +1769,14 @@ const hLater=(key,y)=>K.drivers.some(d=>d.id===key)||BENCH0.some(b=>b[0]===key)|
 // 이미 F1을 뛰어 본 선수인가 (데뷔/복귀 문구)
 const hBefore=(key,y)=>((HI.fy||{})[key]??9999)<y||Object.keys(HI.years).some(Y=>+Y<y&&Object.values(HI.years[Y].lineup).some(l=>l.includes(key)));
 // 그해 머신: 2026은 skin 그대로, 그 전은 실제 순위를 체급 띠(상위 4·중위 3·나머지 하위)에 고르게
+// 2007~2009(v2.0.0-d14): 실제 데이터가 2010부터라 F1은 2010 그리드로 돌리고, 순위·챔피언 소식은 그해 실제 기록(HI.pre)을 보여 줌
+function hPreSum(y){const P=HI.pre[y],T=k=>HI.preT[k],all=P.d.map(([n,k,pts])=>({name:n,pt:k,pts}));
+  return{year:y,pre:1,champ:{name:P.d[0][0],team:T(P.d[0][1])[0],me:false},top:all.slice(0,5),all,
+    cons:P.c.map(([k,pts])=>({id:'pre_'+k,pt:k,gid:T(k)[4]||'pre_'+k,name:T(k)[0],color:T(k)[2],pts})),note:P.x||''}}
+function preLogo(k,sz){const T=HI.preT[k];if(!T)return'';let src=null;
+  if(T[3])src=T[3].startsWith('f1:')?(K_BASE.t[K.teams.findIndex(t=>t.id===T[3].slice(3))]||{}).logo:(K.reb_logos||{})[T[3]];
+  return src?`<span class="lg" style="width:${sz}px;height:${sz}px"><img src="${src}" alt=""></span>`:`<span class="lg fb" style="width:${sz}px;height:${sz}px;background:${T[2]}">${T[1]}</span>`}
+const f1Lg=(e,sz)=>e.pt?preLogo(e.pt,sz):e.tid&&kTeam(e.tid)?logo(e.tid,sz):e.team&&teamByShort(e.team)?logo(teamByShort(e.team).id,sz):'';
 function hMach(y){const H=hYear(y);if(!H)return null;const M={};
   if(H.k){K.teams.forEach(t=>M[t.id]={m:t.machine_2026,t:t.tier});return M}
   const ids=H.order.filter(id=>tExists(id,y));let i=0;
@@ -1943,6 +1976,7 @@ function buildNews(tierLines,prevM){
   H.push({t:major?`${S.year} 신규 규정 시행! 모든 팀이 원점에서 다시 시작해요`:`다음 대규정 변경까지 ${left}년`});
   const delta={};S.teams.forEach(t=>delta[t.id]=r1(t.machine-prevM[t.id]));
   const prevRank={};[...S.teams].sort((a,b)=>prevM[b.id]-prevM[a.id]).forEach((t,i)=>prevRank[t.id]=i+1);
+  if(sum.pre&&S.year<HI.first){H.splice(2);if(sum.note)H.push({t:sum.note})}
   return{year:S.year,major,lines:tierLines,heads:H,cons:sum.cons,top:sum.top,prevYear:sum.year,delta,prevRank};
 }
 
@@ -4112,9 +4146,9 @@ const rkSegs=(tabs,cur)=>`<div class="segs">${tabs.map(([k,n])=>`<button type="b
 const rkRow=(i,lg,name,v,me,mid='')=>`<tr class="${me?'me':''}"><td class="num" style="width:24px">${i+1}</td><td>${lg}${esc(name)}</td>${mid}<td class="r num">${v}</td></tr>`;
 // F1: drivers · constructors · machine pecking order in one card
 function f1Rank(){const N=S.news&&S.news.heads?S.news:null,F=S.f1sum;if(!F)return'';const hd=mHide(),p=S.p,myT=p.series==='F1'?p.team.id:null;
-  const tabs=[['drv','드라이버'],['con','컨스트럭터'],...hd?[]:[['mac','머신 판도']]],cur=tabs.some(t=>t[0]===padTab)?padTab:'drv';let body='';
-  if(cur==='drv')body=`<table class="tbl"><tbody>${(F.all||F.top).slice(0,10).map((e,i)=>rkRow(i,e.team&&teamByShort(e.team)?logo(teamByShort(e.team).id,22):'',e.name,e.pts,e.me)).join('')}</tbody></table>${F.all&&F.all.length>10?`<button class="btn ghost" type="button" data-sheet="f1st">전체 순위 (${F.all.length}명)</button>`:''}`;
-  else if(cur==='con')body=`<table class="tbl"><tbody>${hd?`<tr class="muted" style="font-size:12px"><td></td><td>팀</td><td class="r">${S.year-3}·${S.year-2}</td><td class="r">점수</td></tr>`:''}${F.cons.map((c,i)=>rkRow(i,logo(c.id,22),teamDef(c.id).name,c.pts,c.id===myT,hd?`<td class="r muted num" style="font-size:13px">${[3,2].map(k=>conRk(c.id,S.year-k)??'–').join(' · ')}</td>`:'')).join('')}</tbody></table>`;
+  const tabs=[['drv','드라이버'],['con','컨스트럭터'],...hd||F.pre&&S.year<HI.first?[]:[['mac','머신 판도']]],cur=tabs.some(t=>t[0]===padTab)?padTab:'drv';let body='';
+  if(cur==='drv')body=`<table class="tbl"><tbody>${(F.all||F.top).slice(0,10).map((e,i)=>rkRow(i,f1Lg(e,22),e.name,e.pts,e.me)).join('')}</tbody></table>${F.all&&F.all.length>10?`<button class="btn ghost" type="button" data-sheet="f1st">전체 순위 (${F.all.length}명)</button>`:''}`;
+  else if(cur==='con')body=`<table class="tbl"><tbody>${hd?`<tr class="muted" style="font-size:12px"><td></td><td>팀</td><td class="r">${S.year-3}·${S.year-2}</td><td class="r">점수</td></tr>`:''}${F.cons.map((c,i)=>rkRow(i,c.pt?preLogo(c.pt,22):logo(c.id,22),c.pt?c.name:teamDef(c.id).name,c.pts,c.id===myT,hd?`<td class="r muted num" style="font-size:13px">${[3,2].map(k=>conRk(c.gid||c.id,S.year-k)??'–').join(' · ')}</td>`:'')).join('')}</tbody></table>`;
   else{const ls=N?nLines(N):[];body=(ls.length?`<div class="pfeed">${ls.map(l=>feedRow(l,tone(l))).join('')}</div>`:'')+(`<table class="tbl"><tbody>${[...S.teams].sort((a,b)=>b.machine-a.machine).map((x,i)=>rkRow(i,logo(x.id,22),x.name,x.machine,x.id===myT,`<td class="muted">${TIER_LBL[x.tier]}</td>`)).join('')}</tbody></table><p class="muted" style="margin:0;font-size:13px">비시즌 테스트 기준이에요. 루머는 틀릴 수 있어요.</p>`)}
   return`<section class="card" style="gap:12px"><div class="row" style="align-items:center"><h3 class="h3" style="margin:0">${cur==='mac'?S.year:F.year} ${sLogo('F1')}순위</h3>${regPill()}</div>${rkSegs(tabs,cur)}${body}</section>`}
 function f1Feed(){const N=S.news&&S.news.heads?S.news:null;if(!N)return'';const off=new Set(offAll().map(o=>o.teamId).filter(Boolean)),hd=mHide();
@@ -4658,16 +4692,29 @@ function stepper(){
 
 /* ---------- onboarding ---------- */
 /* 시작 연도 (v2.0.0): 14세로 그해 카트에서 시작. 같은 세대 실제 F1 드라이버를 한 줄로 */
-const syMin=()=>HI.first,syGet=()=>{const v=+lsGet('k2wc-sy');return v>=syMin()&&v<=K.start_year?v:K.start_year};
+const syMin=()=>HI.start||HI.first,syGet=()=>{const v=+lsGet('k2wc-sy');return v>=syMin()&&v<=K.start_year?v:K.start_year};
 function syGen(y){const by=y-B.driver.start_age,A=[...K.drivers.map(d=>[d.name,d.birth_year]),...BENCH0.map(b=>[b[1],b[3]]),...Object.values(HI.drivers).map(h=>[h[0],h[2]])];
   const g=[...new Map(A.filter(([,b])=>Math.abs(b-by)<=1).sort((a,b)=>Math.abs(a[1]-by)-Math.abs(b[1]-by)).map(x=>[x[0],x])).values()];return g.slice(0,3).map(x=>x[0].split(' ').at(-1))}
-function syCard(){const y=ob.sy||=syGet(),g=syGen(y);
-  return`<section class="card obsy"><div class="row"><span class="h3">시작 연도</span><span class="obsyb"><button class="iconbtn" type="button" data-sy="-1" aria-label="이전 해"${y<=syMin()?' disabled':''}>‹</button><b class="num">${y}</b><button class="iconbtn" type="button" data-sy="1" aria-label="다음 해"${y>=K.start_year?' disabled':''}>›</button></span></div>
-    <p class="muted" style="margin:6px 0 0;font-size:13px;line-height:1.5">${y}년 ${B.driver.start_age}세 카트에서 시작해요.${g.length?` 같은 세대: ${g.join('·')}`:''}${y<K.start_year?'<br>F1은 그해 실제 라인업으로 시작하고, 내가 끼어든 곳부터 역사가 바뀌어요.':''}</p></section>`}
+function syInfo(y){const g=syGen(y),w=(HI.wc||{})[y];
+  return`${w?`<div><span>그해 챔피언</span><b>${esc(w)}</b></div>`:''}${g.length?`<div><span>같은 세대</span><b>${esc(g.join('·'))}</b></div>`:''}<div><span>F1 나이</span><b>${y+4}년부터 F1 시트를 노릴 수 있어요</b></div>`}
+function syPop(){const y=ob.sy||=Math.min(syGet(),K.start_year-1),a=syMin(),z=K.start_year-1;
+  return`<div class="sheet" id="syBg"><section class="sypop" style="--im:url(${(K.mode_bg||{}).h||''})" role="dialog" aria-label="시작 연도">
+    <div class="eyebrow">역사 모드</div><h3 class="h2">언제부터 달릴까요?</h3>
+    <div class="sybig"><button type="button" data-sy="-1" aria-label="이전 해"${y<=a?' disabled':''}>‹</button><b id="syY">${y}</b><button type="button" data-sy="1" aria-label="다음 해"${y>=z?' disabled':''}>›</button></div>
+    <input type="range" id="syR" min="${a}" max="${z}" value="${y}" aria-label="시작 연도"><div class="syticks"><span>${a}</span><span>${z}</span></div>
+    <div class="syinfo" id="syInfo">${syInfo(y)}</div>
+    <p style="margin:0;font-size:13px;color:rgba(255,255,255,.7);line-height:1.5">F1은 그해 실제 라인업으로 굴러가고, 내가 끼어든 곳부터 역사가 바뀌어요.${a<HI.first?` ${HI.first} 전 시즌은 실제 순위만 보여 줘요.`:''}</p>
+    <button class="btn gold" type="button" id="syGo">${y}년에 시작</button><button class="lnk" type="button" id="syX">모드 다시 고르기</button></section></div>`}
+// the slider moves without a full render (keeps the drag going)
+function syPatch(){const y=ob.sy,a=syMin(),z=K.start_year-1,$=i=>document.getElementById(i);if(!$('syY')){render();return}
+  $('syY').textContent=y;$('syInfo').innerHTML=syInfo(y);$('syGo').textContent=`${y}년에 시작`;if($('syR').value!=y)$('syR').value=y;
+  document.querySelector('[data-sy="-1"]').disabled=y<=a;document.querySelector('[data-sy="1"]').disabled=y>=z}
+function syCard(){if(ob.mode!=='h')return'';const y=ob.sy||=syGet();
+  return`<section class="card obsy"><div class="row"><span class="h3">역사 모드 · <span class="num">${y}</span>년 시작</span><button class="iconbtn" type="button" id="syOpen">바꾸기</button></div></section>`}
 function obLastGo(){if(!ob)obInit();const L=ob.last;if(!L)return;Object.assign(ob,{name:L.name,nameAuto:false,num:L.num,nat:L.nat,av:L.av,avPick:true});if(!ob.pend)ob.helmet=L.helmet;ob.step=4;render();window.scrollTo(0,0)}
 function obInit(){hcustOpen=false;
   const c={};B.styles.forEach(s=>c[s.id]=styleStats(B.driver.start_ovr,s.id));
-  ob={step:1,name:genName('KOR'),nameAuto:true,num:ri(2,99),nat:'KOR',av:avDefault('KOR'),avPick:false,helmet:(([b,c])=>({base:b,sec:c,pat:pick(HPAT)[0],vis:pick(HVIS)[0]}))(pick(Object.values(TEAM_COL))),style:null,cands:c,last:null,pend:false,suitOpen:false,helmOpen:false,statsOpen:false};
+  ob={step:0,mode:lsGet('k2wc-mode')==='h'?'h':'n',mLast:lsGet('k2wc-mode'),name:genName('KOR'),nameAuto:true,num:ri(2,99),nat:'KOR',av:avDefault('KOR'),avPick:false,helmet:(([b,c])=>({base:b,sec:c,pat:pick(HPAT)[0],vis:pick(HVIS)[0]}))(pick(Object.values(TEAM_COL))),style:null,cands:c,last:null,pend:false,suitOpen:false,helmOpen:false,statsOpen:false};
   let L=null;try{L=JSON.parse(lsGet('k2wc-last'))}catch(e){}
   if(L&&typeof L.name==='string'&&L.name.trim()&&K.nationalities[L.nat]){
     Object.assign(ob,{name:L.name,nameAuto:false,num:clamp(parseInt(L.num)||2,2,99),nat:L.nat});
@@ -4684,9 +4731,16 @@ const obSuitTeam=h=>{h=normHelmet(h);return Object.keys(TEAM_COL).find(k=>TEAM_C
 const obHelmSuit=h=>{h=normHelmet(h);return!helmOf(h).dz&&(!h.hb||h.hb===h.base&&h.hs===h.sec)};
 function obView(){
   const steps=`<div class="steps">${[1,2,3,4].map(i=>`<i class="${i<=ob.step?'on':''}"></i>`).join('')}</div>`;
-  const top=`<header class="top obtop">${ob.step>1?'<button class="iconbtn" type="button" id="obBack">이전</button>':'<span class="obtl"></span>'}${steps}<button class="iconbtn" type="button" id="toTitle">홈으로</button></header>`;
+  const top=`<header class="top obtop">${ob.step>=1?'<button class="iconbtn" type="button" id="obBack">이전</button>':'<span class="obtl"></span>'}${steps}<button class="iconbtn" type="button" id="toTitle">홈으로</button></header>`;
   const head=t=>`<div class="obh"><h2 class="h2">${t}</h2><button class="iconbtn" type="button" id="obRandom">랜덤</button></div>`;
   const sw=(k,v)=>`<div class="obsw">${HCOL.map(c=>`<button class="sw" type="button" data-${k}="${c}" aria-label="${c}" aria-pressed="${c===v}" style="background:${c}"></button>`).join('')}</div>`;
+  if(ob.step===0){const M=K.mode_bg||{},lt=k=>ob.mLast===k?'<span class="lt">지난번</span>':'';
+    return`<header class="top obtop"><span class="obtl"></span><span></span><button class="iconbtn" type="button" id="toTitle">홈으로</button></header>
+    <div class="obmh"><div class="eyebrow">새 커리어</div><h2 class="h2">14세로 시작되는 카트 커리어</h2></div>
+    <div class="obmode">
+      <button class="obm n" type="button" data-obm="n" style="--im:url(${M.n||''})">${lt('n')}<span class="t">일반 모드</span><span class="d"><b>2026년 시작</b><span>지금의 F1 팀·드라이버</span></span></button>
+      <button class="obm h" type="button" data-obm="h" style="--im:url(${M.h||''})">${lt('h')}<span class="t">역사 모드</span><span class="d"><b>시작 연도 설정 가능</b><span>${syMin()}~${K.start_year-1} 실제 F1</span></span></button>
+    </div>${ob.yp?syPop():''}`}
   if(ob.step===1){const L=ob.last;
     return`${top}${head('드라이버를 골라요')}
     ${L?`<button class="oblast" type="button" id="obLast">${avatar(L.av,ob.pend?ob.helmet:L.helmet,36)}<span><b>${esc(L.name)}</b> #${esc(L.num)}로 바로 시작</span><i>›</i></button>`:''}
@@ -4719,7 +4773,7 @@ function obView(){
       <span class="chips">${top2.map(k=>`<span class="chip blue">${LBL[k]} ${st[k]}</span>`).join('')}<span class="chip">훈련: ${progDef(STYLE_PROG[s.id]).name}</span></span>
       ${ob.style===s.id&&ob.statsOpen?STATS.map(k=>`<span class="statrow"><span class="muted">${LBL[k]}</span><span class="bar"><i style="width:${st[k]}%"></i></span><b>${st[k]}</b></span>`).join(''):''}</button>${ob.style===s.id?`<button class="oblink" type="button" id="obStats">${ob.statsOpen?'능력치 접기':'능력치 전체 보기'}</button>`:''}`}).join('')}
     ${syCard()}
-    <button class="btn" type="button" id="obDone" ${ob.style?'':'disabled'}>이 스타일로 시작</button>`;
+    <button class="btn" type="button" id="obDone" ${ob.style?'':'disabled'}>이 스타일로 시작</button>${ob.yp?syPop():''}`;
 }
 
 /* ---------- render & events ---------- */
@@ -4854,7 +4908,7 @@ const NOTES=[
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
 // v3 sheet file from 2026-12-10 (the v2 file hit Google's size limit on 12-09 17:10 KST and stopped taking rows; tools/logs.py still reads it)
-const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.0-d13',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.0-d14',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
@@ -5545,7 +5599,7 @@ function sheetView(){
     <p class="muted" style="margin:0;font-size:12px;text-align:center">선택 사항이에요 · 안 해도 돼요</p>
     <button class="btn" type="button" id="xferYes">이적을 요청한다</button><button class="btn ghost" type="button" id="xferNo">${chain?'요청 안 하고 다음':'뒤로'}</button></section></div>`;
   if(sheet==='f1st'&&S.f1sum&&S.f1sum.all){const F=S.f1sum;return`<div class="sheet" id="sheetBg"><section class="card" style="max-height:85vh;overflow:auto"><div class="eyebrow">${F.year} ${sLogo('F1')}</div><h3 class="h2">드라이버 순위</h3>
-    <table class="tbl"><tbody>${F.all.map((e,i)=>`<tr class="${e.me?'me':''}"><td class="num" style="width:24px">${i+1}</td><td>${e.team&&teamByShort(e.team)?logo(teamByShort(e.team).id,22):''}${esc(e.name)}</td><td class="r num">${e.pts}</td></tr>`).join('')}</tbody></table><button class="btn" type="button" id="closeSheet">닫기</button></section></div>`}
+    <table class="tbl"><tbody>${F.all.map((e,i)=>`<tr class="${e.me?'me':''}"><td class="num" style="width:24px">${i+1}</td><td>${f1Lg(e,22)}${esc(e.name)}</td><td class="r num">${e.pts}</td></tr>`).join('')}</tbody></table><button class="btn" type="button" id="closeSheet">닫기</button></section></div>`}
   if(sheet==='stand'&&S.last&&S.last.standings)return`<div class="sheet" id="sheetBg"><section class="card" style="max-height:85vh;overflow:auto"><div class="eyebrow">${S.last.rec.year} ${sLogo(S.last.rec.lk||S.last.rec.sid)}${esc(S.last.rec.series)}</div><h3 class="h2">최종 순위</h3>
     <div style="overflow-x:auto"><table class="tbl"><tbody>${standRows()}</tbody></table></div><button class="btn" type="button" id="closeSheet">닫기</button></section></div>`;
   if(sheet&&sheet.type==='tbrief')return`<div class="sheet" id="sheetBg"><section class="card" style="max-height:85vh;overflow:auto">${briefHead()}${teamBrief(sheet.id,S.offers.find(o=>o.teamId===sheet.id)||null)}
@@ -5706,6 +5760,7 @@ root.addEventListener('input',e=>{
   if(e.target.id==='fbText'){fbText=e.target.value;return}
   if(e.target.id==='bkIn'){bkText=e.target.value;return}
   if(!ob||S)return;
+  if(e.target.id==='syR'&&ob){ob.sy=+e.target.value;lsSet('k2wc-sy',ob.sy);syPatch()}
   if(e.target.id==='obName'){ob.name=e.target.value;ob.nameAuto=false;const b=document.getElementById('obNext');if(b)b.disabled=!ob.name.trim()}
   if(e.target.id==='obNum'){ob.num=clamp(parseInt(e.target.value)||2,2,99);const n=document.getElementById('obN17');if(n)n.hidden=parseInt(e.target.value)!==17}
 });
@@ -5715,7 +5770,7 @@ root.addEventListener('change',e=>{if(e.target.id==='obNat'){ob.nat=e.target.val
 root.addEventListener('click',e=>{
   {const ib=e.target.closest('span.ibtn[data-sheet]');if(ib){openSheet(ib.dataset.sheet);return}}
   if(rkInfo&&!e.target.closest('#rkInfo')){rkInfo=false;render();return}
-  const t=e.target.closest('button,[data-hzv],[data-arc],#sheetBg,#hofBg');if(!t)return;
+  const t=e.target.closest('button,[data-hzv],[data-arc],#sheetBg,#hofBg,#syBg');if(!t)return;
   if(t.dataset&&t.dataset.rkdel){rkDel=rkDel===t.dataset.rkdel?null:t.dataset.rkdel;render();return}
   if(t.id==='rkDelNo'){rkDel=null;render();return}
   if(t.id==='rkDelYes'){if(rkDel)hofRemove(rkDel);render();return}
@@ -5747,8 +5802,12 @@ root.addEventListener('click',e=>{
   if(id==='obNext'){if(ob.step===2){const c=document.querySelector('.obsuit');if(c)ob.h2=c.offsetHeight}const bad=ob.step===1&&badName(ob.name);ob.step++;render();window.scrollTo(0,0);if(bad)alertBox('이 이름은 랭킹에 올라가지 않아요. 게임은 그대로 할 수 있어요.');return}
   if(id==='obBack'){ob.step--;render();window.scrollTo(0,0);return}
   if(d.style){if(ob.style!==d.style)ob.statsOpen=false;ob.style=d.style;render();return}
-  if(d.sy&&ob){ob.sy=clamp((ob.sy||syGet())+ +d.sy,syMin(),K.start_year);lsSet('k2wc-sy',ob.sy);render();return}
-  if(id==='obDone'){newGame({name:ob.name.trim(),num:ob.num,nat:ob.nat,avatar:ob.av,helmet:ob.helmet,style:ob.style,stats:ob.cands[ob.style],sy:ob.sy||syGet()});ob=null;tab='home';render();window.scrollTo(0,0);return}
+  if(d.sy&&ob){ob.sy=clamp((ob.sy||syGet())+ +d.sy,syMin(),K.start_year-1);lsSet('k2wc-sy',ob.sy);syPatch();return}
+  if(d.obm&&ob){if(d.obm==='n'){ob.mode='n';lsSet('k2wc-mode','n');ob.step=1;render();window.scrollTo(0,0)}else{ob.yp=true;render()}return}
+  if(id==='syBg'&&e.target===t||id==='syX'){ob.yp=false;render();return}
+  if(id==='syGo'&&ob){ob.mode='h';lsSet('k2wc-mode','h');lsSet('k2wc-sy',ob.sy);ob.yp=false;if(!ob.step)ob.step=1;render();window.scrollTo(0,0);return}
+  if(id==='syOpen'&&ob){ob.yp=true;render();return}
+  if(id==='obDone'){newGame({name:ob.name.trim(),num:ob.num,nat:ob.nat,avatar:ob.av,helmet:ob.helmet,style:ob.style,stats:ob.cands[ob.style],sy:ob.mode==='h'?ob.sy||syGet():K.start_year});ob=null;tab='home';render();window.scrollTo(0,0);return}
   // game
   if(id==='playBtn'){chain=true;chainSeen={};nextStep();return}
   if(id==='goSeason'){goSeason();return}
