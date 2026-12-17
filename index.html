@@ -341,6 +341,7 @@ details.hcust[open]>summary{margin-bottom:10px}
 .obm.h{border-color:#7a5a2e}.obm.n{border-color:#5a2026}
 .obm .t{padding:12px 12px 0;font-size:20px;font-weight:800;letter-spacing:-.02em;text-shadow:0 2px 8px rgba(0,0,0,.6)}
 .obm .d{padding:0 12px 12px;display:flex;flex-direction:column;gap:2px}.obm .d b{font-size:14px}.obm .d span{font-size:12px;color:rgba(255,255,255,.75)}
+.obm .nw{display:inline-block;vertical-align:middle;margin-left:6px;font-size:11px;line-height:1.4;font-weight:800;background:var(--gold);color:#111;border-radius:99px;padding:2px 8px;letter-spacing:.02em}
 .obm .lt{position:absolute;top:10px;right:10px;z-index:2;font-size:11px;font-weight:700;background:rgba(255,255,255,.9);color:#111;border-radius:99px;padding:2px 8px}
 #syBg{align-items:center;padding:16px}
 .sypop{position:relative;width:100%;max-width:420px;border-radius:24px;overflow:hidden;padding:22px 18px 18px;background:#1a120a var(--im) center/cover;color:#fff;display:flex;flex-direction:column;gap:12px;animation:sypIn .35s cubic-bezier(.2,.8,.3,1)}
@@ -595,7 +596,8 @@ html,body{margin:0}
 .note .nt .muted{font-size:13px}
 .note summary i{font-style:normal;color:var(--muted);font-size:20px;transition:transform .15s}
 .note[open] summary i{transform:rotate(90deg)}
-.note.hot summary b{color:var(--gold)}.note.info summary b{color:var(--accent)}
+.note.hot summary b{color:var(--gold)}
+.note.gold{border:1.5px solid var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 18%,transparent)}.note.info summary b{color:var(--accent)}
 .note ul{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--muted)}
 .note li{margin:2px 0}
 .devnote p{margin:0;line-height:1.7}
@@ -6306,7 +6308,7 @@ function obView(){
     return`<div class="sheet obmbg" id="obmBg"><section class="obmc" role="dialog" aria-label="모드 고르기"><button class="obmx" type="button" id="obmX" aria-label="닫기">×</button>
     <div class="obmh"><div class="eyebrow">새 커리어</div><h2 class="h2">14세로 시작되는 카트 커리어</h2></div>
     <div class="obmode">
-      <button class="obm h" type="button" data-obm="h" style="--im:url(${M.h||''})">${lt('h')}<span class="t">역사 모드</span><span class="d"><b>시작 연도 설정 가능</b><span>${syMin()}~${K.start_year-1} 실제 F1</span></span></button>
+      <button class="obm h" type="button" data-obm="h" style="--im:url(${M.h||''})">${lt('h')}<span class="t">역사 모드<span class="nw">NEW</span></span><span class="d"><b>시작 연도 설정 가능</b><span>${syMin()}~${K.start_year-1} 실제 F1</span></span></button>
       <button class="obm n" type="button" data-obm="n" style="--im:url(${M.n||''})">${lt('n')}<span class="t">일반 모드</span><span class="d"><b>2026년 시작</b><span>지금의 F1 팀·드라이버</span></span></button>
     </div></section></div>${ob.yp?syPop():''}`}
   if(ob.step===1){const L=ob.last;
@@ -6443,7 +6445,7 @@ const FUEL_URL='https://qr.kakaopay.com/FR5iI9U5C';
 // 선택지 확률 정확도 공지 표: [구간, 표시 평균, 실제] (11-15 플레이 기록)
 const PROB=[[10,15.6,15.3],[20,24.4,24.3],[30,34.7,34.8],[40,44.1,43.9],[50,53.9,54.2],[60,62.9,62.8],[70,73.9,73.4],[80,84.0,84.0]].map(r=>[r[0],r[1].toFixed(1),r[2].toFixed(1)]);
 const NOTES=[
- {v:'2.0.0',d:'2026.12.17',hot:true,t:'역사 모드 추가! 과거 시즌에서 커리어를 시작하세요',url:'guides/history-mode.html',ul:'📒 역사 모드 공략 보기',items:['내가 시트를 차지하는 순간 역사가 바뀝니다!','2007년부터 2025년까지, 원하는 해에 14살 카트 드라이버로 시작해 보세요!','베텔, 해밀턴, 페르스타펜이 달리던 바로 그 그리드에 내가 들어갑니다. GP2·F2·GP3·F3에서도 그 시절 실제 선수들과 맞붙습니다','로즈버그의 깜짝 은퇴, 레드불의 시즌 중 승격, 2021 아부다비 최종전도 나를 기다립니다!','랭킹에 \'역사\' 탭이 생겼습니다. 나만의 F1 역사를 새로 써 보세요!']},
+ {v:'2.0.0',d:'2026.12.17',hot:true,gold:true,t:'역사 모드 추가! 과거 시즌에서 커리어를 시작하세요',url:'guides/history-mode.html',ul:'📒 역사 모드 공략 보기',items:['내가 시트를 차지하는 순간 역사가 바뀝니다!','2007년부터 2025년까지, 원하는 해에 14살 카트 드라이버로 시작해 보세요!','베텔, 해밀턴, 페르스타펜이 달리던 바로 그 그리드에 내가 들어갑니다. GP2·F2·GP3·F3에서도 그 시절 실제 선수들과 맞붙습니다','로즈버그의 깜짝 은퇴, 레드불의 시즌 중 승격, 2021 아부다비 최종전도 나를 기다립니다!','랭킹에 \'역사\' 탭이 생겼습니다. 나만의 F1 역사를 새로 써 보세요!']},
  {v:'1.10.10',d:'2026.12.16',hot:true,t:'세이브 코드, 홈 화면에 추가',items:['설정의 세이브 코드로 커리어를 다른 기기나 브라우저로 옮길 수 있습니다. 코드를 복사해 두었다가 새 기기에서 붙여넣으면 그대로 이어서 할 수 있습니다','첫 화면과 설정에 홈 화면에 추가 버튼이 생겼습니다. 홈 화면에 추가하면 앱처럼 전체 화면으로 바로 열립니다','첫 화면 왼쪽 위에 설정 버튼이 생겼습니다','아카데미 소속 드라이버는 F2 챔피언이 아니어도 상위권 성적으로 자기 팀 F1 데뷔 기회를 얻을 수 있습니다','F1 시트를 얻기 전 상위 팀의 관심도가 조금 더 잘 오릅니다','기록 탭에 지금 뛰고 있는 리그(WEC·인디카 등)의 통산 기록이 함께 표시됩니다','드라이버 번호로 17번을 고르면 쥘 비앙키를 기리는 문구가 나옵니다','보내 주신 의견이 이번 업데이트에 반영됐습니다. 감사합니다']},
  {v:'1.10.3',d:'2026.12.09',hot:true,t:'이적 시장 개편, 패독 새 단장',items:['이적 시장에서는 다음 시즌 머신 성능과 팀 체급을 알 수 없습니다. 지난 시즌 컨스트럭터 순위와 패독의 소문을 보고 팀을 골라야 하며, 실제 머신은 계약 뒤 비시즌 테스트에서 공개됩니다','계약 기간 중 다른 팀의 영입 제안이 드물어졌습니다. F1에서 팀을 옮기면 첫 시즌 초반에 새 팀 적응 기간이 있습니다','팀 옵션은 첫 F1 계약에만 붙습니다. 탈출 조항은 팀이 지난 시즌 컨스트럭터 7위 밖이면 발동됩니다','연속 우승 뒤 생기던 챔피언 부담(체력 피로·라이벌 각성·후반기 추격)과 상위 팀 AI 실력 보너스를 없앴습니다','메르세데스·페라리·레드불·맥라렌이 아닌 팀은 한 번에 한 팀만 상위권에 오릅니다. 새 규정에서 중하위 팀이 판을 뒤집는 일은 그대로 일어납니다','패독 탭을 새로 단장했습니다. 드라이버·컨스트럭터 순위와 머신 판도를 한 카드에서 보고, 소식은 한눈에 읽히게 정리했습니다','팀 정보에서 최근 시즌 팀 순위와 머신 순위를 표로 볼 수 있고, 지금 규정이 몇 년부터 몇 년까지인지도 표시됩니다','시즌이 끝나면 전문가 분석과 기사에서 머신 평가와 판도 이야기를 더 자세히 다룹니다']},
  {v:'1.10.0',d:'2026.12.07',hot:true,t:'새 F4 리그·국적, 라이벌 구도',items:['일본·미국·프랑스·독일 F4가 생겼습니다. 리그마다 연결된 F1 팀이 있고, 좋은 성적을 내면 그 팀이 더 주목합니다','첫 카트 시즌에 나라별 카트 대회가 열립니다. 상위권에 들면 그 나라 F4 제안이 옵니다','고를 수 있는 국적이 14개 늘었습니다','같은 팀메이트와의 누적 맞대결, 같은 선수에게 타이틀을 연달아 놓친 이야기가 분석에 나옵니다. 은퇴하면 커리어 최대 라이벌을 보여 줍니다','시즌 결과에 올해의 경쟁 포인트 그래프가 생겼습니다','패독에서 F1 드라이버 전체 순위를 볼 수 있습니다','팀 관심도 방식을 개선했습니다']},
@@ -6476,7 +6478,7 @@ const NOTES=[
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
 // v3 sheet file from 2026-12-10 (the v2 file hit Google's size limit on 12-09 17:10 KST and stopped taking rows; tools/logs.py still reads it)
-const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.0-d30',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.0-d32',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
@@ -7252,7 +7254,7 @@ function sheetView(){
       <div class="ptab1 num">예상 67.0% · 실제 67.2%</div>
       <button class="btn" type="button" id="closeSheet">닫기</button></section></div>`;
   if(sheet==='notes')return`<div class="sheet" id="sheetBg"><section class="card" style="max-height:85vh;overflow:auto"><div class="eyebrow">지금 버전 v${LOG_VER}</div><h3 class="h2">게임 소식</h3>
-      ${NOTES.map(n=>`<details class="note${n.hot?' hot':''}${n.info?' info':''}"><summary><span class="nt"><b>${esc(n.t||'v'+n.v)}</b><span class="muted num">${n.v?`v${n.v} · `:''}${n.d}</span></span><i>›</i></summary>${n.dev?`<div class="devnote nbody">${DEV_NOTE}</div>`:`<ul>${n.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${n.card?`<button type="button" class="dlink ncard" data-sheet="${n.card}">${n.cl||'축하 카드 보기'} ›</button>`:''}${n.url?`<a class="dlink ncard" href="${n.url}">${n.ul} ›</a>`:''}${n.go==='hzg'?`<button type="button" class="dlink ncard" id="nGoHzg">${n.gl||'바로가기'} ›</button>`:''}`}</details>`).join('')}
+      ${NOTES.map(n=>`<details class="note${n.hot?' hot':''}${n.info?' info':''}${n.gold?' gold':''}"><summary><span class="nt"><b>${esc(n.t||'v'+n.v)}</b><span class="muted num">${n.v?`v${n.v} · `:''}${n.d}</span></span><i>›</i></summary>${n.dev?`<div class="devnote nbody">${DEV_NOTE}</div>`:`<ul>${n.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${n.card?`<button type="button" class="dlink ncard" data-sheet="${n.card}">${n.cl||'축하 카드 보기'} ›</button>`:''}${n.url?`<a class="dlink ncard" href="${n.url}">${n.ul} ›</a>`:''}${n.go==='hzg'?`<button type="button" class="dlink ncard" id="nGoHzg">${n.gl||'바로가기'} ›</button>`:''}`}</details>`).join('')}
       <button class="btn" type="button" id="closeSheet">닫기</button></section></div>`;
   if(sheet==='fb')return`<div class="sheet" id="sheetBg"><section class="card"><h3 class="h3">의견 보내기</h3>
       <textarea class="field" id="fbText" maxlength="300" rows="5" placeholder="불편한 점, 어려운 구간, 바랐던 기능 등 뭐든 좋아요" style="resize:none">${esc(fbText)}</textarea>
