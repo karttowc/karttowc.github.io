@@ -919,6 +919,96 @@
 "Oscar Piastri",
 "",
 410.0
+],
+[
+"George Russell",
+"",
+319.0
+],
+[
+"Charles Leclerc",
+"",
+242.0
+],
+[
+"Lewis Hamilton",
+"",
+156.0
+],
+[
+"Kimi Antonelli",
+"",
+150.0
+],
+[
+"Alexander Albon",
+"",
+73.0
+],
+[
+"Carlos Sainz",
+"",
+64.0
+],
+[
+"Fernando Alonso",
+"",
+56.0
+],
+[
+"Nico Hulkenberg",
+"",
+51.0
+],
+[
+"Isack Hadjar",
+"",
+51.0
+],
+[
+"Oliver Bearman",
+"",
+41.0
+],
+[
+"Liam Lawson",
+"",
+38.0
+],
+[
+"Esteban Ocon",
+"",
+38.0
+],
+[
+"Lance Stroll",
+"",
+33.0
+],
+[
+"Yuki Tsunoda",
+"",
+33.0
+],
+[
+"Pierre Gasly",
+"",
+22.0
+],
+[
+"Gabriel Bortoleto",
+"",
+19.0
+],
+[
+"Franco Colapinto",
+"",
+0.0
+],
+[
+"Jack Doohan",
+"",
+0.0
 ]
 ],
 "C": [
@@ -957,6 +1047,10 @@
 [
 "Kick Sauber",
 70.0
+],
+[
+"Alpine",
+22.0
 ]
 ]
 },
