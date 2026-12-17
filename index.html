@@ -2823,7 +2823,7 @@ function hMachines(ev){const M=hMach(S.year);if(!M)return[];const before={};S.te
   const moves=[],L=['bottom','mid','top'];S.teams.forEach(t=>{if(before[t.id]&&t.tier!==before[t.id]){const h=`${jo(t.name,'이','가')} ${TIER_LBL[t.tier].replace('팀','권')}으로 ${L.indexOf(t.tier)>L.indexOf(before[t.id])?'올라섰어요':'내려갔어요'}.`;moves.push({id:t.id,from:before[t.id],to:t.tier,h});ev.push(h)}});
   return moves}
 function updateMachines(ev){
-  if(histStart()&&S.year<=HY&&!S.p.debutYear)return hMachines(ev);
+  if(histStart()&&S.year<=HY)return hMachines(ev);// history mode (v2.0.0-d21): cars follow that year's real order through 2026, after my debut too (my own team included)
   const MR=B.machine.major_regulation,major=S.year===nextMajorYear(),eraT=major?eraChampTeam(eraStart(S.year-1),S.year):null;
   if(major){S.nextMajor=histStart()&&S.year<HY?HI.regs.find(y=>y>S.year):S.year+ri(...MR.cycle_range);(S.majors??=[]).push(S.year)}
   const before={};S.teams.forEach(t=>before[t.id]=t.tier);const pre=rankT().map(t=>t.id),E=MR.era;
@@ -3430,7 +3430,7 @@ function teamLead(rec,ev){const L=B.career.team_lead,p=S.p;S.lead=null;if(!L||!r
   ev.push(`${t.name} ${n}년째, ${n>=4?'팀의 중심이 됐어요':'팀에 자리 잡았어요'}. ${p.name}의 피드백이 개발에 반영돼요.`)}
 // 2~3년째는 '팀에 자리 잡음', 4년째부터 '팀의 중심' (효과는 같음, 문구만 연차대로)
 const leadLbl=n=>n>=4?'팀의 중심':'팀에 자리 잡음';
-function champHunt(fresh){const H=B.career.champ_hunt,p=S.p;if(!H)return;
+function champHunt(fresh){const H=B.career.champ_hunt,p=S.p;if(!H||histStart()&&S.year<=HY)return;// history mode: real cars weren't held back after a title
   if(fresh){
   const fast=[...S.teams].sort((a,b)=>b.machine-a.machine).slice(0,H.cars).map(t=>t.id);
   const stars=[...S.f1].sort((a,b)=>ovrOf(b.stats)-ovrOf(a.stats));
@@ -3471,7 +3471,7 @@ function buildNews(tierLines,prevM){
   if(bad!==good)H.push({t:`[루머] ${bad.name} 신차, 공기역학 문제로 고전 중이라는 소문`,c:'blue'});
   offAll().filter(o=>o.kind==='f1').forEach(o=>H.push({t:`[루머] ${teamDef(o.teamId).name}, ${S.p.name} 영입 검토 중`,c:'blue'}));
   const left=nextMajorYear()-S.year;
-  if(left===1&&B.machine.major_regulation.era){if(!S.rumor||S.rumor.y!==S.year+1)S.rumor=makeRumor();S.rumor.lines.forEach(t=>H.push({t,c:'blue'}))}
+  if(left===1&&B.machine.major_regulation.era&&!(histStart()&&S.year+1<=HY)){if(!S.rumor||S.rumor.y!==S.year+1)S.rumor=makeRumor();S.rumor.lines.forEach(t=>H.push({t,c:'blue'}))}
   H.push({t:major?`${S.year} 신규 규정 시행! 모든 팀이 원점에서 다시 시작해요`:`다음 대규정 변경까지 ${left}년`});
   const delta={};S.teams.forEach(t=>delta[t.id]=r1(t.machine-prevM[t.id]));
   const prevRank={};[...S.teams].sort((a,b)=>prevM[b.id]-prevM[a.id]).forEach((t,i)=>prevRank[t.id]=i+1);
@@ -6416,7 +6416,7 @@ const NOTES=[
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
 // v3 sheet file from 2026-12-10 (the v2 file hit Google's size limit on 12-09 17:10 KST and stopped taking rows; tools/logs.py still reads it)
-const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.0-d20',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.0-d21',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
