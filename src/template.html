@@ -636,6 +636,7 @@ html,body{margin:0}
 .hof .rkhd{position:relative;display:flex;align-items:center}
 .hof .rkhd .ibtn{width:24px;height:24px;margin-left:6px}.hof .rkhd .ibtn svg{width:20px;height:20px}.hof .rkhd .ibtn[aria-expanded="true"]{color:var(--accent)}
 .hof .rkhd .h2{margin:0}
+.hof .rkhd .ersegs{margin-left:auto;padding:3px}.hof .rkhd .ersegs button{padding:4px 12px;font-size:13px}
 .hof .rkhow{position:absolute;top:44px;left:0;z-index:5;width:min(270px,80vw);background:#2C3039;border:1px solid #3A3F4B;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.6;box-shadow:0 10px 30px rgba(0,0,0,.55);animation:rkpop .15s ease-out}
 .hof .rkhow::before{content:"";position:absolute;top:-7px;left:89px;width:12px;height:12px;background:#2C3039;border-left:1px solid #3A3F4B;border-top:1px solid #3A3F4B;transform:rotate(45deg)}
 @keyframes rkpop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
@@ -4847,7 +4848,7 @@ const NOTES=[
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
 // v3 sheet file from 2026-12-10 (the v2 file hit Google's size limit on 12-09 17:10 KST and stopped taking rows; tools/logs.py still reads it)
-const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.0-d8',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.0-d9',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
@@ -4901,14 +4902,15 @@ setTimeout(logFlush,3000);
 // ranking season: only records since the v1.0.0 launch count (older ones were set under an easier balance; kept on the server)
 const RK_FROM='2026-11-02T07:31:00Z';
 const SB_URL='https://nylfktkmicqqlgkjfvyg.supabase.co/rest/v1/ranking',SB_KEY='sb_publishable_oIyy0JrrciMA_g_iX70j_A_coEepIDF',RK_VER='0.21.0';
-let rkDel=null,rkInfo=false,rkTab='week',rkLg='f1',rkD={},rkErr={},rkBusy={};
+let rkDel=null,rkInfo=false,rkTab='week',rkLg='f1',rkEra='b',rkD={},rkErr={},rkBusy={};
 // league rankings: WEC / IndyCar = champion count -> big race wins -> peak OVR (from the trophy list, so old records count too)
 // ETC(기타) = SF·FE·DTM champions added up -> peak OVR, each league's trophy shown on the right
 const RK_LG={WEC:{c:'WEC 하이퍼카 챔피언',r:'르망 24시 우승',rn:'르망',cn:'WEC 챔피언',tro:'WEC',lbl:'WEC'},INDY:{c:'인디카 챔피언',r:'인디 500 우승',rn:'인디 500',cn:'인디카 챔피언',tro:'INDY',lbl:'인디카'},
   ETC:{m:[{c:'일본 슈퍼포뮬러 챔피언',tro:'SF',cn:'슈퍼포뮬러 챔피언'},{c:'포뮬러E 챔피언',tro:'FE',cn:'포뮬러E 챔피언'},{c:'DTM (GT3) 챔피언',tro:'GT3',cn:'DTM 챔피언'}],cn:'슈퍼포뮬러·포뮬러E·DTM 챔피언 합계',lbl:'기타 리그'}};
 const rkCnt=(h,t)=>t?(h.trs||[]).filter(x=>x===t).length:0;
 const rkCs=g=>g.m?g.m.map(x=>x.c):[g.c],rkC=(h,g)=>rkCs(g).reduce((n,t)=>n+rkCnt(h,t),0);
-const rkKey=()=>rkTab+(rkLg==='f1'?'':rkLg);
+const RK_SPLIT=2021,rkHist=h=>(h.start||HY)<RK_SPLIT;// 랭킹 기본/역사: 2021 시작부터 기본(18세 데뷔도 2025라 역사 F1에 거의 안 닿음), 2020 시작까지 역사
+const rkKey=()=>rkTab+(rkLg==='f1'?'':rkLg)+(rkEra==='h'?'H':'');
 function rkLgSort(a,lg){const g=RK_LG[lg];return a.filter(h=>rkC(h,g)||rkCnt(h,g.r)).sort((x,y)=>rkC(y,g)-rkC(x,g)||rkCnt(y,g.r)-rkCnt(x,g.r)||(y.peak||0)-(x.peak||0))}
 // weekly ranking resets every Monday 00:00 KST
 function rkWeek(){const K=9*3600e3,D=86400e3,n=Date.now()+K,d=new Date(n).getUTCDay(),m=Math.floor(n/D)*D-((d+6)%7)*D-K;return new Date(Math.max(m,Date.parse(RK_FROM))).toISOString()}
@@ -4988,14 +4990,14 @@ function hofRemove(cid){const a=hofLoad(),h=a.find(x=>x.cid===cid);
   lsW(KEYDEL,[...lsJ(KEYDEL,[]).filter(x=>x!==cid),cid].slice(-200));
   if(rkSrvDel(h))lsW(KEYDQ,[...lsJ(KEYDQ,[]).filter(x=>x.cid!==cid),{cid,dk:h.dk}]);
   hofSave(a.filter(x=>x.cid!==cid));arcSave(arcLoad().filter(x=>x.cid!==cid));rkDel=null;rkD={};rkDelFlush()}
-function rkLoad(t){if(rkBusy[t]||!rkNet())return;rkBusy[t]=true;rkErr[t]=false;const from=t.startsWith('week')?rkWeek():RK_FROM,g=RK_LG[t.replace(/^(week|all)/,'')];
+function rkLoad(t){if(rkBusy[t]||!rkNet())return;rkBusy[t]=true;rkErr[t]=false;const hist=t.endsWith('H'),t0=hist?t.slice(0,-1):t,from=t.startsWith('week')?rkWeek():RK_FROM,lg=t0.replace(/^(week|all)/,''),g=RK_LG[lg];
   // league tab: careers holding that league's trophies, most other-stage trophies first, sorted on the page
   const q=g?'&or='+encodeURIComponent(`(${[...rkCs(g),...(g.r?[g.r]:[])].map(t=>`trophies.cs."${JSON.stringify([t]).replace(/"/g,'\\"')}"`).join(',')})`)+'&order=tro.desc,created_at.asc&limit=500':'&order=titles.desc,wins.desc,tro.desc,podiums.desc,jr.desc,peak.desc.nullslast,created_at.asc&limit=100';
-  fetch(SB_URL+'?select=*&created_at=gte.'+from+q,{headers:{apikey:SB_KEY}})
+  fetch(SB_URL+'?select=*&created_at=gte.'+from+'&start_year='+(hist?'lt.':'gte.')+RK_SPLIT+q,{headers:{apikey:SB_KEY}})
     .then(r=>r.ok?r.json():Promise.reject(r.status))
-    .then(d=>{rkD[t]={from,L:d.filter(r=>!badName(r.name)).map(r=>({cid:r.cid,name:r.name,num:r.num,nat:r.nat,helmet:rkDz(r.helmet),start:r.start_year,end:r.end_year,age:r.age,titles:r.titles,wins:r.wins,podiums:r.podiums,starts:r.starts,peak:r.peak,top:r.top,tro:r.tro,jr:r.jr,trs:r.trophies||[],at:Date.parse(r.created_at)||0}))};if(g)rkD[t].L=rkLgSort(rkD[t].L,t.replace(/^(week|all)/,''))})
+    .then(d=>{rkD[t]={from,L:d.filter(r=>!badName(r.name)).map(r=>({cid:r.cid,name:r.name,num:r.num,nat:r.nat,helmet:rkDz(r.helmet),start:r.start_year,end:r.end_year,age:r.age,titles:r.titles,wins:r.wins,podiums:r.podiums,starts:r.starts,peak:r.peak,top:r.top,tro:r.tro,jr:r.jr,trs:r.trophies||[],at:Date.parse(r.created_at)||0}))};if(g)rkD[t].L=rkLgSort(rkD[t].L,lg)})
     .catch(()=>{rkErr[t]=true}).finally(()=>{rkBusy[t]=false;if(hofOpen)render()})}
-function rkOpen(){hofOpen=true;rkTab='week';rkLg='f1';rkPush();if(rkNeed('week'))rkLoad('week')}
+function rkOpen(){hofOpen=true;rkTab='week';rkLg='f1';rkEra='b';rkPush();if(rkNeed('week'))rkLoad('week')}
 setTimeout(rkPush,2000);
 function px(map,pal,w){const rows=map.trim().split('\n').map(r=>r.trim()),H=rows.length,W=rows[0].length;let s='';
   rows.forEach((r,y)=>[...r].forEach((c,x)=>{if(pal[c])s+=`<rect x="${x}" y="${y}" width="1.05" height="1.05" fill="${pal[c]}"/>`}));
@@ -5052,7 +5054,7 @@ function rkAgo(t){const m=(Date.now()-t)/6e4;if(m<1)return'방금';if(m<60)retur
 function rkTrs(a){const m=new Map();a.forEach(t=>m.set(t,(m.get(t)||0)+1));return[...m]}
 // series line for careers without F1: the other stages they won trophies in
 function rkAltSer(h){const t=h.trs||[],o=[['WEC','WEC'],['르망','WEC'],['인디','인디카'],['포뮬러E','포뮬러E'],['슈퍼포뮬러','슈퍼포뮬러'],['DTM','DTM']].filter(([k])=>t.some(x=>x.includes(k)&&!x.includes('트리플'))).map(x=>x[1]);return[...new Set(o)].slice(0,2).join(' · ')}
-function hofSheet(H){
+function hofSheet(H){H=H.filter(h=>rkHist(h)===(rkEra==='h'));
   const mine=new Set(H.map(h=>h.cid)),arc=arcHas(),all=rkOn(rkTab),wk=rkTab==='week',k=rkKey(),g=RK_LG[rkLg],L=all?rkD[k]&&rkD[k].L:g?rkLgSort([...H],rkLg):H;
   const row=(h,i)=>{const gc=g?rkCs(g):[],tr=rkTrs(h.trs||[]).sort((x,y)=>g?gc.includes(y[0])-gc.includes(x[0])||(y[0]===g.r)-(x[0]===g.r):0),ser=h.top==='포뮬러 1'?'F1':rkAltSer(h)||h.top||'',
     side=g&&g.m?(m=>m.length?`<span class="rkwc etc">${m.map(([x,c])=>`<span class="t alt" aria-label="${x.cn} ${c}회"><img src="${TROPHY[x.tro]}" alt=""><b>${c}</b></span>`).join('')}</span>`:'')(g.m.map(x=>[x,rkCnt(h,x.c)]).filter(([,c])=>c))
@@ -5069,7 +5071,7 @@ function hofSheet(H){
     L.length?(rkShown=L.slice(0,100)).map(row).join(''):
     g?`<p class="muted" style="margin:0">${all?`아직 ${g.lbl} 랭킹에 오른 드라이버가 없어요.${g.m?' 첫 주인공이 되어 보세요.':''}`:`${g.lbl}에서 트로피를 딴 은퇴 드라이버가 아직 없어요.`}</p>`:
     `<p class="muted" style="margin:0">${wk?'이번 주엔 아직 랭킹에 오른 드라이버가 없어요. 첫 번째 이름을 남겨 보세요.':all?'아직 랭킹에 오른 드라이버가 없어요. 첫 번째 이름을 남겨 보세요.':'아직 은퇴한 드라이버가 없어요. 커리어를 마치면 여기에 이름이 남아요.'}</p>`;
-  return`<div class="sheet" id="hofBg"><section class="card hof" style="max-height:85vh;overflow:auto"><div class="rkhd"><h3 class="h2">랭킹</h3><button type="button" class="ibtn" id="rkInfo" aria-label="순위 정하는 법" aria-expanded="${rkInfo}">${ISVG}</button>${rkInfo?`<div class="rkhow" role="tooltip"><b>순위 정하는 법</b><ol>${g?`<li>${g.cn} 횟수</li>${g.rn?`<li>${g.rn} 우승 수</li>`:''}<li>최고 OVR</li>`:`<li>F1 월드 챔피언 횟수</li><li>F1 우승 수</li><li>다른 무대 트로피(르망·인디 500 등)</li><li>포디움 수</li><li>주니어 챔피언 수</li><li>최고 OVR</li>`}</ol><span>앞 기준이 같을 때만 다음 기준으로 비교해요.</span></div>`:''}</div>
+  return`<div class="sheet" id="hofBg"><section class="card hof" style="max-height:85vh;overflow:auto"><div class="rkhd"><h3 class="h2">랭킹</h3><button type="button" class="ibtn" id="rkInfo" aria-label="순위 정하는 법" aria-expanded="${rkInfo}">${ISVG}</button>${rkInfo?`<div class="rkhow" role="tooltip"><b>순위 정하는 법</b><ol>${g?`<li>${g.cn} 횟수</li>${g.rn?`<li>${g.rn} 우승 수</li>`:''}<li>최고 OVR</li>`:`<li>F1 월드 챔피언 횟수</li><li>F1 우승 수</li><li>다른 무대 트로피(르망·인디 500 등)</li><li>포디움 수</li><li>주니어 챔피언 수</li><li>최고 OVR</li>`}</ol><span>앞 기준이 같을 때만 다음 기준으로 비교해요.</span></div>`:''}<div class="segs ersegs"><button type="button" data-rkera="b" aria-pressed="${rkEra==='b'}">기본</button><button type="button" data-rkera="h" aria-pressed="${rkEra==='h'}" aria-label="역사 모드(${RK_SPLIT-1}년 이전 시작)">역사</button></div></div>
     <div class="segs"><button type="button" data-rk="week" aria-pressed="${wk}">이번 주</button><button type="button" data-rk="all" aria-pressed="${rkTab==='all'}">전체</button><button type="button" data-rk="mine" aria-pressed="${!all}">내 기록</button></div>
     <div class="segs lgsegs">${[...LGS.filter(([x])=>x==='f1'||RK_LG[x]),['ETC','','기타']].map(([x,lo,n,o])=>`<button type="button" data-rklg="${x}" aria-pressed="${rkLg===x}" aria-label="${x==='ETC'?'기타 리그':n}">${lgBtn([x,lo,n,o])}</button>`).join('')}</div>
     ${wk&&rkNet()?`<p class="muted" style="margin:0 0 8px;font-size:13px">매주 월요일 0시(한국 시간)에 새로 시작해요.</p>`:''}${!all&&H.some(h=>arc.has(h.cid))?`<p class="muted" style="margin:0 0 8px;font-size:13px">내 커리어를 누르면 커리어 결산을 다시 볼 수 있어요.</p>`:''}${body}
@@ -5799,7 +5801,7 @@ root.addEventListener('click',e=>{
   if(id==='tHzg'||id==='hzgOpenB'){hzgOpen('out');return}
   if(id==='nGoHzg'){sheet=null;render();hzgOpen('out');return}
   if(id==='thxGo'){sheet=null;const p=S&&S.p;if(p&&!p.retired){lightsGo(enterGame);return}if(p){titleAsk=true;render();return}lightsGo(()=>{S=null;ob=null;enterGame()});return}
-  if(d.rk||d.rklg){if(d.rk)rkTab=d.rk;if(d.rklg)rkLg=d.rklg;if(rkOn(rkTab)&&rkNeed(rkKey()))rkLoad(rkKey());render();return}
+  if(d.rk||d.rklg||d.rkera){if(d.rk)rkTab=d.rk;if(d.rklg)rkLg=d.rklg;if(d.rkera)rkEra=d.rkera;if(rkOn(rkTab)&&rkNeed(rkKey()))rkLoad(rkKey());render();return}
   if(id==='rkRetry'){rkLoad(rkKey());render();return}
   if(id==='rkInfo'){rkInfo=!rkInfo;render();return}
   if(id==='hofClose'){hofOpen=false;render();return}
