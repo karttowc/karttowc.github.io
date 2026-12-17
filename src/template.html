@@ -1772,11 +1772,15 @@ function hGrid(ny,H){S.paddock=[];S.f1Out=[];S.seatFrom={};S.hPend=[];S.hY=ny;co
     S.hPend.push({d,to:want[k],back:!!b||hBefore(k,ny)})}
   S.vacancies=[];for(const t of S.teams)if(!t.gone)for(let i=seatsTaken(t.id);i<2;i++)S.vacancies.push(t.id)}
 // 시장이 닫힐 때: 걸어 둔 실제 이적을 자리 있는 만큼 (옮기는 선수 먼저, 그다음 OVR 순). 막히면 '역사가 바뀌었어요'
+// 실제로 오기로 한 선수를 그 팀에 앉힘(소식 한 줄). hFill과, 내 자리를 넘겨받을 때(newcomer) 같이 씀
+function hSeat(x){const T=teamDef(x.to),F=x.from&&teamDef(x.from),t=F?`${x.d.name}, ${F.name}에서 ${joRo(T.name)} 이적`:x.back?`${x.d.name}, ${joRo(T.name)} F1 복귀`:`${x.d.name}, ${T.name}에서 F1 데뷔`;
+  x.d.team=x.to;if(S.bench)S.bench=S.bench.filter(b=>b!==x.d);x.d.rookie=!x.from&&!x.back;S.paddock=S.paddock||[];S.paddock.push(t);if(S.news&&S.news.heads)S.news.heads.push({t,c:''});return x.d}
+// 역사 기간: 이 팀에 실제로 오기로 한 선수(아직 안 앉은)
+const hNext=id=>S.hY===S.year?(S.hPend||[]).filter(x=>x.to===id&&!S.f1.some(d=>d.id===x.d.id)).sort((a,b)=>ovrOf(b.d.stats)-ovrOf(a.d.stats))[0]:null;
 function hFill(){S.teams=S.teams.filter(t=>!t.gone||S.p.team&&S.p.team.id===t.id&&S.p.series==='F1'&&!S.p.retired);const P=(S.hPend||[]).sort((a,b)=>(!a.from)-(!b.from)||ovrOf(b.d.stats)-ovrOf(a.d.stats));S.hPend=[];S.paddock=S.paddock||[];
   const head=(t,c='')=>{S.paddock.push(t);if(S.news&&S.news.heads)S.news.heads.push({t,c})};
   for(const x of P){const T=teamDef(x.to);if(!T||T.gone||S.f1.some(d=>d.id===x.d.id))continue;const F=x.from&&teamDef(x.from);// 내가 떠난 자리를 먼저 채우며(fillSeat) 이미 앉은 선수는 건너뜀
-    if(seatsTaken(x.to)<2){x.d.team=x.to;if(S.bench)S.bench=S.bench.filter(b=>b!==x.d);if(!x.from&&!x.back)x.d.rookie=true;else x.d.rookie=false;S.f1.push(x.d);
-      head(F?`${x.d.name}, ${F.name}에서 ${joRo(T.name)} 이적`:x.back?`${x.d.name}, ${joRo(T.name)} F1 복귀`:`${x.d.name}, ${T.name}에서 F1 데뷔`)}
+    if(seatsTaken(x.to)<2){hSeat(x);S.f1.push(x.d)}
     else{head(`역사가 바뀌었어요! ${x.d.name}의 ${T.name} ${F?'이적':x.back?'복귀':'데뷔'}이 무산됐어요`,'gold');
       // 옮기려던 선수는 원래 팀에 자리가 있으면 남음
       if(F&&!F.gone&&seatsTaken(x.from)<2){x.d.team=x.from;S.f1.push(x.d)}else if(F||x.back){if(F)x.d.team=x.from;(S.f1Out=S.f1Out||[]).push(x.d)}}}}
@@ -1847,6 +1851,7 @@ function jrMove(){if(!S.jr)return;S.jrNews=[];
 // F1 vacancies go to the best real F2 graduate first, then to generated rookies
 function newcomer(teamId){const SU=S.succ&&S.succ.team===teamId&&S.succ.y===S.year?S.succ:null;if(SU)S.succ=null;
   if(SU&&SU.r)return SU.r;
+  if(SU&&SU.hp){const i=(S.hPend||[]).findIndex(x=>x.d.id===SU.hp&&x.to===teamId);if(i>=0)return hSeat(S.hPend.splice(i,1)[0])}
   const fc=SU&&SU.jr?(S.jr||[]).find(d=>d.id===SU.jr&&d.st==='on'):null;
   const c=fc||(S.jr||[]).filter(d=>d.st==='on'&&d.series==='F2'&&ovrOf(d.stats)>=76).sort((a,b)=>ovrOf(b.stats)+(b.last&&b.last.pos<=3?3:0)-ovrOf(a.stats)-(a.last&&a.last.pos<=3?3:0))[0];
   // a real driver who left F1 can come back (Hülkenberg, Albon, Magnussen): one a season, not to a top team
@@ -2036,7 +2041,7 @@ function keepJudge(tm,{pos,expP,h,share,ovr,age,f1n,hasTp}){const p=S.p,K=B.care
 // 세대교체 확률 at a given age (no F1 title -> starts earlier and higher, v1.10.6-d3)
 const gsProb=age=>{const G=B.career.gen_swap;if(!G)return 0;const nt=!S.p.tot.titles,f=nt?G.untitled_from??G.from:G.from,b=nt?G.untitled_base??G.base:G.base;return age>=f?Math.min(1,b+(age-f)*G.per_year):0};
 // who gets my seat when the team doesn't re-sign me: picked now so the news line names the driver who really takes it (newcomer uses S.succ)
-function pickSucc(teamId){const c=(S.jr||[]).filter(d=>d.st==='on'&&d.series==='F2'&&ovrOf(d.stats)>=76).sort((a,b)=>ovrOf(b.stats)+(b.last&&b.last.pos<=3?3:0)-ovrOf(a.stats)-(a.last&&a.last.pos<=3?3:0))[0];
+function pickSucc(teamId){{const h=hNext(teamId);if(h){S.succ={team:teamId,y:S.year,hp:h.d.id};return h.d}}const c=(S.jr||[]).filter(d=>d.st==='on'&&d.series==='F2'&&ovrOf(d.stats)>=76).sort((a,b)=>ovrOf(b.stats)+(b.last&&b.last.pos<=3?3:0)-ovrOf(a.stats)-(a.last&&a.last.pos<=3?3:0))[0];
   const r=c?null:rookie(teamId);S.succ={team:teamId,y:S.year,jr:c?c.id:null,r};return c||r}
 const oldOffPen=()=>Math.max(0,S.p.age-(B.career.old_offer_from??B.career.old_seat_from)+1)*B.career.old_seat_per_year;
 function f1SeatThr(t,c=seatCtx()){const p=S.p,ac=p.academy?K.academies.find(a=>a.id===p.academy):null,mine=ac&&ac.teams.includes(t.id);
@@ -4830,7 +4835,7 @@ const NOTES=[
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
 // v3 sheet file from 2026-12-10 (the v2 file hit Google's size limit on 12-09 17:10 KST and stopped taking rows; tools/logs.py still reads it)
-const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.0-d2',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.0-d3',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
@@ -5099,6 +5104,8 @@ function applyReb(){K.teams.forEach((t,i)=>Object.assign(t,K_BASE.t[i]));K.acade
     TEAM_EN[id]=R.en;TEAM_COL[id]=R.col;if(R.ac){const a=K.academies.find(x=>x.id===id);if(a)a.name=R.ac}}
   // 역사 모드: 2026 전 그해 팀 이름 (로고가 없으면 약자 칸)
   if(histStart())for(const t of K.teams){const n=hName(t.id,S.year);if(!n||(S.reb&&S.reb[t.id]))continue;Object.assign(t,{name:n[1],short:n[2],color:n[3],logo:n[6]&&(K.reb_logos||{})[n[6]]||null});if(n[4])TEAM_EN[t.id]=n[4];if(n[5]){const a=K.academies.find(x=>x.id===t.id);if(a)a.name=n[5]}}
+  if(typeof TP_BASE!=='undefined'){[TEAM_TP,TP_KO,TP_SH].forEach((o,i)=>{for(const k in o)delete o[k];Object.assign(o,TP_BASE[i])});
+    if(histStart()&&S.year<HY)for(const[id,L]of Object.entries(HI.tp||{})){if(S.reb&&S.reb[id])continue;let e=null;for(const x of L)if(x[0]<=S.year)e=x;if(e){TEAM_TP[id]=e[1];TP_KO[id]=e[2];TP_SH[id]=e[3]}}}
   K.teams.forEach(k=>{if(k.logo){if(!LOGO_IMG[k.id]||LOGO_IMG[k.id].src!==k.logo){const i=new Image();i.src=k.logo;LOGO_IMG[k.id]=i}}else delete LOGO_IMG[k.id]})}
 // big regulation year: at most one team changes hands (rebrand.chance per team), from rebrand.min_year on
 function rebrandTeams(ev){const RB=B.machine.rebrand;if(!RB)return null;S.reb??={};
@@ -5164,6 +5171,8 @@ function teamQuote(R,diff){const p=S.p,id=R.tid;if(R.sid!=='F1'||R.role!=='race'
   else if(leg&&Math.random()<.15)L=[`${ts}시즌째 함께하고 있습니다. ${nN} 팀의 기둥입니다`,`늘 팀을 먼저 생각해 주는 드라이버입니다. 고마울 뿐입니다`];
   return L?{id,q:pick(L)}:null}
 const TP_SH={mercedes:'볼프',redbull:'메키스',ferrari:'바쇠르',mclaren:'스텔라',astonmartin:'뉴이',alpine:'브리아토레',racingbulls:'퍼메인',williams:'볼스',haas:'코마츠',audi:'휘틀리',cadillac:'라우던'};
+// 역사 모드: 그해 팀 대표 (HI.tp {팀:[[해부터,영어,한국어,짧게]]}), applyReb이 2026 값으로 되돌린 뒤 덮음
+const TP_BASE=[{...TEAM_TP},{...TP_KO},{...TP_SH}];
 const NEWS_SRC=['F1 데일리','패독 인사이드','그리드 리포트','피트레인 뉴스','레이스 위크'];
 // the F1 pecking order in the press: a top team falling, a team breaking into the top four, or my own team moving
 function tierArticle(){const N=S.news,M=N&&N.moves;if(!M||!M.length)return[];

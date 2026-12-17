@@ -186,8 +186,9 @@ vt=lambda v:tuple(int(x) for x in str(v or '0').split('-')[0].split('.')) if str
 cv={d['cid']:d.get('v') for d in K['new']}
 if R:
     print(f"balance patch v{PATCH} (careers by start version):")
+    HX0={d['cid'] for d in K['new'] if (d.get('sy') or 2026)<2026}
     for lb,f in (('before',lambda c:vt(cv.get(c))<vt(PATCH)),('after',lambda c:c in cv and vt(cv[c])>=vt(PATCH))):
-        G=[d for d in R if f(d['cid'])];n=len(G)
+        G=[d for d in R if f(d['cid']) and d['cid'] not in HX0];n=len(G)
         if not n:print(f"  {lb}: no retired careers yet");continue
         pc=lambda c:f"{100*sum(1 for d in G if c(d))/n:.0f}%"
         print(f"  {lb} {n}: F1 debut {pc(lambda d:d['debut'])} · champ1+ {pc(lambda d:d['titles']>=1)} · champ5+ {pc(lambda d:d['titles']>=5)} · avg age {sum(d['age'] for d in G)/n:.1f}")
@@ -195,7 +196,9 @@ if R:
 # main yardsticks (CLAUDE.md 밸런스 목표): retired-only counts keep just the careers that went well, so
 # (1) every started career by start version (unfinished ones count what they have so far: the newest window reads low until careers end)
 # (2) title rate of top-team F1 race seasons by career titles before that season, by the version the season was played in
-FX={d['cid'] for d in K['flag']};RC={d['cid'] for d in R};WT=[vt(w) for w in WINS]
+# 역사 모드(v2.0.0~, 2026 전 시작)는 판도·이적이 달라서 기준 표에서 빼고 아래에 시작 연도별로 따로
+SY={d['cid']:(d.get('sy') or 2026) for d in K['new']};HX={c for c,y in SY.items() if y<2026}
+FX={d['cid'] for d in K['flag']}|HX;RC={d['cid'] for d in R};WT=[vt(w) for w in WINS]
 win=lambda v:next((WINS[i] for i in range(len(WT)-1,-1,-1) if vt(v)>=WT[i]),None)
 SB=collections.defaultdict(list)
 for d in K['season']:SB[d['cid']].append(d)
@@ -209,6 +212,13 @@ for w in WINS:
     if not n:continue
     pc=lambda k:f"{100*sum(TT[c]>=k for c in G)/n:.1f}%"
     print(f"  v{w}~ {n} (not retired {sum(c not in RC for c in G)}): F1 debut {100*sum(c in DB for c in G)/n:.0f}% · champ1+ {pc(1)} · champ5+ {pc(5)} · champ10+ {pc(10)}")
+if HX:
+    print(f"history-mode careers by start year (left out of the tables above and below; titles so far):")
+    for lb,a,b in (('2026',2026,2026),('2018~2025',2018,2025),('2010~2017',2010,2017),('~2009',0,2009)):
+        G=[c for c in cv if a<=SY.get(c,2026)<=b and c not in {d['cid'] for d in K['flag']}];n=len(G)
+        if not n:continue
+        pc=lambda k:f"{100*sum(TT[c]>=k for c in G)/n:.1f}%"
+        print(f"  {lb} {n} (not retired {sum(c not in RC for c in G)}): F1 debut {100*sum(c in DB for c in G)/n:.0f}% · champ1+ {pc(1)} · champ5+ {pc(5)} · champ10+ {pc(10)}")
 TS=collections.defaultdict(lambda:[0,0])
 for c,L in SB.items():
     if c in FX:continue
