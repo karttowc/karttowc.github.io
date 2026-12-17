@@ -1,6 +1,6 @@
 import re,unicodedata,json,sys
 def norm(n):return unicodedata.normalize('NFKD',n).encode('ascii','ignore').decode().replace('.','').strip()
-K=json.load(open('/tmp/claude-0/s/086437546053/scratchpad/keys.json'))
+K=json.load(open('/home/user/karttowc.github.io/tools/hist_src/keys.json'))
 FK={'Pastor Maldonado':'h_maldonado','Sergio Perez':'d21','Jules Bianchi':'h_bianchi','Giedo van der Garde':'h_vandergarde','Charles Pic':'h_pic',"Jerome d'Ambrosio":'h_dambrosio',
 'Romain Grosjean':'h_grosjean','Marcus Ericsson':'h_ericsson','Esteban Gutierrez':'h_gutierrez','Max Chilton':'h_chilton','Felipe Nasr':'h_nasr','Jolyon Palmer':'h_palmer',
 'Stoffel Vandoorne':'h_vandoorne','Sergey Sirotkin':'h_sirotkin','Rio Haryanto':'h_haryanto','Pierre Gasly':'d11','Antonio Giovinazzi':'h_giovinazzi','Roberto Merhi':'h_merhi',
@@ -35,7 +35,7 @@ KO={'Aaro Vainio':'아로 바이니오','Adrian Quaife-Hobbs':'에이드리언 �
 KO['Kevin Ceccon']='케빈 체콘'
 out={}
 miss=set()
-for ser,files in (('F2',['jr_f2a.txt','jr_f2b.txt']),('F3',['jr_f3a.txt','jr_f3b.txt'])):
+for ser,files in (('F2',['/home/user/karttowc.github.io/tools/hist_src/jr_f2a.txt','/home/user/karttowc.github.io/tools/hist_src/jr_f2b.txt']),('F3',['/home/user/karttowc.github.io/tools/hist_src/jr_f3a.txt','/home/user/karttowc.github.io/tools/hist_src/jr_f3b.txt'])):
     for f in files:
         for line in open(f):
             y,rest=line.split(':',1)
