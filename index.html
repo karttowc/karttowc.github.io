@@ -2779,7 +2779,7 @@ function newGame(o){
     last:null,offers:[],events:[],challenge:null,news:null};
   S.cid=String(Date.now());initJrPool();S.rival=null;scoutInit(S.p);S.events=genEvents();applyReb();
   S.p.pot0=S.p.potential;S.p.ck=potCk(S.cid,S.p.pot0);
-  logEv('new',{style:o.style,nat:o.nat,pot:S.p.potential,focus:o.focus,stats:o.stats,sy:Y});
+  logEv('new',{style:o.style,nat:o.nat,pot:S.p.potential,focus:o.focus,stats:o.stats,sy:Y,mode:o.mode||(Y<K.start_year?'h':'n')});
   save();
 }
 
@@ -3364,7 +3364,7 @@ function hFill(){S.teams=S.teams.filter(t=>!t.gone||S.p.team&&S.p.team.id===t.id
   const head=(t,c='')=>{S.paddock.push(t);if(S.news&&S.news.heads)S.news.heads.push({t,c})};
   for(const x of P){const T=teamDef(x.to);if(!T||T.gone||S.f1.some(d=>d.id===x.d.id))continue;const F=x.from&&teamDef(x.from);// 내가 떠난 자리를 먼저 채우며(fillSeat) 이미 앉은 선수는 건너뜀
     if(seatsTaken(x.to)<2){hSeat(x);S.f1.push(x.d)}
-    else{head(`역사가 바뀌었어요! ${x.d.name}의 ${T.name} ${F?'이적':x.back?'복귀':'데뷔'}이 무산됐어요`,'gold');
+    else{hLog('chg:'+x.to);head(`역사가 바뀌었어요! ${x.d.name}의 ${T.name} ${F?'이적':x.back?'복귀':'데뷔'}이 무산됐어요`,'gold');
       // 옮기려던 선수는 원래 팀에 자리가 있으면 남음
       if(F&&!F.gone&&seatsTaken(x.from)<2){x.d.team=x.from;S.f1.push(x.d)}else if(F||x.back){if(F)x.d.team=x.from;(S.f1Out=S.f1Out||[]).push(x.d)}}}}
 
@@ -4094,6 +4094,7 @@ function applyOffer(o){
   const p=S.p,ev=[],stage0=stageKey(p);S.logPick={year:S.year,age:p.age,from:p.series==='ALT'?p.alt:p.series,...(o.lg&&o.lg!==o.series?{lg:o.lg}:{}),...(S.cutWhy?{cut:S.cutWhy}:{}),pick:o.kind+':'+(o.teamId||o.series||o.altId||'')+':'+(o.tier||(o.team&&o.team.tier)||(o.teamId?teamDef(o.teamId).tier:'')),
     offers:offAll().map(x=>x.kind+':'+(x.teamId||x.series||x.altId||'')),ovr:ovrOf(p.stats)};
   if(S.logPick&&o.dual)S.logPick.pick+=':dual';
+  if(offAll().some(x=>x.tag==='깜짝 공석'))hLog('open:'+(o.tag==='깜짝 공석'?1:0));
   if(!p.debutYear&&o.kind!=='f1'&&offAll().some(x=>x.kind==='f1'))p.f1No=(p.f1No||0)+1;// turned down an F1 race seat (retire screen)
   if(S.logPick&&o.kind==='f1'&&/루트|승격/.test(o.tag||''))S.logPick.tag=o.tag;
   p.dual=o.dual&&o.kind==='alt'?{team:o.dual}:null;
@@ -4122,6 +4123,7 @@ function applyOffer(o){
   else if(o.kind==='alt'){p.contract=null;p.seriesSeasons=p.series==='ALT'&&p.alt===o.altId?p.seriesSeasons+1:1;p.series='ALT';p.alt=o.altId;p.team={name:o.altTeam||altDef(o.altId).name,tier:o.tier,f1:o.altF1||null};p.role='race';if(leavingF1Seat)fillSeat(oldTeam)}
   fillVacancies();
   if(o.kind==='f1'&&histStart()&&S.year<HY){const L=(HI.years[S.year]||{}).lineup,out=(L&&L[o.teamId]||[]).filter(k=>!S.f1.some(d=>d.id===k&&d.team===o.teamId)).map(hNm).filter(Boolean);
+    if(out.length)hLog('seat:'+o.teamId);
     if(out.length)(S.hSeatNote=S.hSeatNote||{})[S.year]=`원래 역사에선 ${S.year} ${teamDef(o.teamId).name} 시트에 ${jo(out[0],'이','가')} 앉았어요`}// v2.0.0-d25: whose real seat I took
   S.hunt=null;S.altHunt=null;
   if(p.series==='F1'&&p.role==='race'&&p.history.some(h=>h.sid==='F1'&&h.titled))champHunt(!!(S.last&&S.last.rec&&S.last.rec.titled&&S.last.rec.sid==='F1'));
@@ -6478,7 +6480,7 @@ const NOTES=[
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
 // v3 sheet file from 2026-12-10 (the v2 file hit Google's size limit on 12-09 17:10 KST and stopped taking rows; tools/logs.py still reads it)
-const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.0',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.1-d1',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
@@ -6507,7 +6509,10 @@ function logSeason(rec){const p=S.p,c=currentLine(),Z=S.season||{},L=S.logPre||{
   logEv('season',{year:rec.year,age:rec.age,lk:rec.lk,role:rec.role,tier:c.tier,team:rec.team,pos:rec.pos,field:rec.field,starts:rec.starts,wins:rec.wins,podiums:rec.podiums,poles:rec.poles,dnf:rec.dnf,
     titled:!!rec.titled,ovr0:rec.ovrBefore,ovr1:rec.ovrAfter,pot:p.potential,s0:(Z.ctx&&Z.ctx.statsBefore)||null,stats:p.stats,focus:p.focus,prog:S.prog||null,train:S.train||null,morale0:L.morale??null,morale1:p.morale,fans:p.fans,rep:p.rep,
     ev:(S.evSeason||[]).map(e=>e.id+':'+e.j),ch:L.ch||null,ga:Z.gacha?Z.gacha.id+':'+(Z.gacha.res||'-'):null,inc:(Z.incidents||[]).filter(x=>x.done).length,incr:(Z.incidents||[]).filter(x=>x.done&&x.p!=null).map(x=>x.p+':'+(x.ok?1:0)),slump:rec.slump||null,
-    h2h:rec.h2h?[rec.h2h.q,rec.h2h.r]:null,slp:slPoints(),sc:Math.max(0,...Object.values(p.scout||{0:0})),acad:p.academy||null,jr:jrOf(p),why:rec.why||null,pick:S.logPick||null})}
+    h2h:rec.h2h?[rec.h2h.q,rec.h2h.r]:null,slp:slPoints(),sc:Math.max(0,...Object.values(p.scout||{0:0})),acad:p.academy||null,jr:jrOf(p),why:rec.why||null,pick:S.logPick||null,...hLogOut(Z)})}
+// v2.0.1-d1 역사 사건 기록: 깜짝 공석(open:받음1/안받음0)·실제 선수 시트 차지(seat:팀)·역사가 바뀜(chg:팀)·시즌 중 승격·강등(sw:종류)·21 아부다비(abu:선택:성공)
+function hLog(t){(S.hLog=S.hLog||[]).push(t)}
+function hLogOut(Z){const L=[...(S.hLog||[])];S.hLog=null;if(Z.sw&&Z.sw.kind&&Z.sw.kind!=='ai')L.push('sw:'+Z.sw.kind);const a=(Z.incidents||[]).find(x=>x.id==='h21abu'&&x.done);if(a)L.push('abu:'+a.j+':'+(a.ok?1:0));return L.length?{hs:L}:{}}
 function logRetire(){const p=S.p,t=p.tot;
   logEv('retire',{year:S.year,age:p.age,seasons:p.history.length,debut:p.debutYear||null,f1s:p.history.filter(h=>h.sid==='F1'&&h.role==='race').length,titles:t.titles,wins:t.wins,podiums:t.podiums,starts:t.starts,
     peak:p.peak,pot:p.potential,style:p.style,fans:p.fans,earn:p.earn||0,path:p.history.map(h=>h.lk+(h.role==='reserve'?'r':'')).join('>'),ch:(p.challenges||[]).map(c=>c.id+':'+c.res),...(flagged(p)?{x:p.x||1}:{})})}
@@ -7377,7 +7382,7 @@ root.addEventListener('click',e=>{
   if(id==='syBg'&&e.target===t||id==='syX'){ob.yp=false;render();return}
   if(ob&&!ob.step&&(id==='obmBg'&&e.target===t||id==='obmX')){ob=null;title=true;render();return}
   if(id==='syGo'&&ob){ob.mode='h';lsSet('k2wc-mode','h');lsSet('k2wc-sy',ob.sy);ob.yp=false;if(ob.step){render();return}render();lightsGo(()=>{if(!ob)return;ob.step=1;render();window.scrollTo(0,0)});return}
-  if(id==='obDone'){newGame({name:ob.name.trim(),num:ob.num,nat:ob.nat,avatar:ob.av,helmet:ob.helmet,style:ob.style,stats:ob.cands[ob.style],sy:ob.mode==='h'?ob.sy||syGet():K.start_year});ob=null;tab='home';render();window.scrollTo(0,0);return}
+  if(id==='obDone'){newGame({name:ob.name.trim(),num:ob.num,nat:ob.nat,avatar:ob.av,helmet:ob.helmet,style:ob.style,stats:ob.cands[ob.style],sy:ob.mode==='h'?ob.sy||syGet():K.start_year,mode:ob.mode==='h'?'h':'n'});ob=null;tab='home';render();window.scrollTo(0,0);return}
   // game
   if(id==='playBtn'){chain=true;chainSeen={};nextStep();return}
   if(id==='goSeason'){goSeason();return}
