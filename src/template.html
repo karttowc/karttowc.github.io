@@ -1565,7 +1565,7 @@ function startSeason(){
    const rk=v=>1+pvO.filter(x=>x>v).length,dNo=me.d-mb;
    var why0={r0:rk(dw*avgD+cw*avgC),r1:rk(dw*dNo+cw*avgC),r2:rk(dw*dNo+cw*me.car),r3:rk(dw*me.d+cw*me.car),r3a:rk(dw*(me.d-avgAd)+cw*me.car)}}
   const orders=[];let sw=null;if(p.series==='F1'){sw=hSwapSim(ents,races,orders,f1W(S.year));
-    if(sw){if(sw.a&&p.role==='race')mate=ents.find(e=>e.teamId===me.teamId&&e!==me)||mate;hSwapText(sw).forEach(t=>{ev.push(t);evR.push({t,r:sw.r})})}}
+    if(sw){if(sw.a&&p.role==='race')mate=ents.find(e=>e.teamId===me.teamId&&e!==me)||mate;{const L=hSwapText(sw);L.forEach(t=>ev.push(t));[...L].reverse().forEach(t=>evR.push({t,r:sw.r}))}}}
   else simulate(ents,races,orders,p.series==='ALT'?altCal(p.alt):[{w:LG&&LG.w||1,q:B.race.junior_quali_carry||0}]);// junior races keep some of the grid order too
   // low stamina: tired mistakes turn some finishes into retirements
   if(p.morale<40){const pr=(40-p.morale)*.004;orders.forEach(o=>{const i=o.fin.indexOf('me');if(i>=0&&Math.random()<pr){o.fin.splice(i,1);o.dnf.push('me')}})}
@@ -3075,8 +3075,8 @@ const JLOGO=K.junior_logos||{},jLogo=(n,h=24)=>JLOGO[n]?`<img src="${JLOGO[n]}" 
 const altLogoN=n=>{const T=ALT_TS[n];if(!T)return'';const w=(ALT_TEAMS.WEC||[]).some(t=>t.n===n)&&altW(T[0]);return w?altLogo(w,24):teamByShort(T[0])?logo(teamByShort(T[0]).id,24):altLogo(T[0],24)};
 
 /* ---------- news tone: green good, red bad, white neutral ---------- */
-const ME_BAD=['방출됐어요','아카데미 경고','조기 해지','부상으로','리타이어'];
-const ME_GOOD=['챔피언!','우승!','대타 콜업','탈출 조항 발동'];
+const ME_BAD=['시즌 중 강등','방출됐어요','아카데미 경고','조기 해지','부상으로','리타이어'];
+const ME_GOOD=['시즌 중 승격','성적으로 자리를 지켰','챔피언!','우승!','대타 콜업','탈출 조항 발동'];
 const T_GOOD=['올라섰','돌풍','도약','상위권 진입','좋다는 소문','순조','영입 검토','월드 챔피언','컨스트럭터 챔피언십 우승','데뷔 확정'];
 const T_BAD=['내려갔','추락','휘청','고전','떨어졌','시트를 잃','은퇴'];
 function tone(s,o={}){
@@ -4979,7 +4979,7 @@ const NOTES=[
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
 // v3 sheet file from 2026-12-10 (the v2 file hit Google's size limit on 12-09 17:10 KST and stopped taking rows; tools/logs.py still reads it)
-const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.0-d26',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.0-d27',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
