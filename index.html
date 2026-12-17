@@ -2961,6 +2961,7 @@ function startSeason(){
   S.events=[];S.challenge=null;
   // the cars this season is raced with (season-end analysis and the team info table read this, not the already-updated next-season numbers)
   S.mSnap={y:S.year,f1:[...S.teams].sort((a,b)=>b.machine-a.machine).map(t=>[t.id,t.machine]),alt:p.series==='ALT'&&ALT_DRV[p.alt]?{sid:p.alt,L:altRank(p.alt).map(x=>[x.n,x.c])}:null};
+  if(S.hSeatNote&&S.hSeatNote[S.year]&&p.series==='F1'){const t=S.hSeatNote[S.year];ev.push(t);evR.push({t,r:0})}if(S.hSeatNote)delete S.hSeatNote[S.year];
   if(p.dual&&p.series==='ALT'){const t=teamDef(p.dual.team);if(t){ev.push(`${t.name} 리저브 겸직: F1 차로 금요일 연습(FP1) 출전!`);evR.push({t:ev[ev.length-1],r:1})}}
   let ents=[],me=null,races,field,seriesName,teamName,teamColor=null,mate=null;
   if(p.series==='F1'){
@@ -3310,6 +3311,7 @@ function hGrid(ny,H){S.paddock=[];S.f1Out=[];S.seatFrom={};S.hPend=[];S.hY=ny;co
 function hSeat(x){const T=teamDef(x.to),F=x.from&&teamDef(x.from),t=F?`${x.d.name}, ${F.name}에서 ${joRo(T.name)} 이적`:x.back?`${x.d.name}, ${joRo(T.name)} F1 복귀`:`${x.d.name}, ${T.name}에서 F1 데뷔`;
   x.d.team=x.to;if(S.bench)S.bench=S.bench.filter(b=>b!==x.d);x.d.rookie=!x.from&&!x.back;S.paddock=S.paddock||[];S.paddock.push(t);if(S.news&&S.news.heads)S.news.heads.push({t,c:''});return x.d}
 // 역사 기간: 이 팀에 실제로 오기로 한 선수(아직 안 앉은)
+const hNm=k=>k.startsWith('h_')?(HI.drivers[k]||[])[0]:k.startsWith('b')?(BENCH0.find(b=>b[0]===k)||[])[1]:(K.drivers.find(d=>d.id===k)||{}).name;
 const hNext=id=>S.hY===S.year?(S.hPend||[]).filter(x=>x.to===id&&!S.f1.some(d=>d.id===x.d.id)).sort((a,b)=>ovrOf(b.d.stats)-ovrOf(a.d.stats))[0]:null;
 function hFill(){S.teams=S.teams.filter(t=>!t.gone||S.p.team&&S.p.team.id===t.id&&S.p.series==='F1'&&!S.p.retired);const P=(S.hPend||[]).sort((a,b)=>(!a.from)-(!b.from)||ovrOf(b.d.stats)-ovrOf(a.d.stats));S.hPend=[];S.paddock=S.paddock||[];
   const head=(t,c='')=>{S.paddock.push(t);if(S.news&&S.news.heads)S.news.heads.push({t,c})};
@@ -3464,6 +3466,7 @@ function buildNews(tierLines,prevM){
   const sum=S.f1sum,H=[],MR=B.machine.major_regulation,major=tierLines.some(x=>x.includes('대규정'));
   H.push({t:sum.champ.me?`${sum.champ.name}, ${sum.year} 월드 챔피언 등극!`:`${sum.champ.name}, ${sum.year} 월드 챔피언 (${sum.champ.team})`,c:'gold'});
   H.push({t:`${sum.cons[0].name}, ${sum.year} 컨스트럭터 챔피언십 우승`,c:'gold'});
+  {const w=histStart()&&sum.year<HY&&HI.wc&&HI.wc[sum.year];if(w&&w!==sum.champ.name)H.push({t:`원래 역사에선 ${jo(w,'이','가')} ${sum.year} 챔피언이었어요`,c:'blue'})}// v2.0.0-d25: history mode, the real champion when it went another way
   (S.paddock||[]).slice(0,6).forEach(x=>H.push({t:x}));
   const deltas=S.teams.map(t=>({t,d:t.machine-prevM[t.id]})).sort((a,b)=>b.d-a.d);
   const lie=()=>Math.random()<.2;
@@ -4071,6 +4074,8 @@ function applyOffer(o){
   }else if(o.kind==='reserve'){p.contract=null;p.series='F1';p.role='reserve';p.team={id:o.teamId};if(leavingF1Seat)fillSeat(oldTeam)}
   else if(o.kind==='alt'){p.contract=null;p.seriesSeasons=p.series==='ALT'&&p.alt===o.altId?p.seriesSeasons+1:1;p.series='ALT';p.alt=o.altId;p.team={name:o.altTeam||altDef(o.altId).name,tier:o.tier,f1:o.altF1||null};p.role='race';if(leavingF1Seat)fillSeat(oldTeam)}
   fillVacancies();
+  if(o.kind==='f1'&&histStart()&&S.year<HY){const L=(HI.years[S.year]||{}).lineup,out=(L&&L[o.teamId]||[]).filter(k=>!S.f1.some(d=>d.id===k&&d.team===o.teamId)).map(hNm).filter(Boolean);
+    if(out.length)(S.hSeatNote=S.hSeatNote||{})[S.year]=`원래 역사에선 ${S.year} ${teamDef(o.teamId).name} 시트에 ${jo(out[0],'이','가')} 앉았어요`}// v2.0.0-d25: whose real seat I took
   S.hunt=null;S.altHunt=null;
   if(p.series==='F1'&&p.role==='race'&&p.history.some(h=>h.sid==='F1'&&h.titled))champHunt(!!(S.last&&S.last.rec&&S.last.rec.titled&&S.last.rec.sid==='F1'));
   altHunt();
@@ -6164,6 +6169,11 @@ function stepProgress(){
   if(Z.ckR===progI&&!Z.ckDone){Z.ckDone=1;const w=contractCheck(progI);if(w){Z.ckMsg=w;feed.unshift({t:w,c:'bad'})}}
   if(d.note){feed.unshift(d.note);paintFeed()}
   if(t.clinch&&!Z.clinchR){Z.clinchR=t.r+1;feed.unshift({t:`${Z.races-1-t.r}라운드 남기고 챔피언 확정!`,c:'gold'});paintFeed()}
+  // v2.0.0-d25: title race heads-up 3 rounds and 1 round before the end, while the title is still open (the final itself has showDecider)
+  {const left=Z.races-1-t.r;if(t.rank&&!Z.clinchR&&(left===3||left===1)&&Z.trW!==left){const st=standingsOf(Object.values(tally(t.r))),me=st[t.rank-1],ld=st[0],sec=st[1],max=Z.orders.slice(t.r+1).reduce((n,x)=>n+rMaxPts(x),0);
+    if(sec&&(t.rank===1||t.rank<=3&&ld.pts-me.pts<=max)){Z.trW=left;const nm=Z.ctx.f1||ALTCAL[Z.ctx.sid]?roundName(Z.races-1).replace(/^R\d+ · /,''):'',
+      g=t.rank===1?`2위 ${jo(sec.name,'과','와')} ${me.pts-sec.pts}점 차 선두`:`1위 ${jo(ld.name,'과','와')} ${ld.pts-me.pts}점 차`;
+      feed.unshift({t:left===1?`최종전${nm?' '+nm:''}에서 타이틀이 결판나요 · ${g}`:`남은 ${left}경기, 타이틀 경쟁 중 · ${g}`,c:'gold'});paintFeed()}}}
   const g=id=>document.getElementById(id);if(!g('pHead'))return;
   g('pHead').textContent=d.head;
   g('pBar').style.width=((progI+1)/Z.races*100)+'%';
@@ -6417,7 +6427,7 @@ const NOTES=[
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
 // v3 sheet file from 2026-12-10 (the v2 file hit Google's size limit on 12-09 17:10 KST and stopped taking rows; tools/logs.py still reads it)
-const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.0-d24',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.0-d25',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
