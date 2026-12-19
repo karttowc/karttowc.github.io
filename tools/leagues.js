@@ -30,7 +30,7 @@ const F1T = Object.fromEntries(skin.teams.map(t => [t.id, t]));
 const IMG = path.join(ROOT, 'leagues/img');
 fs.mkdirSync(IMG, { recursive: true });
 const png = (f, uri) => fs.writeFileSync(path.join(IMG, f), Buffer.from(uri.split(',')[1], 'base64'));
-for (const k in slogo) png(k + '.png', slogo[k]);
+for (const k in slogo) if (!k.endsWith('_O')) png(k + '.png', slogo[k]);  // *_O = history-mode era logos, game only
 for (const t of skin.teams) if (t.logo) png('t_' + t.id + '.png', t.logo);
 
 // 공략 글(guides)과 같은 사실만. 숨긴 숫자(확률·관심도 기준)는 안 씀

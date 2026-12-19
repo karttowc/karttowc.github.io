@@ -42,22 +42,32 @@ def disc(im):
 def rounded(im,r=18):
     m=Image.new('L',im.size,0);ImageDraw.Draw(m).rounded_rectangle((0,0,im.size[0]-1,im.size[1]-1),r,fill=255);im.putalpha(m);return im
 L={}
-L['alphatauri']=fit(whiten(load('hist/alphatauri.png',(0,140,960,700))))
-L['rb']=fit(whiten(load('hist/rb.png',(400,0,850,380))))
-L['toro_rosso']=fit(load('hist/toro_rosso.png',(340,0,660,112)))
-v=load('hist/virgin.png');ImageDraw.Draw(v).rectangle((0,296,188,322),fill=(0,0,0,0))# drop the 'VIRGIN RACING' words under the V
-L['virgin']=fit(whiten(v,keep_red=True))
-L['marussia']=fit(load('hist/marussia.png',(160,58,262,168)))
-L['manor']=fit(load('hist/manor.png',(200,0,420,80)))
-L['team_lotus']=fit(load('hist/team_lotus.png'))
-L['hrt']=fit(lighten(load('hist/hrt.png',(0,150,1920,900))))
-L['force_india']=fit(load('force_india.png',(0,0,560,546)))
-L['lotus']=fit(disc(load('hist/lotus_badge.png')))
-L['racing_point']=fit(load('hist/racing_point_roundel.png'))
-L['alfa_romeo']=fit(load('hist/alfa_romeo.png'))
-L['kick_sauber']=fit(load('hist/kick_sauber.png'))
-L['caterham']=fit(rounded(load('hist/caterham_sq.png').resize((128,128),Image.LANCZOS)))
-L['sauber']=fit(load('sauber.png',(43,63,455,474)),pad=8)
+def add(k,f):
+    """skip a logo whose original isn't in this checkout (*.png originals are gitignored); the skin keeps the old one"""
+    try:L[k]=f()
+    except FileNotFoundError:print('skip',k)
+add('alphatauri',lambda:fit(whiten(load('hist/alphatauri.png',(0,140,960,700)))))
+add('rb',lambda:fit(whiten(load('hist/rb.png',(400,0,850,380)))))
+add('toro_rosso',lambda:fit(load('hist/toro_rosso.png',(340,0,660,112))))
+def _virgin():
+    v=load('hist/virgin.png');ImageDraw.Draw(v).rectangle((0,296,188,322),fill=(0,0,0,0))# drop the 'VIRGIN RACING' words under the V
+    return fit(whiten(v,keep_red=True))
+add('virgin',_virgin)
+add('marussia',lambda:fit(load('hist/marussia.png',(160,58,262,168))))
+add('manor',lambda:fit(load('hist/manor.png',(200,0,420,80))))
+add('team_lotus',lambda:fit(load('hist/team_lotus.png')))
+add('hrt',lambda:fit(lighten(load('hist/hrt.png',(0,150,1920,900)))))
+add('force_india',lambda:fit(load('force_india.png',(0,0,560,546))))
+add('lotus',lambda:fit(disc(load('hist/lotus_badge.png'))))
+add('racing_point',lambda:fit(load('hist/racing_point_roundel.png')))
+add('alfa_romeo',lambda:fit(load('hist/alfa_romeo.png')))
+add('kick_sauber',lambda:fit(load('hist/kick_sauber.png')))
+add('caterham',lambda:fit(rounded(load('hist/caterham_sq.png').resize((128,128),Image.LANCZOS))))
+# v2.0.2-d4 (찬우): McLaren word mark (before the 2021 papaya speedmark), Williams chevron W (2014~2025), WILLIAMS word mark (stand-in for 2007~2013)
+add('mclaren_old',lambda:fit(whiten(load('hist/mclaren_word.webp'))))
+add('williams_w',lambda:fit(load('hist/williams_w.webp')))
+add('williams_old',lambda:fit(whiten(load('hist/williams_word.jpg').convert('RGBA')),pad=4))
+add('sauber',lambda:fit(load('sauber.png',(43,63,455,474)),pad=8))
 if '--preview' in sys.argv:
     W=Image.new('RGBA',(140*len(L),140),(43,46,54,255))
     for i,im in enumerate(L.values()):W.alpha_composite(im,(i*140+6,6))

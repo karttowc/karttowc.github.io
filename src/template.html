@@ -1027,8 +1027,11 @@ const hSerNm=(k,y=S&&S.year)=>hOld(y)&&(hEra(H_SER[k],y)||[])[1]||null;
 // 단계 짧은 이름: GP2·GP3·입문 포뮬러·르노 유로컵
 const SL=(id,y=S&&S.year)=>{const o=hOld(y);return id==='F2'?(o&&y<2017?'GP2':'F2'):id==='F3'?(o&&y<2019?'GP3':'F3'):id==='F4'?(o&&y<2014?'입문 포뮬러':'F4'):id==='FRECA'?(o&&y<2019?'르노 유로컵':'FRECA'):id};
 // 리그 로고: 그해 이름이 따로 있으면(F4라는 이름이 아니면) 로고 없음
-const lgNoLogo=(k,y=S&&S.year)=>{const n=hSerNm(k,y);return !!n&&!/F4/.test(n)};
-const slg=(lg,s,y)=>lg&&lgNoLogo(lg,y)||!lg&&s&&lgNoLogo(s,y)?null:(SLOGO0||SLOGO)[lg]||(SLOGO0||SLOGO)[s]||null;
+// 옛 로고(v2.0.2-d4, series_logos의 *_O): F1 1994~2017 마크, GP2 ~2016, GP3 ~2018, 포뮬러 르노 2.0 유로컵 ~2018
+const H_SLG={F1:2018,F2:2017,F3:2019,FRECA:2019};
+const eraLg=(k,y=S&&S.year)=>k&&H_SLG[k]&&hOld(y)&&y<H_SLG[k]&&(SLOGO0||SLOGO)[k+'_O']||null;
+const lgNoLogo=(k,y=S&&S.year)=>{if(eraLg(k,y))return false;const n=hSerNm(k,y);return !!n&&!/F4/.test(n)};
+const slg=(lg,s,y)=>{const e=lg?eraLg(lg,y):eraLg(s,y);if(e)return e;return lg&&lgNoLogo(lg,y)||!lg&&s&&lgNoLogo(s,y)?null:(SLOGO0||SLOGO)[lg]||(SLOGO0||SLOGO)[s]||null};
 // y년 리그·단계 이름 (제안은 다음 시즌 이름으로)
 const snm=(k,y)=>hSerNm(k,y)||(LGD0[k]||{}).n||SER0[K.series.findIndex(x=>x.id===k)]||k;
 const ALT0=K.alt_series.map(a=>a.name);
@@ -1037,6 +1040,7 @@ function hSerSync(){SLOGO0??={...SLOGO};for(const k in LGD0)Object.assign(LGD[k]
   for(const a of K.alt_series){const n=altEra(a.id,y);if(n){a.name=n;if(a.id==='SF')delete SLOGO.SF}}
   const tn=d=>d.replace(/\{(\w+)\}/g,(_,id)=>LGD[id]?LGD[id].n:(kTeam(id)||{}).name||id);
   for(const k in H_SER){const e=hEra(H_SER[k],y);if(!e)continue;const L=LGD[k];if(L){if(e[1])L.n=e[1];if(e[2])L.d=tn(e[2])}const sd=seriesDef(k);if(sd&&e[1])sd.name=e[1];if(e[1]&&!/F4/.test(e[1])&&SLOGO[k])delete SLOGO[k]}
+  for(const k in H_SLG){const e=eraLg(k,y);if(e)SLOGO[k]=e}
   for(const k in H_SER){const e=hEra(H_SER[k],y);if(e&&e[2]&&LGD[k])LGD[k].d=tn(e[2])}// 이름이 바뀐 다음 단계 리그({SFL}·{NXT})를 설명에 다시
   for(const k in LGD){const L=LGD[k];if(L.home&&L.nx)L.d=lgOK(L.nx,y)?`내 나라 카트 대회 · ${L.nxp||5}위 안이면 ${L.nx==='F4'&&!hSerNm('F4',y)?'이탈리아 F4':LGD[L.nx].n} 제안`:'내 나라 카트 대회'}}
 // 슈퍼 라이선스 포인트 제도는 2016년부터: 그 전 역사 모드에선 '자격'이라고만 (게임 안 계산은 그대로)
@@ -4233,7 +4237,7 @@ function offersCard(){
     ${(S.last&&S.last.ev||[]).filter(e=>typeof e==='string'&&ALERT_EV.test(e)&&!/조기 해지|재계약을 하지 않기로/.test(e)).map(e=>`<div class="leave${/옵션을 행사|탈출 조항/.test(e)?' info':''}">${/옵션을 행사|탈출 조항/.test(e)?'📄':'⚠'} ${withLogos(esc(e))}</div>`).join('')}
     ${topNews()}
     <div class="list">${G.map(({i,g})=>{const x=offerOf(o[i]),cb=o[i].kind==='combo'?o[i]:null,hd=showH&&g.h&&g.k!==lastK?`<div class="ogh">${g.l&&!mix.has(g.k)?sLogo(g.l,12):''}${g.l2?sLogo(g.l2,12):''}<b>${esc(g.h)}</b>${g.m?' · '+g.m:''}</div>`:'';lastK=g.k;return hd+`<div class="offerrow"><button class="item" type="button" data-offer="${i}" aria-pressed="${sel===i}">
-      ${offerTeam(x)?bigLogo(offerTeam(x),46):x.kind==='junior'&&x.team&&JLOGO[x.team.name]?`<span style="width:46px;height:46px;border-radius:12px;overflow:hidden;flex:none"><img src="${JLOGO[x.team.name]}" alt="" style="width:100%;height:100%"></span>`:x.kind==='alt'&&contractInfo(x).logo?`<span style="width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none;overflow:hidden;background:#2B2E36"><img src="${contractInfo(x).logo}" alt="" style="${x.altId==='WEC'||x.altId==='SF'||x.altId==='FE'?'width:100%;height:100%;object-fit:cover':'width:86%;height:86%;object-fit:contain'}"></span>`:`<span class="dot">${x.kind==='retire'?'END':x.kind==='alt'?'ALT':x.lg&&slg(x.lg,null,S.year+1)&&SLOGO0[x.lg]?`<img src="${SLOGO0[x.lg]}" alt="${x.lg}" style="width:94%;height:auto">`:slg(x.lg,x.series,S.year+1)&&SLOGO0[x.series]?`<img src="${SLOGO0[x.series]}" alt="${x.series}" style="width:80%;height:auto">`:SL(x.series||'',S.year+1)}</span>`}
+      ${offerTeam(x)?bigLogo(offerTeam(x),46):x.kind==='junior'&&x.team&&JLOGO[x.team.name]?`<span style="width:46px;height:46px;border-radius:12px;overflow:hidden;flex:none"><img src="${JLOGO[x.team.name]}" alt="" style="width:100%;height:100%"></span>`:x.kind==='alt'&&contractInfo(x).logo?`<span style="width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none;overflow:hidden;background:#2B2E36"><img src="${contractInfo(x).logo}" alt="" style="${x.altId==='WEC'||x.altId==='SF'||x.altId==='FE'?'width:100%;height:100%;object-fit:cover':'width:86%;height:86%;object-fit:contain'}"></span>`:`<span class="dot">${x.kind==='retire'?'END':x.kind==='alt'?'ALT':x.lg&&slg(x.lg,null,S.year+1)?`<img src="${slg(x.lg,null,S.year+1)}" alt="${x.lg}" style="width:94%;height:auto">`:slg(x.lg,x.series,S.year+1)?`<img src="${slg(x.lg,x.series,S.year+1)}" alt="${x.series}" style="width:80%;height:auto">`:SL(x.series||'',S.year+1)}</span>`}
       <span class="body"><b>${esc(x.title)}</b>${offerTerms(x,(!showH||mix.has(g.k))&&offerLg(x)?sLogo(offerLg(x),11):'')}${x.tag?`<span style="color:var(--accent)">${esc(x.tag)}${x.tag==='월반'?`<span class="ibtn" role="button" tabindex="0" data-sheet="skip_${x.series}" aria-label="월반 설명">${ISVG}</span>`:x.academy?`<span class="ibtn" role="button" tabindex="0" data-sheet="acad_${x.academy}" aria-label="육성 계약 설명">${ISVG}</span>`:/^리저브/.test(x.tag)?`<span class="ibtn" role="button" tabindex="0" data-sheet="rsv_" aria-label="리저브 설명">${ISVG}</span>`:''}</span>`:''}</span><span class="tick"></span></button>
       ${offerTeam(x)?`<button class="infobtn" type="button" data-brief="${i}">팀 정보</button>`:''}</div>${cb?`<div class="cmode" role="group" aria-label="고르기">${[['combo','겸직'],['wec','WEC'],['rsv','리저브']].map(([m,l])=>`<button type="button" data-cmode="${i}:${m}" aria-pressed="${cb.mode===m}">${l}</button>`).join('')}</div>`:''}`}).join('')}</div>
     <button class="btn" type="button" id="chooseBtn" ${sel==null?'disabled':''}>이 진로로 갈게요</button></section>`;
@@ -5072,7 +5076,7 @@ const NOTES=[
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
 // v3 sheet file from 2026-12-10 (the v2 file hit Google's size limit on 12-09 17:10 KST and stopped taking rows; tools/logs.py still reads it)
-const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.2-d3',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.2-d4',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
