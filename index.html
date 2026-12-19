@@ -2413,6 +2413,7 @@ const REBRAND={haas:{key:'toyota',name:'토요타',short:'TOY',color:'#EB0A1E',e
   racingbulls:{key:'porsche',name:'포르쉐',short:'POR',color:'#D5001C',en:'Porsche',col:['#F3F3F1','#D5001C']},
   williams:{key:'bmw',name:'BMW',short:'BMW',color:'#1C69D4',en:'BMW',col:['#F3F3F1','#1C69D4'],ac:'BMW 주니어 팀'},
   cadillac:{key:'hyundai',name:'현대',short:'HYU',color:'#1F4BA5',en:'Hyundai',col:['#002C5F','#F3F3F1'],ac:'현대 드라이버 프로그램'}};
+const AC_TEAMS0=K.academies.map(a=>[...a.teams]);
 const K_BASE={t:K.teams.map(t=>({name:t.name,short:t.short,color:t.color,logo:t.logo})),a:K.academies.map(a=>a.name)};
 
 /* ---------- utils ---------- */
@@ -2653,7 +2654,9 @@ const TYP_AGE={KART:14.5,F4:15.5,FRECA:16.5,F3:18,F2:20,ALT:24,F1:22},SC_W={KART
 // academy info sheet: the team's own road into F1
 // team names in route text follow rebrands (K.teams is kept in sync by applyReb)
 const tnm=id=>(kTeam(id)||{}).name||id;
-const ACRT_F={redbull:()=>`F1 데뷔는 ${tnm('racingbulls')}에서 해요. 거기서 잘하면 레드불로 올라가요.`,ferrari:()=>`페라리는 루키를 안 받아요. ${tnm('haas')}에서 데뷔하고, 거기서 잘하면 페라리로 올라가요.`,
+// 페라리 데뷔 팀: 하스(2016~), 역사 모드 그 전엔 페라리 엔진을 쓰던 자우버(게임 id audi, 2011 페레스) (v2.0.2-d3)
+const feTeam=(y=S&&S.year)=>hOld(y)&&y<2016?'audi':'haas';
+const ACRT_F={redbull:()=>`F1 데뷔는 ${tnm('racingbulls')}에서 해요. 거기서 잘하면 레드불로 올라가요.`,ferrari:()=>`페라리는 루키를 안 받아요. ${tnm(feTeam())}에서 데뷔하고, 거기서 잘하면 페라리로 올라가요.`,
  mercedes:()=>`메르세데스 자리가 없으면 ${tnm('williams')} 시트를 마련해 줘요. 거기서 잘하면 메르세데스로 올라가요.`};
 // the academy a driver came through, kept after the F1 debut (old saves: feJr = Ferrari)
 const jrOf=p=>p.acFrom||(p.feJr?'ferrari':null);
@@ -3919,7 +3922,7 @@ function makeOffers(pos,field,h2h){
     if(canStay)o.push(juniorOffer(p.series,r<=.2?'top':r<=.5?'mid':'bottom',{tag:p.series==='F2'&&(p.f2Seasons>=2||p.age>=24)?'마지막 도전':homeK?'유럽 무대 진출':'잔류',lg:myLgK}));
     // Super Formula Lights top 3: Super Formula teams call (the Japanese road to F1)
     if(lgOf(p)&&lgOf(p).sf&&pos&&pos<=3&&p.age>=18){const a=altDef('SF'),tm=altPick('SF',pos===1?'mid':'bottom')||altTeam('SF',pos===1?'mid':'bottom');
-      if(a&&tm)o.push({kind:'alt',altId:'SF',tier:tm.tier,altTeam:tm.n,altF1:tm.f1||null,title:tm.n,sub:`${anm(a.id,S.year+1)} · ${TIER_LBL[tm.tier]}${tm.f1?` · ${teamDef(tm.f1).name} F1과 연결`:''}`,tag:'일본 루트'})}
+      if(a&&tm)o.push({kind:'alt',altId:'SF',tier:tm.tier,altTeam:tm.n,altF1:tm.f1||null,title:tm.n,sub:`${anm(a.id,S.year+1)} · ${TIER_LBL[tm.tier]}${tm.f1&&!teamDef(tm.f1).gone?` · ${teamDef(tm.f1).name} F1과 연결`:''}`,tag:'일본 루트'})}
     // Indy NXT top 3: IndyCar teams call (the road to Indy)
     if(lgOf(p)&&lgOf(p).ind&&pos&&pos<=3&&p.age>=18){const a=altDef('INDY'),tm=altPick('INDY',pos===1?'mid':'bottom')||altTeam('INDY',pos===1?'mid':'bottom');
       if(a&&tm)o.push({kind:'alt',altId:'INDY',tier:tm.tier,altTeam:tm.n,altF1:tm.f1||null,title:tm.n,sub:`${anm(a.id,S.year+1)} · ${TIER_LBL[tm.tier]}${altCarOf('INDY',tm.n)!=null?` · 머신 ${r1(altCarOf('INDY',tm.n))}`:''}`,tag:'인디 루트'})}
@@ -3999,7 +4002,7 @@ function makeOffers(pos,field,h2h){
       evs.push(msg(weak));
       o.unshift({kind:'f1',teamId:rb.id,...tr,poach:weak.id,promo:true,title:`${rb.name} 레이스 시트`,sub:`${tr.termTxt} · ${TIER_LBL[rb.tier]} · 머신 ${rb.machine} · ${weak.name} 대신`,color:rb.color,short:rb.short,tag})}};
   promo('racingbulls','redbull',B.career.rb_route,'레드불 승격',w=>`레드불이 ${w.name}${josa(w.name)} 내리고 당신을 올리고 싶어 해요.`);
-  if(p.feJr)promo('haas','ferrari',B.career.fe_promo,'페라리 승격',w=>`페라리가 ${tnm('haas')}에서의 활약을 보고 ${w.name}${josa(w.name)} 대신 당신을 원해요.`);
+  if(p.feJr)promo(feTeam(),'ferrari',B.career.fe_promo,'페라리 승격',w=>`페라리가 ${tnm(feTeam())}에서의 활약을 보고 ${w.name}${josa(w.name)} 대신 당신을 원해요.`);
   // Mercedes: its junior who did well at Williams is promoted (Russell)
   if(jrOf(p)==='mercedes')promo('williams','mercedes',B.career.mw_promo,'메르세데스 승격',w=>`메르세데스가 ${tnm('williams')}에서의 활약을 보고 ${w.name}${josa(w.name)} 대신 당신을 원해요.`);
   if((slOK||inF1Race)&&(!bound||buyout)){
@@ -4027,8 +4030,8 @@ function makeOffers(pos,field,h2h){
     if(rbWant&&!cands.some(c=>c.t.id==='racingbulls')&&!(inF1Race&&p.team.id==='racingbulls')){const t=teamDef('racingbulls'),tr=terms(t),free=(S.vacancies||[]).includes('racingbulls'),ds=S.f1.filter(d=>d.team===t.id),weak=!free&&ds.length?ds.reduce((a,b)=>ovrOf(a.stats)<=ovrOf(b.stats)?a:b):null;
       if(free||weak){evs.push(`레드불이 관심을 가져 ${joRo(tnm('racingbulls'))} 영입하고자 해요.`);
         o.push({kind:'f1',teamId:t.id,...tr,...(weak?{poach:weak.id}:{}),rbRoute:1,title:`${t.name} 레이스 시트`,sub:`${tr.termTxt} · ${TIER_LBL[t.tier]} · 머신 ${t.machine} · 레드불 육성 코스${weak?` · ${weak.name} 대신`:''}`,color:t.color,short:t.short,tag:'레드불 루트'})}}
-    if(feWant&&!cands.some(c=>c.t.id==='haas')&&(S.vacancies||[]).includes('haas')){const t=teamDef('haas'),tr=terms(t);
-      evs.push(`페라리가 경험을 쌓으라며 ${tnm('haas')} 시트를 마련해 줬어요.`);
+    const feT=feTeam(S.year+1);if(feWant&&!cands.some(c=>c.t.id===feT)&&(S.vacancies||[]).includes(feT)){const t=teamDef(feT),tr=terms(t);
+      evs.push(`페라리가 경험을 쌓으라며 ${tnm(feT)} 시트를 마련해 줬어요.`);
       o.push({kind:'f1',teamId:t.id,...tr,feRoute:1,title:`${t.name} 레이스 시트`,sub:`${tr.termTxt} · ${TIER_LBL[t.tier]} · 머신 ${t.machine} · 페라리 육성 코스`,color:t.color,short:t.short,tag:'페라리 루트'})}
     // Mercedes junior with no Mercedes seat: Mercedes finds one at Williams (Russell), dropping the weaker Williams driver if none is free
     if(rbRoute&&p.academy==='mercedes'&&!cands.some(c=>c.t.id==='mercedes')){const t=teamDef('williams'),c=cands.find(x=>x.t.id==='williams');
@@ -4111,7 +4114,7 @@ function makeOffers(pos,field,h2h){
     if(!altYoung&&!alts.some(a=>a.id!=='WEC'&&a.id!=='INDY')){const x=others.find(a=>a.id!=='WEC'&&a.id!=='INDY'&&!alts.includes(a));if(x)alts.push(x)}
     for(let i=alts.length-1;i>=0;i--)if(!alts[i]||!altOK(alts[i].id,S.year+1))alts.splice(i,1);// 역사 모드: 그해 없던 무대(WEC 2012 전, 포뮬러E 2014 전)
     const tier=ovr>=82?'top':ovr>=76?'mid':'bottom';
-    const altO=(a,tm,tag)=>({kind:'alt',altId:a.id,tier:tm.tier,altTeam:tm.n,altF1:tm.f1||null,title:tm.n,sub:`${anm(a.id,S.year+1)} · ${TIER_LBL[tm.tier]}${altCarOf(a.id,tm.n)!=null?` · 머신 ${r1(altCarOf(a.id,tm.n))}`:''}${altScv(a.id,tm.n)>=40?` · 관심도 ${altScv(a.id,tm.n)}`:''}${tm.f1?` · ${teamDef(tm.f1).name} F1과 연결`:''}${a.note?' · '+a.note:''}`,tag});
+    const altO=(a,tm,tag)=>({kind:'alt',altId:a.id,tier:tm.tier,altTeam:tm.n,altF1:tm.f1||null,title:tm.n,sub:`${anm(a.id,S.year+1)} · ${TIER_LBL[tm.tier]}${altCarOf(a.id,tm.n)!=null?` · 머신 ${r1(altCarOf(a.id,tm.n))}`:''}${altScv(a.id,tm.n)>=40?` · 관심도 ${altScv(a.id,tm.n)}`:''}${tm.f1&&!teamDef(tm.f1).gone?` · ${teamDef(tm.f1).name} F1과 연결`:''}${a.note?' · '+a.note:''}`,tag});
     alts.forEach(a=>{const stay=p.series==='ALT'&&a.id===p.alt,cur=stay&&p.team?(ALT_TEAMS[a.id]||[]).map(t=>ALT_DRV[a.id]?{...t,tier:altTierOf(a.id,t.n)||t.tier}:t).find(t=>t.n===p.team.name):null;
       if(stay&&cur&&altFire){const nx=altPick(a.id,tier,cur.n)||altTeam(a.id,tier,cur.n);if(nx&&nx.n!==cur.n)o.push(altO(a,nx,'이적'))}
       else if(stay&&cur){o.push(altO(a,cur,'잔류'));const up=ALT_DRV[a.id]?altPick(a.id,tier,cur.n):null;
@@ -4951,7 +4954,7 @@ function buildReact(R,x){
    // transfer request result
    if(p.xferDone&&p.xferDone.year===R.year)cx.push(p.xferDone.n?`이적 요청이 통했어요. 더 좋은 팀 ${p.xferDone.n}곳이 자기 팀 드라이버보다 나를 높게 봤어요.`:'이적 요청에 응한 팀이 없었어요. 더 좋은 팀으로 가려면 그 팀의 약한 드라이버보다 앞서야 해요.');
    // debut routes: Racing Bulls -> Red Bull, Haas -> Ferrari (its junior), Williams -> Mercedes (its junior)
-   if(R.sid==='F1'&&R.role==='race'&&!p.retired){const id=tid(R),rt=id==='racingbulls'?['redbull',CR.rb_route]:id==='haas'&&jrOf(p)==='ferrari'?['ferrari',CR.fe_promo]:id==='williams'&&jrOf(p)==='mercedes'?['mercedes',CR.mw_promo]:null;
+   if(R.sid==='F1'&&R.role==='race'&&!p.retired){const id=tid(R),rt=id==='racingbulls'?['redbull',CR.rb_route]:id===feTeam(R.year)&&jrOf(p)==='ferrari'?['ferrari',CR.fe_promo]:id==='williams'&&jrOf(p)==='mercedes'?['mercedes',CR.mw_promo]:null;
      if(rt&&rt[1]&&p.age<=rt[1].max_age){const nm=teamDef(rt[0]).name;
        cx.push((hh!=null&&hh>=rt[1].beat_mate)||R.pos<=rt[1].pos?pick([`이 성적이면 ${nm} 승격 후보로 거론돼요.`,`${nm}도 이 시즌을 지켜봤어요. 승격 이야기가 나올 만한 활약이에요.`])
          :pick([`${nm}로 올라가려면 팀메이트를 이기거나 더 앞에서 끝내야 해요.`,`${nm} 승격은 아직 멀어요. 팀메이트부터 넘어야 해요.`]))}}
@@ -5671,7 +5674,7 @@ function topNews(){const N=S.news;if(!N||!N.heads)return'';const out=[],nm=nextM
   const p=S.p,inF1=p.series==='F1'&&p.role==='race';
   // Red Bull's two-team ladder: tell it first
   const rbo=offAll().find(x=>x.rbRoute||x.feRoute||x.tag==='레드불 승격'||x.tag==='페라리 승격');
-  if(rbo)out.push({t:rbo.rbRoute?`레드불이 관심을 가져 ${joRo(tnm('racingbulls'))} 영입하고자 해요`:rbo.feRoute?`페라리가 경험을 쌓으라며 ${tnm('haas')} 시트를 마련해 줬어요`:rbo.tag==='페라리 승격'?`페라리가 ${tnm('haas')}에서의 활약을 보고 승격을 원해요`:`레드불이 ${tnm('racingbulls')}에서의 활약을 보고 승격을 원해요`,c:'tg'});
+  if(rbo)out.push({t:rbo.rbRoute?`레드불이 관심을 가져 ${joRo(tnm('racingbulls'))} 영입하고자 해요`:rbo.feRoute?`페라리가 경험을 쌓으라며 ${tnm(feTeam(S.year+1))} 시트를 마련해 줬어요`:rbo.tag==='페라리 승격'?`페라리가 ${tnm(feTeam())}에서의 활약을 보고 승격을 원해요`:`레드불이 ${tnm('racingbulls')}에서의 활약을 보고 승격을 원해요`,c:'tg'});
   // a faster team (expected machine rank ahead of mine) wants me for a race seat; before F1, any race seat
   const mr=mHide()?mSeen:mRank,myR=inF1&&p.team&&p.team.id?mr(p.team.id):99,
     want=[...new Set(offAll().filter(x=>x.kind==='f1'&&x.teamId&&!x.rbRoute&&!x.feRoute&&!/승격/.test(x.tag||'')&&(!inF1||x.teamId!==p.team.id)&&mr(x.teamId)<myR).map(x=>x.teamId))].sort((a,b)=>mr(a)-mr(b)).slice(0,2);
@@ -6565,7 +6568,7 @@ const NOTES=[
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
 // v3 sheet file from 2026-12-10 (the v2 file hit Google's size limit on 12-09 17:10 KST and stopped taking rows; tools/logs.py still reads it)
-const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.2-d2',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.2-d3',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
@@ -6838,7 +6841,8 @@ function applyReb(){K.teams.forEach((t,i)=>Object.assign(t,K_BASE.t[i]));K.acade
     TEAM_EN[id]=R.en;TEAM_COL[id]=R.col;if(R.ac){const a=K.academies.find(x=>x.id===id);if(a)a.name=R.ac}}
   // 역사 모드: 2026 전 그해 팀 이름 (로고가 없으면 약자 칸)
   if(histStart())for(const t of K.teams){const n=hName(t.id,S.year);if(!n||(S.reb&&S.reb[t.id]))continue;Object.assign(t,{name:n[1],short:n[2],color:n[3],logo:n[6]&&(K.reb_logos||{})[n[6]]||null});if(n[4])TEAM_EN[t.id]=n[4];if(n[5]){const a=K.academies.find(x=>x.id===t.id);if(a)a.name=n[5]}}
-  if(hOld())for(const a of K.academies){const e=hEra(H_AC[a.id],S.year);if(e&&e[1])a.name=e[1]}
+  K.academies.forEach((a,i)=>a.teams=[...AC_TEAMS0[i]]);
+  if(hOld()){for(const a of K.academies){const e=hEra(H_AC[a.id],S.year);if(e&&e[1])a.name=e[1]}const fa=K.academies.find(a=>a.id==='ferrari');if(fa)fa.teams=fa.teams.map(id=>id==='haas'?feTeam():id)}
   hSerSync();
   if(typeof TP_BASE!=='undefined'){[TEAM_TP,TP_KO,TP_SH].forEach((o,i)=>{for(const k in o)delete o[k];Object.assign(o,TP_BASE[i])});
     if(histStart()&&S.year<HY)for(const[id,L]of Object.entries(HI.tp||{})){if(S.reb&&S.reb[id])continue;let e=null;for(const x of L)if(x[0]<=S.year)e=x;if(e){TEAM_TP[id]=e[1];TP_KO[id]=e[2];TP_SH[id]=e[3]}}}
