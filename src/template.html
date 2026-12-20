@@ -3140,7 +3140,9 @@ const pAv=p=>p.avatar??avDefault(p.nat);
 function trophyArt(k,th){return TROPHY[k]?`<img src="${TROPHY[k]}" alt="" style="height:${th}px;width:auto;display:block">`:JR_LBL[k]?jrTrophy(k,th):px(TROPHY_MAP,TROPHY_PAL,th)}
 /* 주니어 트로피(v1.7.18-d3, 찬우가 준 그림): 우승 포즈에서 받침이 장갑 사이에 들어가는 높이 비율. 진열장·카드 크기도 이 비율로 */
 const JR_TR={F2:.40,F3:.40,FRECA:.31,F4:.31,KART:.27};
-const trRatio=k=>JR_TR[k]||(k==='INDY'?.42:TROPHY[k]?.55:.42); // INDY base is wide: smaller so the gloves cover its edges
+// 역사 모드 시대판 주니어 트로피(GP2·GP3·입문 포뮬러·르노 유로컵, v2.0.6-d1): 받침 글자가 그해 이름
+const trK=(s,y)=>TROPHY[s+'_O']&&SL(s,y)!==s?s+'_O':s;
+const trRatio=k=>JR_TR[k]||JR_TR[(k||'').replace(/_O$/,'')]||(k==='INDY'?.42:TROPHY[k]?.55:.42); // INDY base is wide: smaller so the gloves cover its edges
 /* full-body trophy pose; size = figure height. Trophy sits behind the gloves so they look like they grip it */
 function avatarWin(i,h,size,k,num,floor){const th=Math.round(size*trRatio(k)),top=th-Math.round(size*.08);
   return`<div class="avwin" style="width:${Math.round(size*.62)}px;height:${size+top}px"><span class="awt">${trophyArt(k,th)}</span><img class="avfull" ${avAttr(i,h,true,num)} alt="" style="height:${size}px">${floor?floorHelm(h,Math.round(size*.24)):''}</div>`}
@@ -4413,7 +4415,7 @@ function cardTrophies(p,F){
   const TI=[],imOK=k=>TROPHY_IMG[k]&&TROPHY_IMG[k].complete&&TROPHY_IMG[k].naturalWidth;
   p.history.filter(h=>h.sid==='F1'&&h.titled).forEach(h=>TI.push({k:'F1',h:290,y:h.year}));
   p.alts.forEach(a=>{const d=a.id?altDef(a.id):K.alt_series.find(x=>x.name===a.name);if(d&&TROPHY[d.id])TI.push({k:d.id,h:215,y:a.year})});
-  p.jr.filter(j=>JR_LBL[j.series]).forEach(j=>TI.push(TROPHY[j.series]&&JR_TR[j.series]?{jr:j.series,k:j.series,h:Math.round(150*JR_TR[j.series]/.4),y:j.year}:{jr:j.series,h:125,y:j.year}));
+  p.jr.filter(j=>JR_LBL[j.series]).forEach(j=>TI.push(TROPHY[j.series]&&JR_TR[j.series]?{jr:j.series,k:trK(j.series,j.year),h:Math.round(150*JR_TR[j.series]/.4),y:j.year}:{jr:j.series,h:125,y:j.year}));
   const mg=document.createElement('canvas').getContext('2d');let s=1,tot=0,rowH=0;
   if(TI.length){if(mg)mg.font=`700 34px ${F}`;
     TI.forEach(x=>{x.w=x.pill?(mg?mg.measureText(x.pill).width:x.pill.length*30)+52:x.jr&&!imOK(x.k)?x.h:(imOK(x.k)?x.h*TROPHY_IMG[x.k].naturalWidth/TROPHY_IMG[x.k].naturalHeight:x.h*.5)});
@@ -4623,7 +4625,7 @@ function retiredView(){
   const shelf=wcY.length||altT.length||raceW.length||jrT.length?`<section class="card"><h3 class="h3">트로피</h3>
     ${wcY.length?`<div class="tshelf wc">${wcY.map(y=>`<figure><img src="${TROPHY.F1}" alt="F1 월드 챔피언 트로피"><figcaption>${y}</figcaption></figure>`).join('')}</div><p class="tcap">F1 월드 챔피언 ×${wcY.length}</p>`:''}
     ${altT.length?`<div class="tshelf">${altT.map(a=>`<figure><img src="${TROPHY[a.id]}" alt="${esc(a.n)} 챔피언 트로피"><figcaption>${esc(a.n)}<br>${a.y}</figcaption></figure>`).join('')}</div>`:''}
-    ${jrT.length?`<div class="tshelf jr">${jrT.map(j=>`<figure>${jrTrophy(j.series,40)}<figcaption>${esc(j.name)}<br>${j.year}</figcaption></figure>`).join('')}</div>`:''}
+    ${jrT.length?`<div class="tshelf jr">${jrT.map(j=>`<figure>${jrTrophy(j.series,40,j.year)}<figcaption>${esc(j.name)}<br>${j.year}</figcaption></figure>`).join('')}</div>`:''}
     ${raceW.length?`<div class="chips">${raceW.map(c=>`<span class="chip silver">${esc(c.name)} 우승 ${c.year}</span>`).join('')}</div>`:''}</section>`:'';
   if(arcS)return`<header class="top"><h1>커리어 결산</h1><button class="iconbtn" type="button" id="arcBack">닫기</button></header>
   <section class="card"><div class="row"><span class="muted">${S.startYear}–${p.history.length?p.history.at(-1).year:S.year} · ${p.age}세 은퇴</span><b>${esc(p.name)}</b></div></section>${flagged(p)?`<section class="card"><p style="margin:0;line-height:1.6">${TAMP_MSG}</p></section>`:''}${similarCard(true)}${closestCard()}${rivalCard()}<section class="card"><div class="row"><span class="muted">통산 수익</span><b class="num" style="font-size:20px">${won(p.earn||0)}</b></div></section>
@@ -5085,7 +5087,7 @@ const NOTES=[
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
 // v3 sheet file from 2026-12-10 (the v2 file hit Google's size limit on 12-09 17:10 KST and stopped taking rows; tools/logs.py still reads it)
-const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.5',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.6-d1',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
@@ -5364,7 +5366,7 @@ Y.YyyyyyyyyY.Y
 ...BBBBBBBB...`;
 const TROPHY_PAL={Y:'#F2C14E',y:'#FFE08A',w:'#FFFFFF',B:'#6B4A1B',b:'#8C6424'};
 const JR_LBL={KART:'KART',F4:'F4',FRECA:'FR',F3:'F3',F2:'F2'};
-function jrTrophy(s,w){if(TROPHY[s]&&JR_TR[s])return`<img src="${TROPHY[s]}" alt="" style="height:${Math.round(w*1.2*JR_TR[s]/.4)}px;width:auto;display:block;margin:0 auto">`;return`<span class="jtro" style="width:${w}px">${px(TROPHY_MAP,TROPHY_PAL,w)}<b style="font-size:${Math.round(w*(JR_LBL[s]&&JR_LBL[s].length>2?.15:.2))}px">${JR_LBL[s]||s}</b></span>`}
+function jrTrophy(s,w,y){if(TROPHY[s]&&JR_TR[s])return`<img src="${TROPHY[y?trK(s,y):s]}" alt="" style="height:${Math.round(w*1.2*JR_TR[s]/.4)}px;width:auto;display:block;margin:0 auto">`;return`<span class="jtro" style="width:${w}px">${px(TROPHY_MAP,TROPHY_PAL,w)}<b style="font-size:${Math.round(w*(JR_LBL[s]&&JR_LBL[s].length>2?.15:.2))}px">${JR_LBL[s]||s}</b></span>`}
 /* ---------- new-contract signing scene ---------- */
 const TEAM_EN={mercedes:'Mercedes',redbull:'Red Bull',ferrari:'Ferrari',mclaren:'McLaren',astonmartin:'Aston Martin',alpine:'Alpine',racingbulls:'Racing Bulls',williams:'Williams',haas:'Haas',audi:'Audi',cadillac:'Cadillac'};
 const EN_BASE={...TEAM_EN},COL_BASE={...TEAM_COL};
@@ -5574,7 +5576,7 @@ function celebrate(R,done){
   const cols=['#F2C14E','#E10600','#FFFFFF','#3182F6','#34C77B','#FF8A00'];
   const conf=Array.from({length:f1?70:40},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cols[i%cols.length]};animation-delay:${(Math.random()*2.5).toFixed(2)}s;animation-duration:${(2.2+Math.random()*2).toFixed(2)}s;width:${f1?8:6}px;height:${f1?8:6}px"></i>`).join('');
   el.innerHTML=`<div class="conf">${conf}</div><div class="cin">
-    <div class="trophy">${avatarWin(pAv(p),p.helmet,f1?220:190,f1?'F1':R.sid==='ALT'?R.lk:R.sid,p.num,true)}</div>
+    <div class="trophy">${avatarWin(pAv(p),p.helmet,f1?220:190,f1?'F1':R.sid==='ALT'?R.lk:trK(R.sid,R.year||S.year),p.num,true)}</div>
     <div class="wow">${f1?'와! 월드 챔피언이다!':`와! 챔피언이다!`}</div>
     ${f1?'<div class="wcen">WORLD CHAMPION</div>':''}
     <div class="csub">${R.year} ${sLogo(R.lk||R.sid,18)}${esc(R.series)} 챔피언 · <b>${esc(p.name)}</b></div>
