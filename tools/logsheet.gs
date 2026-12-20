@@ -213,12 +213,13 @@ function doPost(e) {
     // feedback ("의견 보내기") also goes to a readable "의견" tab
     const fb = a.filter(d => d.kind === 'fb' && d.text).map(d => [
       Utilities.formatDate(new Date(now), 'Asia/Seoul', 'yyyy-MM-dd HH:mm'), String(d.text).slice(0, 300),
-      String(d.lk || d.phase || ''), d.seasons || 0, String(d.v || ''), String(d.uid || '').slice(0, 6)]);
+      String(d.lk || d.phase || ''), d.seasons || 0, String(d.v || ''), String(d.uid || '').slice(0, 6), String(d.uid || '').slice(0, 40)]);
     if (fb.length) {
       const ss = SpreadsheetApp.getActive();
       let f = ss.getSheetByName('의견');
-      if (!f) { f = ss.insertSheet('의견', 0); f.appendRow(['시간', '내용', '무대', '시즌 수', '버전', '기기']); f.setFrozenRows(1); f.setColumnWidth(2, 400); }
-      f.getRange(f.getLastRow() + 1, 1, fb.length, 6).setValues(fb);
+      if (!f) { f = ss.insertSheet('의견', 0); f.appendRow(['시간', '내용', '무대', '시즌 수', '버전', '기기', '전체 ID']); f.setFrozenRows(1); f.setColumnWidth(2, 400); }
+      if (!f.getRange(1, 7).getDisplayValue()) f.getRange(1, 7).setValue('전체 ID').setFontWeight('bold');  // v2.0.4-d1: full ID for the admin page's reply
+      f.getRange(f.getLastRow() + 1, 1, fb.length, 7).setValues(fb);
     }
     // anti-cheat: a line when a career gets flagged, feedback sent from a flagged career, and careers that dodged the game's check, in a "부정 플레이" tab
     // (stats all 99 = real cheat; ordinary stats = maybe wrongly caught → put its cid in X_OK in the game)
@@ -226,9 +227,9 @@ function doPost(e) {
     const xs = a.filter(d => d.kind === 'flag' || (d.kind === 'fb' && d.x && d.text)).map(d => d.kind === 'flag' ? [
       Utilities.formatDate(new Date(now), 'Asia/Seoul', 'yyyy-MM-dd HH:mm'), '감지', String(d.why || ''), d.age || '', String(d.lk || ''), d.ovr || '',
       ST.map(k => (d.stats || {})[k] ?? '-').join('·'), (d.pot0 ?? '?') + '→' + (d.pot ?? '?'), d.titles || 0, (d.wins || 0) + '/' + (d.starts || 0),
-      String(d.v || ''), String(d.cid || '')] : [
+      String(d.v || ''), String(d.cid || ''), String(d.uid || '').slice(0, 40)] : [
       Utilities.formatDate(new Date(now), 'Asia/Seoul', 'yyyy-MM-dd HH:mm'), '의견', String(d.text).slice(0, 300), '', String(d.lk || d.phase || ''), '',
-      '', '', '', '', String(d.v || ''), String(d.cid || '')]);
+      '', '', '', '', String(d.v || ''), String(d.cid || ''), String(d.uid || '').slice(0, 40)]);
     // careers the game didn't flag (its check was dodged, e.g. 11-12 '삐릿': all 99 at 15): numbers no real career reaches,
     // same lines as the game (young OVR cap 70+8×(age-14) up to 17, potential over 101). One line per career, never twice
     const P = PropertiesService.getScriptProperties(), cap = g => g <= 17 ? 70 + 8 * (g - 14) : 99;
@@ -239,14 +240,15 @@ function doPost(e) {
       if (!why) return;
       P.setProperty('x' + d.cid, '1');
       xs.push([Utilities.formatDate(new Date(now), 'Asia/Seoul', 'yyyy-MM-dd HH:mm'), '감지 피함', why, d.age || '', String(d.lk || ''), d.ovr1 || '',
-        ST.map(k => (d.stats || {})[k] ?? '-').join('·'), '?→' + (d.pot ?? '?'), '', (d.wins || 0) + '/' + (d.starts || 0) + ' (그 시즌)', String(d.v || ''), String(d.cid || '')]);
+        ST.map(k => (d.stats || {})[k] ?? '-').join('·'), '?→' + (d.pot ?? '?'), '', (d.wins || 0) + '/' + (d.starts || 0) + ' (그 시즌)', String(d.v || ''), String(d.cid || ''), String(d.uid || '').slice(0, 40)]);
     });
     if (xs.length) {
       const ss = SpreadsheetApp.getActive();
       let x = ss.getSheetByName('부정 플레이');
-      if (!x) { x = ss.insertSheet('부정 플레이', 0); x.appendRow(['시간', '종류', '이유·내용', '나이', '무대', 'OVR', '능력치(퀄·레·타·빗·일·멘)', '잠재력(처음→지금)', '월챔', '우승/출전', '버전', 'cid']);
+      if (!x) { x = ss.insertSheet('부정 플레이', 0); x.appendRow(['시간', '종류', '이유·내용', '나이', '무대', 'OVR', '능력치(퀄·레·타·빗·일·멘)', '잠재력(처음→지금)', '월챔', '우승/출전', '버전', 'cid', 'ID']);
         x.setFrozenRows(1); x.setColumnWidth(3, 260); x.setColumnWidth(7, 200); x.getRange('L:L').setNumberFormat('@'); }
-      x.getRange(x.getLastRow() + 1, 1, xs.length, 12).setValues(xs);
+      if (!x.getRange(1, 13).getDisplayValue()) x.getRange(1, 13).setValue('ID').setFontWeight('bold');  // v2.0.4-d1
+      x.getRange(x.getLastRow() + 1, 1, xs.length, 13).setValues(xs);
     }
   } finally { lock.releaseLock(); }
   return out({ ok: a.length });
@@ -257,9 +259,48 @@ function doPost(e) {
 // GET ?key=KEY&dels=1 → {dels: [uid…]} deleted devices (tools/logs.py drops them from play_logs.json)
 // GET ?key=KEY&tab=2026-11&row=120 → rows after row 120 of that tab, then later tabs, up to PAGE.
 // Returns {rows, next:{tab,row}, more}; pass next back to keep reading (tools/logs.py does this).
+// Admin page (v2.0.4-d1, same KEY):
+// GET ?key=KEY&adm=fb&n=300  → {adm:'fb', rows:[[시간,내용,무대,시즌 수,버전,기기,전체 ID, 줄]…]} newest first ('의견' tab)
+// GET ?key=KEY&adm=x&n=300   → {adm:'x', rows:[[시간,종류,이유,나이,무대,OVR,능력치,잠재력,월챔,우승/출전,버전,cid,ID, 줄]…]} newest first
+// GET ?key=KEY&adm=stats     → {adm:'stats', stats: first rows of statRows()} (today on top)
+// GET ?key=KEY&adm=uid&p=abc123 → {adm:'uid', uids:[full IDs starting with p]} (old feedback rows only kept 6 letters)
+// GET ?key=KEY&adm=career&cid=123 → {adm:'career', recs:[records of that career]} (TextFinder in the month tabs, newest tab first)
+function adm(q) {
+  const ss = SpreadsheetApp.getActive(), n = Math.min(+q.n || 300, 2000);
+  const last = (name, w) => { const sh = ss.getSheetByName(name); if (!sh) return [];
+    const L = sh.getLastRow(); if (L < 2) return []; const k = Math.min(n, L - 1);
+    return sh.getRange(L - k + 1, 1, k, w).getDisplayValues().map((r, i) => r.concat(L - k + 1 + i)).reverse(); };
+  const months = ss.getSheets().filter(sh => isTab(sh.getName())).sort((a, b) => a.getName() < b.getName() ? 1 : -1);
+  if (q.adm === 'fb') return { adm: 'fb', rows: last('의견', 7) };
+  if (q.adm === 'x') return { adm: 'x', rows: last('부정 플레이', 13) };
+  if (q.adm === 'stats') return { adm: 'stats', stats: statRows().slice(0, 4) };
+  if (q.adm === 'uid') {
+    const p = String(q.p || '').toLowerCase(); if (!/^[a-z0-9]{6,40}$/.test(p)) return { adm: 'uid', uids: [] };
+    const u = new Set();
+    for (const sh of months) { if (sh.getLastRow() < 2) continue;
+      const f = sh.getRange(2, 2, sh.getLastRow() - 1, 1).createTextFinder(p).matchCase(true);
+      for (let c = f.findNext(), k = 0; c && k < 20; c = f.findNext(), k++) { const v = String(c.getValue()); if (v.startsWith(p)) u.add(v); if (u.size) break; }
+      if (u.size) break; }
+    return { adm: 'uid', uids: [...u] };
+  }
+  if (q.adm === 'career') {
+    const cid = String(q.cid || ''); if (!/^[0-9]{6,20}$/.test(cid)) return { adm: 'career', recs: [] };
+    const recs = [], t0 = Date.now();
+    for (const sh of months) { if (sh.getLastRow() < 2 || Date.now() - t0 > 20000) break;
+      const hits = sh.getRange(2, 5, sh.getLastRow() - 1, 1).createTextFinder('"cid":"' + cid + '"').matchCase(true).findAll();
+      for (const c of hits.slice(0, 200)) { if (Date.now() - t0 > 20000) break;
+        try { const x = JSON.parse(c.getValue()); (Array.isArray(x) ? x : [x]).forEach(d => { if (d && String(d.cid) === cid) recs.push(d); }); } catch (err) {} }
+      if (recs.some(d => d.kind === 'new')) break; }
+    recs.sort((a, b) => (a.t || 0) - (b.t || 0));
+    return { adm: 'career', recs };
+  }
+  return { adm: 'none' };
+}
+
 function doGet(e) {
   const q = e.parameter || {};
   if (q.key !== KEY) return out({ error: 'key' });
+  if (q.adm) return out(adm(q));
   if (q.stats) return out({ stats: statRows() });
   if (q.devs) return out({ devs: devTab().getDataRange().getDisplayValues().slice(1).filter(r => r[0]).map(r => r.slice(0, 3)) });
   if (q.dels) { const P = PropertiesService.getScriptProperties().getProperties(); return out({ dels: Object.keys(P).filter(k => k[0] === 'd').map(k => k.slice(1)) }); }

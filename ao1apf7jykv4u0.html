@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>·</title>
+<style>
+:root{--bg:#0E0F13;--s:#171920;--s2:#22252E;--line:#2C303A;--fg:#ECEEF3;--mu:#8D93A1;--ac:#E10600;--ok:#3DDC84;--warn:#FFB020;--gold:#E8C66A}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif}
+main{max-width:640px;margin:0 auto;padding:12px 12px 90px}
+h1{font-size:18px;margin:6px 0 12px}h2{font-size:16px;margin:18px 0 8px}
+button{font:inherit;color:inherit;border:1px solid var(--line);background:var(--s2);border-radius:10px;padding:8px 12px;cursor:pointer}
+button.p{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}button.ok{border-color:var(--ok);color:var(--ok)}button.bad{border-color:#ff5a5a;color:#ff7a7a}
+button:disabled{opacity:.5}
+input,textarea{font:inherit;color:var(--fg);background:var(--s);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%}
+textarea{min-height:180px;resize:vertical;line-height:1.6}
+.card{background:var(--s);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 10px}
+.card.new{border-color:var(--gold)}.card.dim{opacity:.6}
+.mu{color:var(--mu);font-size:13px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.tx{white-space:pre-wrap;word-break:break-word;margin:6px 0}
+.chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--s2);border:1px solid var(--line);color:var(--mu)}
+.chip.y{color:var(--ok);border-color:var(--ok)}.chip.n{color:var(--warn);border-color:var(--warn)}.chip.r{color:#ff7a7a;border-color:#ff7a7a}
+.id{font-family:ui-monospace,Menlo,monospace;font-size:12px;cursor:pointer;color:#9fc3ff}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(14,15,19,.96);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;border:0;background:none;padding:8px 2px;font-size:13px;color:var(--mu);position:relative}nav button[aria-pressed=true]{color:var(--fg);font-weight:700}
+nav b{position:absolute;top:2px;right:18%;background:var(--ac);color:#fff;font-size:10px;border-radius:99px;padding:0 5px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tiles div{background:var(--s);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center}
+.tiles b{display:block;font-size:28px;line-height:1.1}.tiles span{font-size:12px;color:var(--mu)}
+table{border-collapse:collapse;width:100%;font-size:12px}td,th{padding:4px 5px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}table.lg{table-layout:fixed}table.lg td{white-space:normal;word-break:break-all;vertical-align:top}table.lg td:nth-child(1){width:100px;white-space:nowrap}table.lg td:nth-child(2){width:92px}th{color:var(--mu);font-weight:600}
+.tw{overflow-x:auto}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.sum div{background:var(--s2);border-radius:10px;padding:8px;text-align:center}.sum b{display:block;font-size:18px}.sum span{font-size:11px;color:var(--mu)}
+canvas.hz{width:96px;height:96px;image-rendering:pixelated;border-radius:10px;background:repeating-conic-gradient(#2a2d35 0 25%,#22252e 0 50%) 0 0/12px 12px;flex:none}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--s2);border:1px solid var(--line);padding:10px 16px;border-radius:12px;z-index:9;font-size:14px}
+.err{color:#ff7a7a}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav" hidden></nav>
+<script>
+/* KARTtoWC 관리 페이지(v2.0.4-d1). 링크는 찬우만. 잠금은 서버가 함: Supabase adm_* 함수(tools/admin.sql)와 시트 Apps Script(tools/logsheet.gs, ?adm=)가 비밀번호를 확인한 뒤에만 일함.
+   비밀번호는 이 기기 localStorage(k2wc-adm)에만. 시트 KEY와 Supabase 관리 비밀번호를 같은 값으로 둠. */
+const SB='https://nylfktkmicqqlgkjfvyg.supabase.co/rest/v1/rpc/',SBK='sb_publishable_oIyy0JrrciMA_g_iX70j_A_coEepIDF';
+// 시트 파일: 최신 먼저(v3, 2026-12-10~), 옛 v2. 옛 파일에 새 스크립트를 안 붙였으면 그 파일 것만 빠짐
+const SHEETS=['https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',
+  'https://script.google.com/macros/s/AKfycbyvaW_ZcP86QI4zMVgIvp67PHEpDinuXji1EfBDgQUT11YoB62IAw9qDwIOfyilME89vQ/exec'];
+const HCOL=['#7B1E3A','#E10600','#FF4D1A','#FF8000','#D4AF6A','#FFD000','#E8FF2E','#C8DC00','#39FF6A','#009B3A','#00594F','#27F4D2','#00C8E8','#64C4FF','#0093CC','#005AFF','#1C2A4A','#4B2E6F','#B79CFF','#FF87BC','#F3F3F1','#A7ADB4','#50565E','#1E1F23'];
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},d:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+let fbMark='',KEY=ls.g('k2wc-adm'),tab='home',D={},busy={},err={},open={},draft={uid:'',body:'',ref:''};
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+const rpc=(f,b)=>fetch(SB+f,{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.ok?r.json():r.text().then(t=>Promise.reject(r.status+' '+t.slice(0,120))));
+const adm=(f,b={})=>rpc(f,{p_key:KEY,...b});
+// sheet GET; files that don't know ?adm (old script) answer without 'adm' and are skipped
+const sheet=(q,url)=>fetch(url+'?'+new URLSearchParams({key:KEY,...q})).then(r=>r.json()).then(d=>{if(d.error)return Promise.reject('시트 '+d.error);return d.adm?d:null});
+const sheets=q=>Promise.all(SHEETS.map(u=>sheet(q,u).catch(e=>({fail:String(e)}))));
+const kst=s=>{const d=new Date(s);return isNaN(d)?'':d.toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})};
+const today=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+
+function load(k,f){if(busy[k])return;busy[k]=1;err[k]='';f().then(v=>{D[k]=v}).catch(e=>{err[k]=String(e)}).finally(()=>{busy[k]=0;render()})}
+const L={
+  log:()=>load('log',()=>adm('adm_log_list')),
+  hz:()=>load('hz',()=>adm('adm_hz_reported')),
+  msg:()=>load('msg',()=>adm('adm_msg_list')),
+  xok:()=>load('xok',()=>adm('adm_x_list')),
+  stats:()=>load('stats',()=>sheet({adm:'stats'},SHEETS[0]).then(d=>d?d.stats:Promise.reject('시트 스크립트가 옛 버전'))),
+  fb:()=>load('fb',()=>sheets({adm:'fb',n:400}).then(a=>{const r=[];a.forEach((d,i)=>{if(d&&d.rows)d.rows.forEach(x=>r.push({f:i,t:x[0],text:x[1],lk:x[2],se:x[3],v:x[4],u6:x[5],uid:x[6]||'',row:x[7]}))});
+    if(!a[0]||a[0].fail)err.fbNote=a[0]&&a[0].fail||'최신 시트 파일의 스크립트가 옛 버전이에요';return r.sort((p,q)=>p.t<q.t?1:p.t>q.t?-1:0)})),
+  x:()=>load('x',()=>sheets({adm:'x',n:400}).then(a=>{const r=[];a.forEach((d,i)=>{if(d&&d.rows)d.rows.forEach(x=>r.push({f:i,t:x[0],kind:x[1],why:x[2],age:x[3],lk:x[4],ovr:x[5],st:x[6],pot:x[7],ti:x[8],ws:x[9],v:x[10],cid:x[11],uid:x[12]||'',row:x[13]}))});
+    return r.sort((p,q)=>p.t<q.t?1:p.t>q.t?-1:0)}))};
+const need={home:['log','hz','stats','fb'],fb:['fb'],x:['x','xok'],msg:['msg'],hz:['hz']};
+function go(t){if(t==='fb'&&tab!=='fb')fbMark=fbLast();tab=t;(need[t]||[]).forEach(k=>{if(D[k]===undefined)L[k]()});render();scrollTo(0,0)}
+function refresh(){(need[tab]||[]).forEach(k=>{delete D[k];L[k]()});render()}
+
+// ---------- 의견 ----------
+const fbLast=()=>ls.g('k2wc-adm-fbseen')||'';
+// 의견 탭을 열면 그때까지 온 것은 본 것으로(노란 테두리는 이번에 열 때 새것만)
+function fbSeen(){const r=D.fb;if(tab==='fb'&&r&&r.length&&r[0].t>fbLast())ls.s('k2wc-adm-fbseen',r[0].t)}
+const newFb=()=>(D.fb||[]).filter(x=>x.t>fbLast()).length;
+async function fullId(u6){const a=await sheets({adm:'uid',p:u6});const u=[...new Set(a.flatMap(d=>d&&d.uids||[]))];return u}
+async function reply(i){const x=D.fb[i];let u=x.uid;
+  if(!u){toast('전체 ID 찾는 중…');try{const a=await fullId(x.u6);if(a.length===1)u=a[0];else if(a.length>1){u=prompt('같은 앞 6글자가 '+a.length+'개예요. 맞는 걸 넣어 주세요:\n'+a.join('\n'),a[0])||''}else{toast('못 찾았어요. 직접 넣어 주세요')}}catch(e){toast('찾기 실패: '+e)}}
+  draft={uid:u||x.u6,body:'안녕하십니까, 개발자입니다.\n우선 우리 게임을 즐겁게 플레이해주시고 소중한 의견 보내주셔서 감사합니다.\n\n',ref:x.text};go('msg')}
+function fbView(){const r=D.fb,last=fbMark;fbSeen();
+  if(!r)return busy.fb?'<p class="mu">불러오는 중…</p>':`<p class="err">${esc(err.fb)}</p>`;
+  return (err.fbNote?`<p class="err">${esc(err.fbNote)}</p>`:'')+r.slice(0,300).map((x,i)=>`<div class="card${x.t>last?' new':''}">
+    <div class="row mu"><span>${esc(x.t)}</span><span>${esc(x.lk)} · ${esc(x.se)}시즌 · v${esc(x.v)}</span>${x.f?'<span class="chip">옛 파일</span>':''}<span class="sp"></span>
+    <span class="id" data-full="${esc(x.uid)}">${esc(x.u6)}${x.uid?'…':''}</span></div>
+    <div class="tx">${esc(x.text)}</div><div class="row"><span class="sp"></span><button data-reply="${i}">답장</button></div></div>`).join('')}
+
+// ---------- 부정 플레이 ----------
+const released=cid=>(D.xok||[]).some(y=>y.cid===String(cid));
+async function career(i){const x=D.x[i];if(open[x.cid]){delete open[x.cid];render();return}
+  open[x.cid]={busy:1};render();
+  for(const u of SHEETS){try{const d=await sheet({adm:'career',cid:x.cid},u);if(d&&d.recs&&d.recs.length){open[x.cid]={recs:d.recs};break}}catch(e){open[x.cid]={err:String(e)}}}
+  if(open[x.cid].busy)open[x.cid]={recs:[]};render()}
+function careerView(o){if(o.busy)return'<p class="mu">기록 찾는 중… (시트가 커서 몇 초~20초)</p>';if(o.err)return`<p class="err">${esc(o.err)}</p>`;
+  const R=o.recs;if(!R.length)return'<p class="mu">이 커리어 기록을 시트에서 못 찾았어요.</p>';
+  const S=R.filter(d=>d.kind==='season'),rt=R.find(d=>d.kind==='retire'),fl=R.filter(d=>d.kind==='flag'),uid=(R.find(d=>d.uid)||{}).uid||'';
+  const card=rt?`<div class="sum"><div><b>${rt.titles}</b><span>F1 월챔</span></div><div><b>${rt.wins}</b><span>우승</span></div><div><b>${rt.podiums}</b><span>포디움</span></div>
+    <div><b>${rt.starts}</b><span>출전</span></div><div><b>${rt.peak??'-'}</b><span>최고 OVR</span></div><div><b>${rt.age}</b><span>은퇴 나이</span></div></div>
+    <div class="mu">경로 ${esc((rt.path||'').replace(/>/g,' › '))} · v${esc(rt.v)}</div>`:'<div class="mu">은퇴 전(또는 은퇴 기록 없음)</div>';
+  const fls=fl.map(f=>`<div class="mu">감지: ${esc(f.why)} · ${f.age}세 · OVR ${f.ovr} · 잠재력 ${f.pot0??'?'}→${f.pot} · 시즌 ${f.seasons}</div>`).join('');
+  const rows=S.map(d=>`<tr><td>${d.year??''}</td><td>${d.age}</td><td>${esc(d.lk)}</td><td>${esc(d.team||'')}</td><td>${d.role==='race'?'':esc(d.role||'')}</td><td>${d.pos??''}/${d.field??''}</td><td>${d.wins}/${d.starts}</td><td>${d.ovr0??''}→${d.ovr1??''}</td><td>${d.pot??''}</td><td>${esc(d.v||'')}</td></tr>`).join('');
+  return `${card}${fls}<div class="mu">시즌 ${S.length}개 · ID <span class="id" data-full="${esc(uid)}">${esc(uid.slice(0,6))}…</span></div>
+    <div class="tw"><table><tr><th>년</th><th>나이</th><th>리그</th><th>팀</th><th>역할</th><th>순위</th><th>우승</th><th>OVR</th><th>잠재</th><th>버전</th></tr>${rows}</table></div>`}
+async function xToggle(i){const x=D.x[i],on=!released(x.cid);
+  if(!confirm(on?`커리어 ${x.cid}의 부정 표시를 풀까요?\n그 사람이 다음에 게임을 켜면 랭킹에 올라가요.`:`풀어 준 것을 취소할까요?\n(이미 랭킹에 올라갔으면 그 기록은 남아요)`))return;
+  const uid=x.uid||((open[x.cid]&&open[x.cid].recs||[]).find(d=>d.uid)||{}).uid||'';
+  try{const n=await adm('adm_x_ok',{p_cid:String(x.cid),p_uid:uid,p_on:on});if(n===-9)return toast('비밀번호가 안 맞아요');toast(on?'풀었어요':'취소했어요');delete D.xok;delete D.log;L.xok()}catch(e){toast('실패: '+e)}}
+function xView(){const r=D.x;if(!r)return busy.x?'<p class="mu">불러오는 중…</p>':`<p class="err">${esc(err.x)}</p>`;
+  if(!r.length)return'<p class="mu">없어요.</p>';
+  return r.slice(0,300).map((x,i)=>{const ok=released(x.cid),fb=x.kind==='의견';return`<div class="card">
+    <div class="row mu"><span>${esc(x.t)}</span><span class="chip ${fb?'':'r'}">${esc(x.kind)}</span>${ok?'<span class="chip y">풀어 줌</span>':''}${x.f?'<span class="chip">옛 파일</span>':''}<span class="sp"></span><span class="mu">${esc(x.cid)}</span></div>
+    <div class="tx">${esc(x.why)}</div>
+    ${fb?'':`<div class="mu">${esc(x.age)}세 · ${esc(x.lk)} · OVR ${esc(x.ovr)} · 능력치 ${esc(x.st)} · 잠재력 ${esc(x.pot)} · 월챔 ${esc(x.ti)} · 우승/출전 ${esc(x.ws)} · v${esc(x.v)}</div>`}
+    <div class="row" style="margin-top:8px"><button data-car="${i}">${open[x.cid]?'기록 접기':'기록 보기'}</button><span class="sp"></span>${x.cid?`<button class="${ok?'':'ok'}" data-xok="${i}">${ok?'풀기 취소':'풀어 주기'}</button>`:''}</div>
+    ${open[x.cid]?`<div style="margin-top:10px">${careerView(open[x.cid])}</div>`:''}</div>`}).join('')}
+
+// ---------- 메시지 ----------
+async function send(){const u=$('#mUid').value.trim().toLowerCase(),b=$('#mBody').value.trim();
+  if(!/^[a-z0-9]{8,40}$/.test(u))return toast('전체 ID를 넣어 주세요(8글자 이상)');if(!b)return toast('글을 써 주세요');
+  if(!confirm(`이 ID에게 보낼까요?\n${u}\n\n다음에 게임을 켜면 창이 한 번 떠요.`))return;
+  try{const n=await adm('adm_msg_send',{p_uid:u,p_body:b});if(n===-9)return toast('비밀번호가 안 맞아요');draft={uid:'',body:'',ref:''};toast('보냈어요');delete D.log;L.msg()}catch(e){toast('실패: '+e)}}
+async function msgDel(id){if(!confirm('안 읽은 메시지를 취소할까요?'))return;try{await adm('adm_msg_del',{p_id:id});toast('취소했어요');delete D.log;L.msg()}catch(e){toast('실패: '+e)}}
+function msgView(){const r=D.msg;
+  return `<div class="card"><div class="mu" style="margin-bottom:6px">받는 사람 전체 ID</div><input id="mUid" value="${esc(draft.uid)}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="예: n6m9lzl8mwko2hfu">
+    ${draft.ref?`<div class="mu" style="margin-top:8px">받은 의견: ${esc(draft.ref)}</div>`:''}
+    <div class="mu" style="margin:10px 0 6px">글 (게임에선 '개발자의 메시지' 창, 줄바꿈 그대로)</div><textarea id="mBody">${esc(draft.body)}</textarea>
+    <div class="row" style="margin-top:10px"><span class="sp"></span><button class="p" id="mSend">보내기</button></div></div>
+    <h2>보낸 메시지</h2>${!r?(busy.msg?'<p class="mu">불러오는 중…</p>':`<p class="err">${esc(err.msg)}</p>`):!r.length?'<p class="mu">아직 없어요.</p>':r.map(m=>`<div class="card${m.read_at?' dim':''}">
+    <div class="row mu"><span class="id" data-full="${esc(m.uid)}">${esc(m.uid.slice(0,6))}…</span><span>${kst(m.created_at)}</span><span class="sp"></span>
+    ${m.read_at?`<span class="chip y">읽음 ${kst(m.read_at)}</span>`:`<span class="chip n">안 읽음</span><button data-mdel="${m.id}">취소</button>`}</div><div class="tx">${esc(m.body)}</div></div>`).join('')}`}
+
+// ---------- 갤러리 신고 ----------
+function hzDraw(c,dz){let s=String(dz||'');if(s[0]==='~'){let o='';s.slice(1).replace(/(.)(\d*)/g,(m,ch,n)=>{o+=ch.repeat(n?+n:1);return''});s=o}
+  const n=Math.round(Math.sqrt(s.length))||48,x=c.getContext('2d');c.width=c.height=n;
+  for(let i=0;i<s.length;i++){const k=s.charCodeAt(i)-97;if(k>=0&&k<HCOL.length){x.fillStyle=HCOL[k];x.fillRect(i%n,Math.floor(i/n),1,1)}}}
+async function hzAct(id,f,msg){if(!confirm(msg))return;try{const n=await adm(f,{p_id:id});if(n===-9)return toast('비밀번호가 안 맞아요');toast(n===-1?'올린 기기를 몰라요(옛 헬멧)':'했어요');delete D.log;L.hz()}catch(e){toast('실패: '+e)}}
+function hzView(){const r=D.hz;if(!r)return busy.hz?'<p class="mu">불러오는 중…</p>':`<p class="err">${esc(err.hz)}</p>`;
+  if(!r.length)return'<p class="mu">신고된 헬멧이 없어요.</p>';
+  return r.map(h=>`<div class="card"><div class="row" style="align-items:flex-start"><canvas class="hz" data-dz="${esc(h.dz)}"></canvas>
+    <div class="sp"><b>${esc(h.name||'(이름 없음)')}</b><div class="mu">만든 사람 ${esc(h.author||'-')} · #${h.id}</div><div class="mu">${kst(h.created_at)}</div>
+    <div style="margin-top:4px"><span class="chip r">신고 ${h.reports}</span> ${h.dev?'':'<span class="chip">기기 모름</span>'}</div></div></div>
+    <div class="row" style="margin-top:10px"><button data-hz="adm_hz_keep" data-id="${h.id}">신고 무시</button><span class="sp"></span>
+    <button class="bad" data-hz="adm_hz_ban" data-id="${h.id}">지우기</button>${h.dev?`<button class="bad" data-hz="adm_hz_ban_dev" data-id="${h.id}">기기 막기</button>`:''}</div></div>`).join('')}
+
+// ---------- 홈 ----------
+function homeView(){const st=D.stats,t=today(),row=st&&st.slice(1).find(r=>r[0]===t),hz=D.hz;
+  const tile=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
+  return `<div class="tiles">${tile(row?row[1]:(st?'0':busy.stats?'…':'?'),'오늘 플레이')}${tile(D.fb?newFb():busy.fb?'…':'?','새 의견')}${tile(hz?hz.length:busy.hz?'…':'?','신고된 헬멧')}</div>
+    ${err.stats?`<p class="err">통계: ${esc(err.stats)}</p>`:''}${err.fb?`<p class="err">의견: ${esc(err.fb)}</p>`:''}
+    <h2>작업 기록</h2>${!D.log?(busy.log?'<p class="mu">불러오는 중…</p>':`<p class="err">${esc(err.log)}</p>`):!D.log.length?'<p class="mu">아직 없어요.</p>':
+    `<div class="card"><table class="lg">${D.log.map(l=>`<tr><td class="mu">${kst(l.at)}</td><td>${esc(l.act)}</td><td class="mu">${esc(String(l.target||'').slice(0,16))}${l.note?'<br>'+esc(String(l.note).slice(0,40)):''}</td></tr>`).join('')}</table></div>`}
+    <div class="row" style="margin-top:24px"><span class="sp"></span><button id="out">로그아웃</button></div>`}
+
+const TABS=[['home','홈'],['fb','의견'],['x','부정 플레이'],['msg','메시지'],['hz','갤러리']],TT={home:'관리',fb:'의견',x:'부정 플레이',msg:'메시지 보내기',hz:'헬멧 갤러리 신고'};
+function render(){const a=$('#app'),nav=$('#nav');
+  if(!KEY){nav.hidden=true;a.innerHTML=`<h1>·</h1><div class="card"><input id="pw" type="password" placeholder="비밀번호" autocomplete="current-password"><div class="row" style="margin-top:10px"><span class="sp"></span><button class="p" id="login">들어가기</button></div></div>`;return}
+  nav.hidden=false;const nf=D.fb?newFb():0,nh=D.hz?D.hz.length:0;
+  nav.innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${l}${k==='fb'&&nf?`<b>${nf}</b>`:''}${k==='hz'&&nh?`<b>${nh}</b>`:''}</button>`).join('');
+  const keep=tab==='msg'&&$('#mBody')?{uid:$('#mUid').value,body:$('#mBody').value}:null;if(keep)Object.assign(draft,keep);
+  a.innerHTML=`<div class="row"><h1>${TT[tab]}</h1><span class="sp"></span><button id="re">새로고침</button></div>`+({home:homeView,fb:fbView,x:xView,msg:msgView,hz:hzView}[tab])();
+  a.querySelectorAll('canvas.hz').forEach(c=>hzDraw(c,c.dataset.dz))}
+document.addEventListener('click',async e=>{const t=e.target.closest('button,.id');if(!t)return;const d=t.dataset;
+  if(t.id==='login'){const k=$('#pw').value;t.disabled=true;try{if(await rpc('adm_login',{p_key:k})){KEY=k;ls.s('k2wc-adm',k);go('home')}else toast('비밀번호가 안 맞아요(한 시간에 20번 틀리면 잠겨요)')}catch(e){toast('실패: '+e)}t.disabled=false;return}
+  if(t.id==='out'){if(confirm('이 기기에서 로그아웃할까요?')){KEY=null;ls.d('k2wc-adm');D={};render()}return}
+  if(t.id==='re')return refresh();
+  if(t.id==='mSend')return send();
+  if(d.tab)return go(d.tab);
+  if(d.reply)return reply(+d.reply);
+  if(d.car)return career(+d.car);
+  if(d.xok)return xToggle(+d.xok);
+  if(d.mdel)return msgDel(+d.mdel);
+  if(d.hz)return hzAct(+d.id,d.hz,{adm_hz_keep:'신고를 무시하고 그대로 둘까요?',adm_hz_ban:'이 헬멧을 지우고 같은 그림을 금지할까요?',adm_hz_ban_dev:'이 헬멧을 올린 기기를 막고, 그 기기 헬멧을 전부 지울까요?'}[d.hz]);
+  if(t.classList.contains('id')&&d.full){if(t.textContent===d.full)return;t.textContent=d.full;try{navigator.clipboard.writeText(d.full);toast('전체 ID 복사했어요')}catch(e){}}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pw')$('#login').click()});
+if(KEY)go('home');else render();
+</script>
+</body>
+</html>
