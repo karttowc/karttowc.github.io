@@ -735,6 +735,7 @@ html,body{margin:0}
 .hp{background:#3A1E22;color:#FF8A94}.hw{background:#1B2E4D;color:#8CB8FF}
 .sim.fin{border:1px solid rgba(242,193,78,.35);background:linear-gradient(180deg,#2A2414,var(--surface) 70%)}
 
+.msgbox .card{max-height:85vh}.msgbox .ltr{white-space:pre-line;word-break:keep-all;text-align:left;line-height:1.65;font-size:14px;overflow-y:auto;max-height:62vh}
 .tampbox{position:fixed;inset:0;z-index:98;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.65)}.tampbox .card{width:100%;max-width:360px;margin:0;display:flex;flex-direction:column;gap:14px}.tampbox .card>p{margin:0!important}
 .cer{position:fixed;inset:0;z-index:97;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none;background:#07080D}
 .cer .cbar{position:absolute;z-index:5;top:calc(12px + env(safe-area-inset-top,0px));left:12px;right:12px;display:flex;gap:4px;z-index:3}
@@ -2427,9 +2428,11 @@ const TIER_LBL={top:'상위팀',mid:'중위팀',bottom:'하위팀'};
 const STATS=B.driver.stats, LBL=B.driver.stat_labels;
 /* v1.6.0-d1: 처음 켜질 때의 Math.random. 콘솔에서 바꿔치면 그 커리어를 랭킹에서 뺌(p.x=2) */
 const RND0=Math.random,rngBad=()=>Math.random!==RND0;
+// v2.0.4-d1: careers put back from the admin page (Supabase x_ok), fetched by xOkSync
+const KEYXOK='k2wc-xok';
 // careers 찬우 checked by hand and put back (cid from the sheet's '부정 플레이' tab): never flagged, sent to the ranking again
 const X_OK=[];
-function xOk(cid){return X_OK.includes(String(cid))}
+function xOk(cid){if(X_OK.includes(String(cid)))return true;try{const a=JSON.parse(localStorage.getItem(KEYXOK)||'[]');return Array.isArray(a)&&a.includes(String(cid))}catch(e){return false}}
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const ri=(a,b)=>Math.floor(rnd(a,b+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -6577,7 +6580,7 @@ const NOTES=[
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
 // v3 sheet file from 2026-12-10 (the v2 file hit Google's size limit on 12-09 17:10 KST and stopped taking rows; tools/logs.py still reads it)
-const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.3',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.4',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
@@ -6731,6 +6734,23 @@ function rkLoad(t){if(rkBusy[t]||!rkNet())return;rkBusy[t]=true;rkErr[t]=false;c
     .catch(()=>{rkErr[t]=true}).finally(()=>{rkBusy[t]=false;if(hofOpen)render()})}
 function rkOpen(){hofOpen=true;rkTab='week';rkLg='f1';rkEra='b';rkPush();if(rkNeed('week'))rkLoad('week')}
 setTimeout(rkPush,2000);
+/* v2.0.4-d1 관리 페이지에서 '풀어 준' 커리어(x_ok): 표시된 내 커리어만 물어보고, 풀렸으면 표시를 지우고 랭킹에 다시 올림 */
+const SB_RPC=SB_URL.replace(/ranking$/,'rpc/'),sbRpc=(f,b)=>fetch(SB_RPC+f,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.ok?r.json():Promise.reject(r.status));
+function xOkSync(){if(!rkNet())return;const c=[...new Set([...hofLoad().filter(h=>h.x).map(h=>String(h.cid)),...(S&&S.p&&S.p.x&&S.cid?[String(S.cid)]:[])])].filter(x=>!xOk(x));
+  if(!c.length)return;sbRpc('x_ok_check',{p_cids:c.slice(0,50)}).then(d=>{if(!Array.isArray(d)||!d.length)return;lsW(KEYXOK,[...new Set([...lsJ(KEYXOK,[]),...d.map(String)])]);
+    if(S&&S.p&&S.p.x&&xOk(S.cid))save();rkPush()}).catch(()=>{})}
+setTimeout(xOkSync,1200);
+/* v2.0.4-d1 개발자 메시지: 관리 페이지에서 이 기기 기록 ID로 보낸 글(dev_msg)을 한 번 띄우고(제목은 찬우가 고름, 비면 '메시지', d2), '확인'을 누르면 읽음. 기록 ID가 없는 기기(기록 끔·처음)는 안 물어봄 */
+function msgChk(){const u=lsGet('k2wc-uid');if(!rkNet()||!u)return;
+  sbRpc('msg_get',{p_uid:u}).then(d=>{if(Array.isArray(d)&&d.length)msgShow(u,d)}).catch(()=>{})}
+function msgShow(u,d){if(document.getElementById('msgBox'))return;
+  if(document.querySelector('.celeb,.cer,.cx,.dec,.lights,.tampbox,#ex,#peek')){setTimeout(()=>msgShow(u,d),4000);return}
+  const m=d[0],b=document.createElement('div');b.id='msgBox';b.className='tampbox msgbox';
+  b.innerHTML='<section class="card"><b style="font-size:17px"></b><div class="ltr"></div><button class="btn" type="button">확인</button></section>';
+  b.querySelector('b').textContent=m.title||'메시지';b.querySelector('.ltr').textContent=m.body;
+  b.querySelector('button').onclick=()=>{b.remove();sbRpc('msg_read',{p_uid:u,p_id:m.id}).catch(()=>{});if(d.length>1)setTimeout(()=>msgShow(u,d.slice(1)),300)};
+  document.body.appendChild(b)}
+setTimeout(msgChk,1800);
 function px(map,pal,w){const rows=map.trim().split('\n').map(r=>r.trim()),H=rows.length,W=rows[0].length;let s='';
   rows.forEach((r,y)=>[...r].forEach((c,x)=>{if(pal[c])s+=`<rect x="${x}" y="${y}" width="1.05" height="1.05" fill="${pal[c]}"/>`}));
   return`<svg viewBox="0 0 ${W} ${H}" width="${w}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">${s}</svg>`}
