@@ -49,7 +49,7 @@ const SHEETS=['https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl
 const HCOL=['#7B1E3A','#E10600','#FF4D1A','#FF8000','#D4AF6A','#FFD000','#E8FF2E','#C8DC00','#39FF6A','#009B3A','#00594F','#27F4D2','#00C8E8','#64C4FF','#0093CC','#005AFF','#1C2A4A','#4B2E6F','#B79CFF','#FF87BC','#F3F3F1','#A7ADB4','#50565E','#1E1F23'];
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},d:k=>{try{localStorage.removeItem(k)}catch(e){}}};
-let fbMark='',KEY=ls.g('k2wc-adm'),tab='home',D={},busy={},err={},open={},draft={uid:'',body:'',ref:''};
+let fbMark='',KEY=ls.g('k2wc-adm'),tab='home',D={},busy={},err={},open={},draft={uid:'',title:'',body:'',ref:''};
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
 const rpc=(f,b)=>fetch(SB+f,{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.ok?r.json():r.text().then(t=>Promise.reject(r.status+' '+t.slice(0,120))));
 const adm=(f,b={})=>rpc(f,{p_key:KEY,...b});
@@ -82,7 +82,7 @@ const newFb=()=>(D.fb||[]).filter(x=>x.t>fbLast()).length;
 async function fullId(u6){const a=await sheets({adm:'uid',p:u6});const u=[...new Set(a.flatMap(d=>d&&d.uids||[]))];return u}
 async function reply(i){const x=D.fb[i];let u=x.uid;
   if(!u){toast('전체 ID 찾는 중…');try{const a=await fullId(x.u6);if(a.length===1)u=a[0];else if(a.length>1){u=prompt('같은 앞 6글자가 '+a.length+'개예요. 맞는 걸 넣어 주세요:\n'+a.join('\n'),a[0])||''}else{toast('못 찾았어요. 직접 넣어 주세요')}}catch(e){toast('찾기 실패: '+e)}}
-  draft={uid:u||x.u6,body:'안녕하십니까, 개발자입니다.\n우선 우리 게임을 즐겁게 플레이해주시고 소중한 의견 보내주셔서 감사합니다.\n\n',ref:x.text};go('msg')}
+  draft={uid:u||x.u6,title:'',body:'안녕하십니까, 개발자입니다.\n우선 우리 게임을 즐겁게 플레이해주시고 소중한 의견 보내주셔서 감사합니다.\n\n',ref:x.text};go('msg')}
 function fbView(){const r=D.fb,last=fbMark;fbSeen();
   if(!r)return busy.fb?'<p class="mu">불러오는 중…</p>':`<p class="err">${esc(err.fb)}</p>`;
   return (err.fbNote?`<p class="err">${esc(err.fbNote)}</p>`:'')+r.slice(0,300).map((x,i)=>`<div class="card${x.t>last?' new':''}">
@@ -120,19 +120,20 @@ function xView(){const r=D.x;if(!r)return busy.x?'<p class="mu">불러오는 중
     ${open[x.cid]?`<div style="margin-top:10px">${careerView(open[x.cid])}</div>`:''}</div>`}).join('')}
 
 // ---------- 메시지 ----------
-async function send(){const u=$('#mUid').value.trim().toLowerCase(),b=$('#mBody').value.trim();
+async function send(){const u=$('#mUid').value.trim().toLowerCase(),ti=$('#mTitle').value.trim().slice(0,40),b=$('#mBody').value.trim();
   if(!/^[a-z0-9]{8,40}$/.test(u))return toast('전체 ID를 넣어 주세요(8글자 이상)');if(!b)return toast('글을 써 주세요');
-  if(!confirm(`이 ID에게 보낼까요?\n${u}\n\n다음에 게임을 켜면 창이 한 번 떠요.`))return;
-  try{const n=await adm('adm_msg_send',{p_uid:u,p_body:b});if(n===-9)return toast('비밀번호가 안 맞아요');draft={uid:'',body:'',ref:''};toast('보냈어요');delete D.log;L.msg()}catch(e){toast('실패: '+e)}}
+  if(!confirm(`이 ID에게 보낼까요?\n${u}\n제목: ${ti||'메시지'}\n\n다음에 게임을 켜면 창이 한 번 떠요.`))return;
+  try{const n=await adm('adm_msg_send',{p_uid:u,p_title:ti,p_body:b});if(n===-9)return toast('비밀번호가 안 맞아요');draft={uid:'',title:'',body:'',ref:''};toast('보냈어요');delete D.log;L.msg()}catch(e){toast('실패: '+e)}}
 async function msgDel(id){if(!confirm('안 읽은 메시지를 취소할까요?'))return;try{await adm('adm_msg_del',{p_id:id});toast('취소했어요');delete D.log;L.msg()}catch(e){toast('실패: '+e)}}
 function msgView(){const r=D.msg;
   return `<div class="card"><div class="mu" style="margin-bottom:6px">받는 사람 전체 ID</div><input id="mUid" value="${esc(draft.uid)}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="예: n6m9lzl8mwko2hfu">
     ${draft.ref?`<div class="mu" style="margin-top:8px">받은 의견: ${esc(draft.ref)}</div>`:''}
-    <div class="mu" style="margin:10px 0 6px">글 (게임에선 '개발자의 메시지' 창, 줄바꿈 그대로)</div><textarea id="mBody">${esc(draft.body)}</textarea>
+    <div class="mu" style="margin:10px 0 6px">제목 (비우면 '메시지', 40자까지)</div><input id="mTitle" value="${esc(draft.title)}" maxlength="40" placeholder="메시지">
+    <div class="mu" style="margin:10px 0 6px">글 (줄바꿈 그대로)</div><textarea id="mBody">${esc(draft.body)}</textarea>
     <div class="row" style="margin-top:10px"><span class="sp"></span><button class="p" id="mSend">보내기</button></div></div>
     <h2>보낸 메시지</h2>${!r?(busy.msg?'<p class="mu">불러오는 중…</p>':`<p class="err">${esc(err.msg)}</p>`):!r.length?'<p class="mu">아직 없어요.</p>':r.map(m=>`<div class="card${m.read_at?' dim':''}">
     <div class="row mu"><span class="id" data-full="${esc(m.uid)}">${esc(m.uid.slice(0,6))}…</span><span>${kst(m.created_at)}</span><span class="sp"></span>
-    ${m.read_at?`<span class="chip y">읽음 ${kst(m.read_at)}</span>`:`<span class="chip n">안 읽음</span><button data-mdel="${m.id}">취소</button>`}</div><div class="tx">${esc(m.body)}</div></div>`).join('')}`}
+    ${m.read_at?`<span class="chip y">읽음 ${kst(m.read_at)}</span>`:`<span class="chip n">안 읽음</span><button data-mdel="${m.id}">취소</button>`}</div><div class="tx"><b>${esc(m.title||'메시지')}</b>\n${esc(m.body)}</div></div>`).join('')}`}
 
 // ---------- 갤러리 신고 ----------
 function hzDraw(c,dz){let s=String(dz||'');if(s[0]==='~'){let o='';s.slice(1).replace(/(.)(\d*)/g,(m,ch,n)=>{o+=ch.repeat(n?+n:1);return''});s=o}
@@ -161,7 +162,7 @@ function render(){const a=$('#app'),nav=$('#nav');
   if(!KEY){nav.hidden=true;a.innerHTML=`<h1>·</h1><div class="card"><input id="pw" type="password" placeholder="비밀번호" autocomplete="current-password"><div class="row" style="margin-top:10px"><span class="sp"></span><button class="p" id="login">들어가기</button></div></div>`;return}
   nav.hidden=false;const nf=D.fb?newFb():0,nh=D.hz?D.hz.length:0;
   nav.innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${l}${k==='fb'&&nf?`<b>${nf}</b>`:''}${k==='hz'&&nh?`<b>${nh}</b>`:''}</button>`).join('');
-  const keep=tab==='msg'&&$('#mBody')?{uid:$('#mUid').value,body:$('#mBody').value}:null;if(keep)Object.assign(draft,keep);
+  const keep=tab==='msg'&&$('#mBody')?{uid:$('#mUid').value,title:$('#mTitle').value,body:$('#mBody').value}:null;if(keep)Object.assign(draft,keep);
   a.innerHTML=`<div class="row"><h1>${TT[tab]}</h1><span class="sp"></span><button id="re">새로고침</button></div>`+({home:homeView,fb:fbView,x:xView,msg:msgView,hz:hzView}[tab])();
   a.querySelectorAll('canvas.hz').forEach(c=>hzDraw(c,c.dataset.dz))}
 document.addEventListener('click',async e=>{const t=e.target.closest('button,.id');if(!t)return;const d=t.dataset;

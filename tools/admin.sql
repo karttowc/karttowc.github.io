@@ -1,4 +1,4 @@
--- KARTtoWC 관리 페이지용 서버 (v2.0.4-d1). 찬우가 Supabase SQL Editor에 통째로 붙여 넣고 Run.
+-- KARTtoWC 관리 페이지용 서버 (v2.0.4-d1, d2 메시지 제목). 찬우가 Supabase SQL Editor에 통째로 붙여 넣고 Run.
 -- 다시 돌려도 됨(있는 건 건너뜀). 단, 맨 아래 '비밀번호 정하기' 줄을 고치지 않고 돌리면 로그인이 안 됨(일부러).
 -- 비밀번호는 시트 Apps Script의 KEY와 같게 정할 것: 관리 페이지가 한 비밀번호로 둘 다 씀.
 -- 이 파일은 공개 저장소에 있으니 비밀번호를 고친 채로 저장·커밋하지 말 것(SQL Editor에서만 고쳐서 Run).
@@ -65,10 +65,13 @@ revoke all on public.dev_msg from anon, authenticated;
 create index if not exists dev_msg_uid on public.dev_msg (uid) where read_at is null;
 
 -- 게임: 내 ID로 온 안 읽은 메시지(무작위 ID를 아는 기기만 받음)
+-- v2.0.4-d2: 제목 칸(비우면 게임에서 '메시지'). 반환 칸이 바뀌어서 지우고 다시 만듦
+alter table public.dev_msg add column if not exists title text check (title is null or length(title) <= 40);
+drop function if exists public.msg_get(text);
 create or replace function public.msg_get(p_uid text)
-returns table (id bigint, body text, created_at timestamptz)
+returns table (id bigint, title text, body text, created_at timestamptz)
 language sql security definer set search_path = public as $$
-  select m.id, m.body, m.created_at from dev_msg m where m.uid = p_uid and m.read_at is null order by m.id limit 5;
+  select m.id, m.title, m.body, m.created_at from dev_msg m where m.uid = p_uid and m.read_at is null order by m.id limit 5;
 $$;
 grant execute on function public.msg_get(text) to anon;
 
@@ -83,23 +86,25 @@ begin
 end $$;
 grant execute on function public.msg_read(text, bigint) to anon;
 
-create or replace function public.adm_msg_send(p_key text, p_uid text, p_body text)
+drop function if exists public.adm_msg_send(text, text, text);
+create or replace function public.adm_msg_send(p_key text, p_uid text, p_title text, p_body text)
 returns bigint language plpgsql security definer set search_path = public as $$
 declare i bigint;
 begin
   if not adm_ok(p_key) then return -9; end if;  -- 틀린 비밀번호: 에러 대신 빈 값(에러면 틀린 횟수 기록도 롤백됨)
-  insert into dev_msg (uid, body) values (lower(trim(p_uid)), p_body) returning id into i;
-  insert into adm_log (act, target, note) values ('메시지 보냄', lower(trim(p_uid)), left(p_body, 60));
+  insert into dev_msg (uid, title, body) values (lower(trim(p_uid)), nullif(trim(p_title), ''), p_body) returning id into i;
+  insert into adm_log (act, target, note) values ('메시지 보냄', lower(trim(p_uid)), left(coalesce(nullif(trim(p_title), '') || ' · ', '') || p_body, 60));
   return i;
 end $$;
-grant execute on function public.adm_msg_send(text, text, text) to anon;
+grant execute on function public.adm_msg_send(text, text, text, text) to anon;
 
+drop function if exists public.adm_msg_list(text);
 create or replace function public.adm_msg_list(p_key text)
-returns table (id bigint, uid text, body text, created_at timestamptz, read_at timestamptz)
+returns table (id bigint, uid text, title text, body text, created_at timestamptz, read_at timestamptz)
 language plpgsql security definer set search_path = public as $$
 begin
   if not adm_ok(p_key) then return; end if;  -- 틀린 비밀번호: 에러 대신 빈 값(에러면 틀린 횟수 기록도 롤백됨)
-  return query select m.id, m.uid, m.body, m.created_at, m.read_at from dev_msg m order by m.id desc limit 200;
+  return query select m.id, m.uid, m.title, m.body, m.created_at, m.read_at from dev_msg m order by m.id desc limit 200;
 end $$;
 grant execute on function public.adm_msg_list(text) to anon;
 
