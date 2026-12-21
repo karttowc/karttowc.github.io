@@ -5087,7 +5087,7 @@ const NOTES=[
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
 // v3 sheet file from 2026-12-10 (the v2 file hit Google's size limit on 12-09 17:10 KST and stopped taking rows; tools/logs.py still reads it)
-const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.6-d1',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.6-d2',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
@@ -5144,7 +5144,7 @@ setTimeout(logFlush,3000);
 // ranking season: only records since the v1.0.0 launch count (older ones were set under an easier balance; kept on the server)
 const RK_FROM='2026-11-02T07:31:00Z';
 const SB_URL='https://nylfktkmicqqlgkjfvyg.supabase.co/rest/v1/ranking',SB_KEY='sb_publishable_oIyy0JrrciMA_g_iX70j_A_coEepIDF',RK_VER='0.21.0';
-let rkDel=null,rkInfo=false,rkTab='week',rkLg='f1',rkEra='b',rkD={},rkErr={},rkBusy={};
+let rkDel=null,rkInfo=false,rkTab='week',rkLg='f1',rkEra='h',rkD={},rkErr={},rkBusy={};
 // league rankings: WEC / IndyCar = champion count -> big race wins -> peak OVR (from the trophy list, so old records count too)
 // ETC(기타) = SF·FE·DTM champions added up -> peak OVR, each league's trophy shown on the right
 const RK_LG={WEC:{c:'WEC 하이퍼카 챔피언',r:'르망 24시 우승',rn:'르망',cn:'WEC 챔피언',tro:'WEC',lbl:'WEC'},INDY:{c:'인디카 챔피언',r:'인디 500 우승',rn:'인디 500',cn:'인디카 챔피언',tro:'INDY',lbl:'인디카'},
@@ -5239,7 +5239,7 @@ function rkLoad(t){if(rkBusy[t]||!rkNet())return;rkBusy[t]=true;rkErr[t]=false;c
     .then(r=>r.ok?r.json():Promise.reject(r.status))
     .then(d=>{rkD[t]={from,L:d.filter(r=>!badName(r.name)).map(r=>({cid:r.cid,name:r.name,num:r.num,nat:r.nat,helmet:rkDz(r.helmet),start:r.start_year,end:r.end_year,age:r.age,titles:r.titles,wins:r.wins,podiums:r.podiums,starts:r.starts,peak:r.peak,top:r.top,tro:r.tro,jr:r.jr,trs:r.trophies||[],at:Date.parse(r.created_at)||0}))};if(g)rkD[t].L=rkLgSort(rkD[t].L,lg)})
     .catch(()=>{rkErr[t]=true}).finally(()=>{rkBusy[t]=false;if(hofOpen)render()})}
-function rkOpen(){hofOpen=true;rkTab='week';rkLg='f1';rkEra='b';rkPush();if(rkNeed('week'))rkLoad('week')}
+function rkOpen(){hofOpen=true;rkTab='week';rkLg='f1';rkEra='h';rkPush();if(rkNeed(rkKey()))rkLoad(rkKey())}
 setTimeout(rkPush,2000);
 /* v2.0.4-d1 관리 페이지에서 '풀어 준' 커리어(x_ok): 표시된 내 커리어만 물어보고, 풀렸으면 표시를 지우고 랭킹에 다시 올림 */
 const SB_RPC=SB_URL.replace(/ranking$/,'rpc/'),sbRpc=(f,b)=>fetch(SB_RPC+f,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.ok?r.json():Promise.reject(r.status));
@@ -5333,7 +5333,7 @@ function hofSheet(H){H=H.filter(h=>rkHist(h)===(rkEra==='h'));
   return`<div class="sheet" id="hofBg"><section class="card hof" style="max-height:85vh;overflow:auto"><div class="rkhd"><h3 class="h2">랭킹</h3><button type="button" class="ibtn" id="rkInfo" aria-label="순위 정하는 법" aria-expanded="${rkInfo}">${ISVG}</button>${rkInfo?`<div class="rkhow" role="tooltip"><b>순위 정하는 법</b><ol>${g?`<li>${g.cn} 횟수</li>${g.rn?`<li>${g.rn} 우승 수</li>`:''}<li>최고 OVR</li>`:`<li>F1 월드 챔피언 횟수</li><li>F1 우승 수</li><li>다른 무대 트로피(르망·인디 500 등)</li><li>포디움 수</li><li>주니어 챔피언 수</li><li>최고 OVR</li>`}</ol><span>앞 기준이 같을 때만 다음 기준으로 비교해요.</span></div>`:''}</div>
     <div class="segs"><button type="button" data-rk="week" aria-pressed="${wk}">이번 주</button><button type="button" data-rk="all" aria-pressed="${rkTab==='all'}">전체</button><button type="button" data-rk="mine" aria-pressed="${!all}">내 기록</button></div>
     <div class="segs lgsegs rklgs">${[...LGS.filter(([x])=>x==='f1'||RK_LG[x]),['ETC','','기타']].map(([x,lo,n,o])=>`<button type="button" data-rklg="${x}" aria-pressed="${rkLg===x}" aria-label="${x==='ETC'?'기타 리그':n}">${rkLgBtn([x,lo,n,o])}</button>`).join('')}</div>
-    <div class="rkopt"><span class="muted">${wk&&rkNet()?'매주 월요일 0시(한국 시간)에 새로 시작해요.':''}</span><div class="segs ersegs"><button type="button" data-rkera="b" aria-pressed="${rkEra==='b'}">일반</button><button type="button" data-rkera="h" aria-pressed="${rkEra==='h'}" aria-label="역사 모드(${RK_SPLIT-1}년 이전 시작)">역사</button></div></div>${!all&&H.some(h=>arc.has(h.cid))?`<p class="muted" style="margin:0 0 8px;font-size:13px">내 커리어를 누르면 커리어 결산을 다시 볼 수 있어요.</p>`:''}${body}
+    <div class="rkopt"><span class="muted">${wk&&rkNet()?'매주 월요일 0시(한국 시간)에 새로 시작해요.':''}</span><div class="segs ersegs"><button type="button" data-rkera="h" aria-pressed="${rkEra==='h'}" aria-label="역사 모드(${RK_SPLIT-1}년 이전 시작)">역사</button><button type="button" data-rkera="b" aria-pressed="${rkEra==='b'}">일반</button></div></div>${!all&&H.some(h=>arc.has(h.cid))?`<p class="muted" style="margin:0 0 8px;font-size:13px">내 커리어를 누르면 커리어 결산을 다시 볼 수 있어요.</p>`:''}${body}
     <div class="stick"><button class="btn" type="button" id="hofClose">닫기</button></div></section></div>`}
 let lightsT=[];
 function lightsGo(cb){
