@@ -255,7 +255,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .hof .rkzm{position:absolute;right:-3px;bottom:-3px;width:16px;height:16px;border-radius:50%;background:rgba(14,16,22,.85);display:grid;place-items:center;pointer-events:none}
 .hof .rkzm svg{width:10px;height:10px;fill:none;stroke:rgba(255,255,255,.75);stroke-width:2.2;stroke-linecap:round}.hof .rkhz:active{opacity:.7}
 .rkhzv{z-index:40;cursor:pointer}.rkhzbox{display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 26px;border-radius:20px;background:var(--surface-2);max-width:92vw}
-.rkhzbox img{width:min(260px,70vw);height:auto;image-rendering:pixelated;filter:drop-shadow(0 10px 22px rgba(0,0,0,.6))}.rkhzbox b{font-size:18px;margin-top:6px}.rkhzx{font-size:12px;margin-top:4px}
+.rkhzbox img{width:min(260px,70vw);height:auto;image-rendering:pixelated;filter:drop-shadow(0 10px 22px rgba(0,0,0,.6))}.rkhzbox b{font-size:18px;margin-top:6px}.rkhzx{font-size:12px;margin-top:4px}.rkhzo{font-size:14px;color:var(--muted);text-align:center}.rkhzbox .rkhzo b{font-size:14px;color:var(--fg);margin:0}.hof .rkzm.gal{bottom:auto;top:-3px;background:var(--accent)}.hof .rkzm.gal svg{stroke:none;fill:#fff}
 .hzbg{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:12px}
 .hzbox{width:100%;max-width:440px;max-height:94vh;max-height:94dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border-radius:22px;padding:14px 14px 16px;box-shadow:0 18px 50px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:10px}
 .hzbox>*{flex-shrink:0}.hzbox .lbl{margin:2px 0 0}.hzhead{display:flex;align-items:center;justify-content:space-between}.hzhead .h3{margin:0}
@@ -292,7 +292,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .hzglk[aria-pressed="true"],.hzgitem button.hzglk[aria-pressed="true"]{color:var(--bad)}.hzglk[aria-pressed="true"] svg{fill:currentColor}.hzglk.pop svg{animation:hzpop .22s ease-out}@keyframes hzpop{50%{transform:scale(1.35)}}
 .hzgst.big{gap:14px}.hzgst.big .hzgic{font-size:14px}.hzgst.big svg{width:17px;height:17px}.hzgst.big .hzglk{padding:7px 14px;background:var(--surface-2)}
 .hzgtabs button{display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:14px}.hzgtabs svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.hzgdv{gap:10px}.hzgdv .hzgbig{width:150px}.hzgdn{display:flex;flex-direction:column;align-items:center;gap:2px}.hzgdn b{font-size:18px}.hzgdn span{font-size:14px}
+.hzgdv{gap:10px}.hzgdv .hzgbig{width:150px}#hzgDv,.hzgdv{touch-action:pan-y}.hzgpv{display:flex;align-items:center;justify-content:space-between}.hzgpv .hzgbig{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.hzgar{width:44px;height:64px;font-size:30px;line-height:1;background:none;border:0;color:var(--fg);padding:0}.hzgar:disabled{opacity:.2}.hzgin{animation:hzgin .18s ease-out}@keyframes hzgin{from{transform:translateX(var(--hzdx));opacity:0}}@media (prefers-reduced-motion:reduce){.hzgin{animation:none}}.hzgdv .hzgdn{min-height:46px}.hzgdn{display:flex;flex-direction:column;align-items:center;gap:2px}.hzgdn b{font-size:18px}.hzgdn span{font-size:14px}
 .hzglinks{display:flex;justify-content:center;gap:18px}.hzglinks .hzglink{border:0;background:none;color:var(--muted);font-size:13px;padding:4px 2px;cursor:pointer}.hzglinks .hzglink.warn{color:var(--bad);font-weight:600}
 .hzfoot{display:flex;flex-direction:column;gap:8px;margin-top:4px}.hzoff{padding:12px;font-size:15px}
 .htabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:var(--surface-2);border-radius:12px}
@@ -1035,8 +1035,9 @@ const hSerNm=(k,y=S&&S.year)=>hOld(y)&&(hEra(H_SER[k],y)||[])[1]||null;
 const SL=(id,y=S&&S.year)=>{const o=hOld(y);return id==='F2'?(o&&y<2017?'GP2':'F2'):id==='F3'?(o&&y<2019?'GP3':'F3'):id==='F4'?(o&&y<2014?'입문 포뮬러':'F4'):id==='FRECA'?(o&&y<2019?'르노 유로컵':'FRECA'):id};
 // 리그 로고: 그해 이름이 따로 있으면(F4라는 이름이 아니면) 로고 없음
 // 옛 로고(v2.0.2-d4, series_logos의 *_O): F1 1994~2017 마크, GP2 ~2016, GP3 ~2018, 포뮬러 르노 2.0 유로컵 ~2018
-const H_SLG={F1:2018,F2:2017,F3:2019,FRECA:2019};
-const eraLg=(k,y=S&&S.year)=>k&&H_SLG[k]&&hOld(y)&&y<H_SLG[k]&&(SLOGO0||SLOGO)[k+'_O']||null;
+// v2.0.7-d3: [이 해 전까지, 로고 키] 순서대로. 아주라·아바스, 포뮬러 포드·MSA 포뮬러, ADAC 포뮬러 마스터스, 유러피언 F3 오픈, 전일본 F3, 인디 라이츠
+const H_SLG={F1:[[2018,'F1_O']],F2:[[2017,'F2_O']],F3:[[2019,'F3_O']],FRECA:[[2019,'FRECA_O']],F4:[[2010,'F4_O'],[2014,'F4_O2']],F4UK:[[2015,'F4UK_O'],[2016,'F4UK_O2']],F4DE:[[2015,'F4DE_O']],EFO:[[2014,'EFO_O']],SFL:[[2020,'SFL_O']],NXT:[[2023,'NXT_O']]};
+const eraLg=(k,y=S&&S.year)=>{const e=k&&H_SLG[k]&&hOld(y)&&H_SLG[k].find(x=>y<x[0]);return e&&(SLOGO0||SLOGO)[e[1]]||null};
 const lgNoLogo=(k,y=S&&S.year)=>{if(eraLg(k,y))return false;const n=hSerNm(k,y);return !!n&&!/F4/.test(n)};
 const slg=(lg,s,y)=>{const e=lg?eraLg(lg,y):eraLg(s,y);if(e)return e;return lg&&lgNoLogo(lg,y)||!lg&&s&&lgNoLogo(s,y)?null:(SLOGO0||SLOGO)[lg]||(SLOGO0||SLOGO)[s]||null};
 // y년 리그·단계 이름 (제안은 다음 시즌 이름으로)
@@ -2199,7 +2200,7 @@ function won(v){if(v>=1)return(v>=10?Math.round(v):Math.round(v*10)/10)+'억 원
 const fameTier=()=>S.p.rep>=85?'슈퍼스타':S.p.rep>=70?'주목받는 드라이버':S.p.rep>=50?'이름이 알려짐':S.p.rep>=30?'무명에 가까움':'무명';
 const repAdj=()=>(S.p.rep-50)/50*B.career.seat_rep_adjust;
 const fanAdj=t=>t&&t.tier==='bottom'?Math.min(5,S.p.fans/20):0;
-function jTeam(series,tier,lg,y=S.year+1){const own=lg&&LGD[lg].t,l=jtEra(own?lg:series,own?LGD[lg].t.map(([name,tier])=>({name,tier})):K.junior_teams[series],y);return pick(l.filter(t=>t.tier===tier).length?l.filter(t=>t.tier===tier):l)}
+function jTeam(series,tier,lg,y=S.year){const own=lg&&LGD[lg].t,l=jtEra(own?lg:series,own?LGD[lg].t.map(([name,tier])=>({name,tier})):K.junior_teams[series],y);return pick(l.filter(t=>t.tier===tier).length?l.filter(t=>t.tier===tier):l)}
 const up=t=>t==='bottom'?'mid':'top';
 // other leagues are a real road to F1: a title (2) or a top-3 season (1) there reopens the door, also for drivers who already raced in F1.
 // it stays (an F1 seat may not open right away): best result in another league since my last F1 race season, while max_age or younger
@@ -2411,8 +2412,8 @@ function makeOffers(pos,field,h2h){
   if(p.age>=(vetAge||B.career.player_max_age))return[{kind:'retire',title:'은퇴',sub:'커리어를 마무리해요'}];
   const slOK=p.age>=B.super_licence.min_age&&(slPoints()>=B.super_licence.points_needed||altRet===2);
   const inJunior=ORDER.includes(p.series);
-  const juniorOffer=(series,tier,extra={})=>{const lg0=LG_OF[series]?(extra.lg&&lgOK(extra.lg,S.year+1)?extra.lg:LG_OF[series][0]):null,lg=LGD[lg0]?lg0:null,t=jTeam(series,tier,lg);return{kind:'junior',series,lg,team:{name:t.name,tier:t.tier},
-    title:extra.title||t.name,sub:extra.sub||`${snm(lg||series,S.year+1)} · ${TIER_LBL[t.tier]}`,tag:extra.tag,academy:extra.academy}};
+  const juniorOffer=(series,tier,extra={})=>{const lg0=LG_OF[series]?(extra.lg&&lgOK(extra.lg,S.year)?extra.lg:LG_OF[series][0]):null,lg=LGD[lg0]?lg0:null,t=jTeam(series,tier,lg);return{kind:'junior',series,lg,team:{name:t.name,tier:t.tier},
+    title:extra.title||t.name,sub:extra.sub||`${snm(lg||series,S.year)} · ${TIER_LBL[t.tier]}`,tag:extra.tag,academy:extra.academy}};
   const homeK=lgOf(p)&&lgOf(p).home,myLgK=lgOf(p)&&!homeK?lgKey(p):null,stepAge=p.series==='KART'&&B.career.kart_late?B.career.kart_late.max_age:(lgOf(p)&&lgOf(p).age||(seriesDef(p.series)||{}).age||[0,99])[1];
   // came to Indy NXT from F3/F2: the European ladder is behind, only IndyCar (or other stages) ahead
   const nxtPivot=!!(lgOf(p)&&lgOf(p).ind&&p.history.some(h=>h.sid==='F3'||h.sid==='F2'));
@@ -2425,31 +2426,31 @@ function makeOffers(pos,field,h2h){
     if(p.academy){pt=pt?up(pt):(r<=.66?'bottom':null)}
     // F4 and FRECA: seats come from the leagues of the step. A top-10% season gets three,
     // otherwise two, at random leaning to leagues whose F1 teams already watch me
-    if(next&&pt&&!nxtPivot&&p.age>=seriesDef(next).age[0]){let L=LG_OF[next]?LG_OF[next].filter(k=>lgOK(k,S.year+1)):[null];
+    if(next&&pt&&!nxtPivot&&p.age>=seriesDef(next).age[0]){let L=LG_OF[next]?LG_OF[next].filter(k=>lgOK(k,S.year)):[null];
       const nL=r>.1?2:3;if(L.length>nL){const w=lg=>1+Math.max(0,...(LGD[lg].f1||[]).map(scv))/50;L=[...L].map(lg=>({lg,k:Math.random()**(1/w(lg))})).sort((a,b)=>b.k-a.k).slice(0,nL).map(x=>x.lg).sort((a,b)=>LG_OF[next].indexOf(a)-LG_OF[next].indexOf(b))}
-      {const L0=lgOf(p),nx=L0&&L0.nx;if(nx&&lgOK(nx,S.year+1)&&LG_OF[next].includes(nx)&&!L.includes(nx)&&(!L0.nxp||pos&&pos<=L0.nxp))L=[...L.slice(0,L.length-1),nx]}// home ladder: Japan F4 -> SFL, US F4 -> Indy NXT, home kart top 5 -> that country's F4
+      {const L0=lgOf(p),nx=L0&&L0.nx;if(nx&&lgOK(nx,S.year)&&LG_OF[next].includes(nx)&&!L.includes(nx)&&(!L0.nxp||pos&&pos<=L0.nxp))L=[...L.slice(0,L.length-1),nx]}// home ladder: Japan F4 -> SFL, US F4 -> Indy NXT, home kart top 5 -> that country's F4
       L.forEach(lg=>o.push(juniorOffer(next,pt,{tag:sponsor?'승격 · 스폰서 지원':'승격',lg,lgd:1})))}
-    if(next2&&!nxtPivot&&pos===1&&p.seriesSeasons===1&&p.age>=seriesDef(next2).age[0]-1)o.push(juniorOffer(next2,'top',{tag:'월반',sub:`${joRo(snm(next2,S.year+1))} 한 단계 건너뛰기 · ${TIER_LBL.top}`}));
+    if(next2&&!nxtPivot&&pos===1&&p.seriesSeasons===1&&p.age>=seriesDef(next2).age[0]-1)o.push(juniorOffer(next2,'top',{tag:'월반',sub:`${joRo(snm(next2,S.year))} 한 단계 건너뛰기 · ${TIER_LBL.top}`}));
     // late from karts (Räikkönen, Button): a top-3 kart season at 16+ skips F4
-    {const KL=B.career.kart_late;if(KL&&p.series==='KART'&&p.age>=KL.freca_from&&pos&&pos<=KL.freca_pos&&!o.some(x=>x.series==='FRECA'))o.push(juniorOffer('FRECA',pos===1?'mid':'bottom',{tag:'월반',sub:`${joRo(snm('FRECA',S.year+1))} 바로 올라가기 · ${TIER_LBL[pos===1?'mid':'bottom']}`}))}
+    {const KL=B.career.kart_late;if(KL&&p.series==='KART'&&p.age>=KL.freca_from&&pos&&pos<=KL.freca_pos&&!o.some(x=>x.series==='FRECA'))o.push(juniorOffer('FRECA',pos===1?'mid':'bottom',{tag:'월반',sub:`${joRo(snm('FRECA',S.year))} 바로 올라가기 · ${TIER_LBL[pos===1?'mid':'bottom']}`}))}
     const canStay=champF2?false:p.series==='F2'?p.f2Seasons<B.career.f2_max_seasons:p.age<=stepAge;
     if(!canStay)S.leaveNote=champF2?`${SL('F2')} 챔피언은 규정상 다음 시즌 ${SL('F2')}에 나올 수 없어요. F1이나 다른 무대를 골라야 해요.`:p.series==='F2'?`${SL('F2')}에서 뛸 수 있는 ${B.career.f2_max_seasons}시즌을 다 채웠어요. 이제 ${SL('F2')}를 떠나야 해요.`:`나이 제한으로 ${serName(p)}에 더 남을 수 없어요. 다음 무대를 찾아야 해요.`;
     if(canStay)o.push(juniorOffer(p.series,r<=.2?'top':r<=.5?'mid':'bottom',{tag:p.series==='F2'&&(p.f2Seasons>=2||p.age>=24)?'마지막 도전':homeK?'유럽 무대 진출':'잔류',lg:myLgK}));
     // Super Formula Lights top 3: Super Formula teams call (the Japanese road to F1)
     if(lgOf(p)&&lgOf(p).sf&&pos&&pos<=3&&p.age>=18){const a=altDef('SF'),tm=altPick('SF',pos===1?'mid':'bottom')||altTeam('SF',pos===1?'mid':'bottom');
-      if(a&&tm)o.push({kind:'alt',altId:'SF',tier:tm.tier,altTeam:tm.n,altF1:tm.f1||null,title:tm.n,sub:`${anm(a.id,S.year+1)} · ${TIER_LBL[tm.tier]}${tm.f1&&!teamDef(tm.f1).gone?` · ${teamDef(tm.f1).name} F1과 연결`:''}`,tag:'일본 루트'})}
+      if(a&&tm)o.push({kind:'alt',altId:'SF',tier:tm.tier,altTeam:tm.n,altF1:tm.f1||null,title:tm.n,sub:`${anm(a.id,S.year)} · ${TIER_LBL[tm.tier]}${tm.f1&&!teamDef(tm.f1).gone?` · ${teamDef(tm.f1).name} F1과 연결`:''}`,tag:'일본 루트'})}
     // Indy NXT top 3: IndyCar teams call (the road to Indy)
     if(lgOf(p)&&lgOf(p).ind&&pos&&pos<=3&&p.age>=18){const a=altDef('INDY'),tm=altPick('INDY',pos===1?'mid':'bottom')||altTeam('INDY',pos===1?'mid':'bottom');
-      if(a&&tm)o.push({kind:'alt',altId:'INDY',tier:tm.tier,altTeam:tm.n,altF1:tm.f1||null,title:tm.n,sub:`${anm(a.id,S.year+1)} · ${TIER_LBL[tm.tier]}${altCarOf('INDY',tm.n)!=null?` · 머신 ${r1(altCarOf('INDY',tm.n))}`:''}`,tag:'인디 루트'})}
+      if(a&&tm)o.push({kind:'alt',altId:'INDY',tier:tm.tier,altTeam:tm.n,altF1:tm.f1||null,title:tm.n,sub:`${anm(a.id,S.year)} · ${TIER_LBL[tm.tier]}${altCarOf('INDY',tm.n)!=null?` · 머신 ${r1(altCarOf('INDY',tm.n))}`:''}`,tag:'인디 루트'})}
     // F3/F2 in the middle of the pack: Indy NXT teams offer a seat (F2 outside the top 5 always, F3 half the time)
     if((p.series==='F2'&&!(pos&&pos<=5)||p.series==='F3'&&!(pos&&pos<=5)&&Math.random()<.5)&&p.age>=18&&p.age<=LGD.NXT.age[1])
       o.push(juniorOffer('FRECA',r<=.5?'top':'mid',{lg:'NXT',tag:'인디 루트'}));
-    const acOK=a=>acOn(a.id,S.year+1);// 역사 모드: 그해 아직 없던 아카데미는 안 옴(H_AC, 캐딜락은 F1 참가가 확정된 2025부터)
+    const acOK=a=>acOn(a.id,S.year);// 역사 모드: 그해 아직 없던 아카데미는 안 옴(H_AC, 캐딜락은 F1 참가가 확정된 2025부터)
     const hotAc=K.academies.filter(acOK).map(a=>({a,v:Math.max(...a.teams.map(scv))})).filter(x=>x.v>=60).sort((x,y)=>y.v-x.v).map(x=>x.a);
     if(!p.academy&&p.series!=='F2'&&!nxtPivot&&(hotAc.length||pos===1)){
       const acs=hotAc.length?hotAc.slice(0,2):[pick(K.academies.filter(acOK))];
       for(const a of acs){const ns=next&&p.age>=seriesDef(next).age[0]?next:p.series;const t=jTeam(ns,'top');
-        o.push({kind:'junior',series:ns,team:{name:t.name,tier:'top'},academy:a.id,tag:'육성 계약',title:a.name+' 입단',sub:`${snm(ns,S.year+1)} · ${t.name} 배치 · 관심도 ${Math.max(...a.teams.map(scv))}`})}
+        o.push({kind:'junior',series:ns,team:{name:t.name,tier:'top'},academy:a.id,tag:'육성 계약',title:a.name+' 입단',sub:`${snm(ns,S.year)} · ${t.name} 배치 · 관심도 ${Math.max(...a.teams.map(scv))}`})}
     }
   }
   // F1 seats
@@ -2545,7 +2546,7 @@ function makeOffers(pos,field,h2h){
     if(rbWant&&!cands.some(c=>c.t.id==='racingbulls')&&!(inF1Race&&p.team.id==='racingbulls')){const t=teamDef('racingbulls'),tr=terms(t),free=(S.vacancies||[]).includes('racingbulls'),ds=S.f1.filter(d=>d.team===t.id),weak=!free&&ds.length?ds.reduce((a,b)=>ovrOf(a.stats)<=ovrOf(b.stats)?a:b):null;
       if(free||weak){evs.push(`레드불이 관심을 가져 ${joRo(tnm('racingbulls'))} 영입하고자 해요.`);
         o.push({kind:'f1',teamId:t.id,...tr,...(weak?{poach:weak.id}:{}),rbRoute:1,title:`${t.name} 레이스 시트`,sub:`${tr.termTxt} · ${TIER_LBL[t.tier]} · 머신 ${t.machine} · 레드불 육성 코스${weak?` · ${weak.name} 대신`:''}`,color:t.color,short:t.short,tag:'레드불 루트'})}}
-    const feT=feTeam(S.year+1);if(feWant&&!cands.some(c=>c.t.id===feT)&&(S.vacancies||[]).includes(feT)){const t=teamDef(feT),tr=terms(t);
+    const feT=feTeam(S.year);if(feWant&&!cands.some(c=>c.t.id===feT)&&(S.vacancies||[]).includes(feT)){const t=teamDef(feT),tr=terms(t);
       evs.push(`페라리가 경험을 쌓으라며 ${tnm(feT)} 시트를 마련해 줬어요.`);
       o.push({kind:'f1',teamId:t.id,...tr,feRoute:1,title:`${t.name} 레이스 시트`,sub:`${tr.termTxt} · ${TIER_LBL[t.tier]} · 머신 ${t.machine} · 페라리 육성 코스`,color:t.color,short:t.short,tag:'페라리 루트'})}
     // Mercedes junior with no Mercedes seat: Mercedes finds one at Williams (Russell), dropping the weaker Williams driver if none is free
@@ -2619,17 +2620,17 @@ function makeOffers(pos,field,h2h){
   if(needAlt){
     // IndyCar straight after F2 only for the top 5 (the rest get the Indy NXT offer); in Indy NXT it comes through the top-3 rule
     const noIndy=p.series==='F2'&&!(pos&&pos<=5)||!!(lgOf(p)&&lgOf(p).ind);
-    const myAlt=p.series==='ALT'?p.alt:null,hotA=Object.keys(ALT_DRV).filter(id=>id!==myAlt&&altOK(id,S.year+1)&&!(noIndy&&id==='INDY')&&Math.max(0,...Object.values((p.altSc||{})[id]||{}))>=25).sort((x,y)=>Math.max(...Object.values(p.altSc[y]))-Math.max(...Object.values(p.altSc[x])));
-    const others=[...hotA.map(altDef),...K.alt_series.filter(a=>a.id!==myAlt&&altOK(a.id,S.year+1)&&!hotA.includes(a.id)&&!(noIndy&&a.id==='INDY')).sort(()=>Math.random()-.5)];
+    const myAlt=p.series==='ALT'?p.alt:null,hotA=Object.keys(ALT_DRV).filter(id=>id!==myAlt&&altOK(id,S.year)&&!(noIndy&&id==='INDY')&&Math.max(0,...Object.values((p.altSc||{})[id]||{}))>=25).sort((x,y)=>Math.max(...Object.values(p.altSc[y]))-Math.max(...Object.values(p.altSc[x])));
+    const others=[...hotA.map(altDef),...K.alt_series.filter(a=>a.id!==myAlt&&altOK(a.id,S.year)&&!hotA.includes(a.id)&&!(noIndy&&a.id==='INDY')).sort(()=>Math.random()-.5)];
     const want=altReq&&p.altWant&&altDef(p.altWant)?p.altWant:null;if(want){const i=others.findIndex(a=>a.id===want);if(i>0)others.unshift(...others.splice(i,1))}
     const alts=p.series==='ALT'?[altDef(p.alt),...others.slice(0,1)]:others.slice(0,altYoung?1:2);
     // after F2, WEC or IndyCar always comes (the main second-chapter stages; F2 drivers often go to IndyCar)
     if((p.series==='F2'||altReq)&&!alts.some(a=>a.id==='WEC'||a.id==='INDY')){const w=(noIndy?['WEC']:['WEC','INDY']).sort((x,y)=>Math.max(0,...Object.values((p.altSc||{})[y]||{}))-Math.max(0,...Object.values((p.altSc||{})[x]||{}))||Math.random()-.5)[0];alts[alts.length?alts.length-1:0]=altDef(w)}
     // WEC/IndyCar fill the usual slots, so (21+) one more slot always goes to another league (SF/FE/DTM), keenest first
     if(!altYoung&&!alts.some(a=>a.id!=='WEC'&&a.id!=='INDY')){const x=others.find(a=>a.id!=='WEC'&&a.id!=='INDY'&&!alts.includes(a));if(x)alts.push(x)}
-    for(let i=alts.length-1;i>=0;i--)if(!alts[i]||!altOK(alts[i].id,S.year+1))alts.splice(i,1);// 역사 모드: 그해 없던 무대(WEC 2012 전, 포뮬러E 2014 전)
+    for(let i=alts.length-1;i>=0;i--)if(!alts[i]||!altOK(alts[i].id,S.year))alts.splice(i,1);// 역사 모드: 그해 없던 무대(WEC 2012 전, 포뮬러E 2014 전)
     const tier=ovr>=82?'top':ovr>=76?'mid':'bottom';
-    const altO=(a,tm,tag)=>({kind:'alt',altId:a.id,tier:tm.tier,altTeam:tm.n,altF1:tm.f1||null,title:tm.n,sub:`${anm(a.id,S.year+1)} · ${TIER_LBL[tm.tier]}${altCarOf(a.id,tm.n)!=null?` · 머신 ${r1(altCarOf(a.id,tm.n))}`:''}${altScv(a.id,tm.n)>=40?` · 관심도 ${altScv(a.id,tm.n)}`:''}${tm.f1&&!teamDef(tm.f1).gone?` · ${teamDef(tm.f1).name} F1과 연결`:''}${a.note?' · '+a.note:''}`,tag});
+    const altO=(a,tm,tag)=>({kind:'alt',altId:a.id,tier:tm.tier,altTeam:tm.n,altF1:tm.f1||null,title:tm.n,sub:`${anm(a.id,S.year)} · ${TIER_LBL[tm.tier]}${altCarOf(a.id,tm.n)!=null?` · 머신 ${r1(altCarOf(a.id,tm.n))}`:''}${altScv(a.id,tm.n)>=40?` · 관심도 ${altScv(a.id,tm.n)}`:''}${tm.f1&&!teamDef(tm.f1).gone?` · ${teamDef(tm.f1).name} F1과 연결`:''}${a.note?' · '+a.note:''}`,tag});
     alts.forEach(a=>{const stay=p.series==='ALT'&&a.id===p.alt,cur=stay&&p.team?(ALT_TEAMS[a.id]||[]).map(t=>ALT_DRV[a.id]?{...t,tier:altTierOf(a.id,t.n)||t.tier}:t).find(t=>t.n===p.team.name):null;
       if(stay&&cur&&altFire){const nx=altPick(a.id,tier,cur.n)||altTeam(a.id,tier,cur.n);if(nx&&nx.n!==cur.n)o.push(altO(a,nx,'이적'))}
       else if(stay&&cur){o.push(altO(a,cur,'잔류'));const up=ALT_DRV[a.id]?altPick(a.id,tier,cur.n):null;
@@ -2664,7 +2665,7 @@ function makeOffers(pos,field,h2h){
    else if(!inF1&&!everF1&&noF1&&(p.age>=24||!canStayNow))o.push({kind:'retire',title:'은퇴',sub:'F1의 꿈을 내려놓아요 · 커리어 카드를 받아요'})}
   if(!o.length){
     if(inJunior&&p.age<21)o.push(juniorOffer(p.series,'bottom',{tag:'잔류',lg:lgOf(p)?lgKey(p):null,sub:`${serName(p)} · ${TIER_LBL.bottom} · 마지막 기회`}));
-    else{const a=pick(K.alt_series.filter(a=>altOK(a.id,S.year+1)));o.push({kind:'alt',altId:a.id,tier:'bottom',title:anm(a.id,S.year+1),sub:`${TIER_LBL.bottom} 시트`,tag:'새 무대'})}
+    else{const a=pick(K.alt_series.filter(a=>altOK(a.id,S.year)));o.push({kind:'alt',altId:a.id,tier:'bottom',title:anm(a.id,S.year),sub:`${TIER_LBL.bottom} 시트`,tag:'새 무대'})}
   }
   if(vet){for(let i=o.length-1;i>=0;i--){const x=o[i];if(!(x.kind==='retire'||['stay','resign','option'].includes(x.kind)||(x.kind==='alt'&&x.altId===p.alt)))o.splice(i,1)}
     if(!o.some(x=>x.kind==='retire'))o.push({kind:'retire',title:'은퇴',sub:'커리어를 마무리하고 커리어 카드를 받아요'})}
@@ -3146,7 +3147,8 @@ const trRatio=k=>JR_TR[k]||JR_TR[(k||'').replace(/_O$/,'')]||(k==='INDY'?.42:TRO
 /* full-body trophy pose; size = figure height. Trophy sits behind the gloves so they look like they grip it */
 function avatarWin(i,h,size,k,num,floor){const th=Math.round(size*trRatio(k)),top=th-Math.round(size*.08);
   return`<div class="avwin" style="width:${Math.round(size*.62)}px;height:${size+top}px"><span class="awt">${trophyArt(k,th)}</span><img class="avfull" ${avAttr(i,h,true,num)} alt="" style="height:${size}px">${floor?floorHelm(h,Math.round(size*.24)):''}</div>`}
-function sLogo(sid,h=14){if(lgNoLogo(sid))return'';if(LGD[sid]&&(LGD[sid].s==='F4'||LGD[sid].s==='KART'))sid=LGD[sid].s;return SLOGO[sid]?`<img src="${SLOGO[sid]}" alt="" style="height:${h}px;width:auto;vertical-align:-2px;margin-right:6px">`:''}
+// y: 지난 시즌 기록은 그해 로고로(없으면 올해)
+function sLogo(sid,h=14,y){let u=eraLg(sid,y);if(!u){if(lgNoLogo(sid,y)||sid==='SF'&&altEra('SF',y))return'';if(LGD[sid]&&(LGD[sid].s==='F4'||LGD[sid].s==='KART'))sid=LGD[sid].s;u=(SLOGO0||SLOGO)[sid]}return u?`<img src="${u}" alt="" style="height:${h}px;width:auto;vertical-align:-2px;margin-right:6px">`:''}
 const TROPHY_IMG={};for(const k in TROPHY){const i=new Image();i.src=TROPHY[k];TROPHY_IMG[k]=i}
 const LOGO_IMG={};K.teams.forEach(k=>{if(k.logo){const i=new Image();i.src=k.logo;LOGO_IMG[k.id]=i}});
 const kTeam=id=>K.teams.find(x=>x.id===id);
@@ -3703,7 +3705,7 @@ function hzCanvas(h){const k='z'+h.base+h.vis+h.dz+(h.lg?h.lg+(kTeam(h.lg)||{}).
   return HC[k]={canvas:c,url:c.toDataURL(),w:c.width,h:c.height}}
 /* 랭킹에 올리는 헬멧(v1.8.6-d4): 커스텀이 켜져 있으면 그림·로고도 같이. dz는 '~'+같은 글자 묶음(글자+개수)으로 줄여 올리고 rkDz로 풂 */
 const rkHelm=h=>{if(!h||typeof h!=='object')return h;const{dz,dzOff,lg,lx,ly,ls,gid,...r}=h,H=helmOf(h);if(!H.dz||!/[^.]/.test(H.dz))return r;
-  return{...r,dz:'~'+H.dz.replace(/(.)\1*/g,m=>m[0]+(m.length>1?m.length:'')),...(H.lg?{lg:h.lg,lx:H.lx,ly:H.ly,ls:H.ls}:{})}};
+  return{...r,dz:'~'+H.dz.replace(/(.)\1*/g,m=>m[0]+(m.length>1?m.length:'')),...(H.lg?{lg:h.lg,lx:H.lx,ly:H.ly,ls:H.ls}:{}),...(+gid>0&&!hzgMine(+gid)?{gid:+gid}:{})}};
 const rkDz=h=>h&&typeof h==='object'&&typeof h.dz==='string'&&h.dz[0]==='~'?{...h,dz:h.dz.slice(1).replace(/([^0-9])(\d*)/g,(m,c,n)=>c.repeat(+n||1))}:h;
 /* 로고를 헬멧 위(헬멧 픽셀에만, source-atop)에 얹음. 크기 고정(그림 너비의 24%). 그림이 아직 안 왔으면 false */
 const HZ_LGW=.16,HZ_LGMIN=.12,HZ_LGMAX=.48,LGIMG={};
@@ -3729,13 +3731,25 @@ function hzLoupe(){const Z=HZ,l=document.querySelector('#hzBg .hzloupe'),c=docum
   l.hidden=false;l.style.left=Math.max(6,Math.min(innerWidth-L-6,x-L/2))+'px';l.style.top=Math.max(6,y-L-56)+'px';
   g.fillStyle='#1B1D22';g.fillRect(0,0,L,L);g.imageSmoothingEnabled=false;g.drawImage(c,(cx-5)*cw,(cy-5)*ch,N*cw,N*ch,0,0,L,L);
   const n=Z.tool==='fill'?1:(Z.bs||1),o=(n-1)>>1,s=L/N;g.lineWidth=2;g.strokeStyle='#fff';g.strokeRect((5-o)*s+1,(5-o)*s+1,n*s-2,n*s-2);g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=1;g.strokeRect((5-o)*s+3,(5-o)*s+3,n*s-6,n*s-6)}
+/* 랭킹의 갤러리 헬멧 표시(v2.0.7-d2): 올릴 때 붙은 번호(gid, 내가 올린 건 뺌)로 갤러리 원본을 받아 그림·바탕색·로고가 똑같을 때만.
+   고친 헬멧·지워진 원본·번호 없이 올라간 옛 기록은 표시 없음. RKG: gid → 원본 줄(0 = 없음) */
+const RKG={};
+function rkGalLoad(L){if(!rkNet())return;const q=[...new Set((L||[]).slice(0,100).map(h=>h&&h.helmet&&h.helmet.gid).filter(g=>Number.isSafeInteger(g)&&g>0&&RKG[g]===undefined))];if(!q.length)return;
+  fetch(hzgU('hz_gallery')+`?select=${HZG_COLS},likes,uses,author&id=in.(${q.join(',')})`,{headers:{apikey:SB_KEY}}).then(r=>r.ok?r.json():Promise.reject(r.status))
+    .then(a=>{q.forEach(g=>{RKG[g]=0});a.map(hzgOk).forEach(r=>{if(r)RKG[r.id]=r});if(hofOpen)render()}).catch(()=>{})}
+function rkOrig(h){const m=h&&h.helmet,r=m&&typeof m==='object'&&RKG[m.gid];if(!r||!hzOn(m)||!rkOn(rkTab)&&hzgMine(r.id))return null;
+  const H=helmOf(m),nr=(a,b)=>Math.abs(a-b)<.002;
+  return hzNorm(H.dz)===hzNorm(r.dz)&&String(H.base).toUpperCase()===r.b&&(m.lg||'')===r.lg&&(!r.lg||nr(H.lx,r.lx)&&nr(H.ly,r.ly)&&nr(H.ls,r.ls))?r:null}
+/* 랭킹에서 그 헬멧을 갤러리 크게 보는 창으로. 아직 목록에 없는 헬멧이라 G.pin에 따로 둠 */
+function rkGalView(r){hzgOpen('out');if(HZG){HZG.pin=r;hzgView(r.id)}}
+const hzgGet=(G,id)=>G.list.find(x=>x.id==id)||(G.pin&&G.pin.id==id?G.pin:undefined);
 /* 랭킹 커스텀 헬멧 크게 보기(v1.8.14-d1): 헬멧 아이콘을 누르면 render() 밖 DOM으로 띄우고, 아무 데나 누르면 닫힘 */
 let rkShown=[];
-function rkHzView(h){if(!h||!hzOn(h.helmet))return;const c=helmetCanvas(h.helmet);if(!c)return;
+function rkHzView(h){if(!h||!hzOn(h.helmet))return;const c=helmetCanvas(h.helmet),o=rkOrig(h);if(!c)return;
   const bg=document.createElement('div');bg.className='hzbg rkhzv';bg.setAttribute('role','dialog');bg.setAttribute('aria-modal','true');bg.setAttribute('aria-label',`${h.name} 헬멧`);
-  bg.innerHTML=`<div class="rkhzbox"><img src="${c.url}" alt=""><b>${esc(h.name)}</b>${h.num!=null?`<span class="muted">#${esc(h.num)}</span>`:''}<span class="muted rkhzx">눌러서 닫기</span></div>`;
+  bg.innerHTML=`<div class="rkhzbox"><img src="${c.url}" alt=""><b>${esc(h.name)}</b>${h.num!=null?`<span class="muted">#${esc(h.num)}</span>`:''}${o?`<span class="rkhzo">갤러리 헬멧 <b>${esc(o.name)}</b>${o.au?` by ${esc(o.au)}`:''}</span><button class="btn ghost" type="button">갤러리에서 보기</button>`:''}<span class="muted rkhzx">눌러서 닫기</span></div>`;
   const close=()=>{bg.remove();document.removeEventListener('keydown',k)},k=e=>{if(e.key==='Escape')close()};
-  bg.addEventListener('click',close);document.addEventListener('keydown',k);document.body.appendChild(bg)}
+  bg.addEventListener('click',e=>{close();if(o&&e.target.closest('button'))rkGalView(o)});document.addEventListener('keydown',k);document.body.appendChild(bg)}
 function hzClose(){const b=document.getElementById('hzBg');if(b)b.remove();hzgClose();document.body.style.overflow='';HZ=null}
 /* ===== 헬멧 갤러리(v1.8.18-d3): 원하는 사람만 올림(Supabase hz_gallery, tools/hz_gallery.sql). 편집 창에서 올리고·보고·가져옴.
    자동 숨김 없음: 신고는 서버에 수만 쌓이고 logs.py 점검에서 봄. 내가 올린 것은 삭제 열쇠(k2wc-hzg-mine)로 지움 */
@@ -3826,7 +3840,7 @@ const lastHelm=()=>{try{return(JSON.parse(lsGet('k2wc-last'))||{}).helmet}catch(
 /* 사용하기: 커리어 중(또는 드라이버 만들기 중)이면 지금 드라이버에 씌우고 꾸미기 창으로. 커리어가 없으면 그 헬멧으로 새 커리어 1단계, 은퇴 카드가 있으면 지워진다고 먼저 물음 */
 let obPend=null;
 function hzgUse(r){const t=hzgTgt();hzgGuard(t?t.helmet:S&&S.p?S.p.helmet:lastHelm(),r.dz,()=>hzgUse2(r,t))}
-function hzgUse2(r,t){hzgClose();
+function hzgUse2(r,t){hzgClose();hofOpen=false;
   if(t){t.helmet=hzgApply(t.helmet,r);if(t===ob){ob.step=3;ob.helmOpen=false;title=false;render();window.scrollTo(0,0);toast('헬멧을 바꿨어요');return}save();title=false;titleAsk=false;tab='driver';sheet='helmet';render()
     toast('헬멧을 바꿨어요. 팀 컬러로 슈트를 맞춰 보세요');return}
   obPend=hzgApply(null,r);if(S&&S.p){titleAsk=true;title=true;render();return}ob=null;enterGame()}
@@ -3863,7 +3877,8 @@ async function hzgLoad(fresh){const G=HZG;if(!G||G.busy)return;G.busy=true;G.err
     if(!r.ok){G.err=r.status===404?'갤러리를 준비하고 있어요. 조금만 기다려 주세요.':'불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'}
     else{const a=await r.json();if(HZG!==G)return;const have=new Set(G.list.map(x=>x.id));G.list=G.list.concat(a.map(hzgOk).filter(x=>x&&!have.has(x.id)));G.more=a.length===HZG_N}}
   catch(e){if(HZG===G)G.err='불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'}
-  G.busy=false;hzgUI()}
+  G.busy=false;hzgUI();
+  if(G.wait){const w=G.wait;G.wait=0;if(G.view===w){if(G.err)toast(G.err);else hzgStep(1)}}}
 const hzgMine=id=>lsJ(HZG_MINE,[]).some(m=>m.id===id);
 function hzgLikeBtn(r,big){const on=lsJ(HZG_LIKE,[]).includes(r.id);
   return`<button type="button" class="hzgic hzglk" data-hzgh="${r.id}" aria-pressed="${on}" aria-label="좋아요 ${r.likes}${on?', 누름':''}">${HZG_IC.heart}<span>${r.likes}</span>${big?'<i>좋아요</i>':''}</button>`}
@@ -3882,18 +3897,29 @@ function hzgUI(){const box=document.querySelector('#hzgBg .hzbox'),G=HZG;if(!box
 /* 크게 보는 창: by 만든 사람, 좋아요·쓴 사람, 사용하기·담기(편집 창에선 가져오기), 내 것이면 이름 고치기·지우기, 아니면 신고 */
 function hzgView(id){const G=HZG;if(!G)return;G.view=id;G.ask=null;let bg=document.getElementById('hzgDv');
   if(!bg){bg=document.createElement('div');bg.className='hzbg hzgbg';bg.id='hzgDv';bg.innerHTML='<section class="hzbox hzgnm hzgdv" role="dialog" aria-modal="true" aria-label="헬멧 크게 보기"></section>';
-    bg.addEventListener('click',hzgClick);document.body.appendChild(bg)}
+    bg.addEventListener('click',hzgClick);hzgSwipe(bg);document.body.appendChild(bg)}
   hzgDvUI()}
-function hzgDvUI(){const G=HZG,bg=document.getElementById('hzgDv');if(!bg)return;const r=G&&G.list.find(x=>x.id===G.view);if(!r){bg.remove();return}
-  const box=bg.querySelector('.hzbox'),me=hzgMine(r.id),rep=lsJ(HZG_REP,[]).includes(r.id),A=G.ask;
+/* 좌우로 넘기기(v2.0.7-d1): 목록 순서대로 앞뒤 헬멧. 끝에서 4개 안이면 다음 30개를 미리 받고, 끝에서 기다리는 중이면(G.wait) 받은 뒤 넘김 */
+function hzgStep(n){const G=HZG;if(!G||G.view==null)return;const i=G.list.findIndex(x=>x.id===G.view),r=i<0?null:G.list[i+n];if(i<0)return;
+  if(!r){if(n>0&&G.more){G.wait=G.view;if(!G.busy)hzgLoad(false)}return}
+  G.view=r.id;G.ask=null;G.wait=0;if(n>0&&i+n>=G.list.length-4&&G.more&&!G.busy&&!G.err)hzgLoad(false);
+  hzgDvUI();const im=document.querySelector('#hzgDv .hzgbig');if(im){im.style.setProperty('--hzdx',n*60+'px');im.classList.add('hzgin')}
+  const c=document.querySelector(`#hzgBg [data-hzgv="${r.id}"]`);if(c)c.scrollIntoView({block:'nearest'})}
+function hzgSwipe(bg){let id=null,x0=0,y0=0,dx=0,on=false;const im=v=>{const e=bg.querySelector('.hzgbig');if(e)e.style.transform=v?`translateX(${v}px)`:''};
+  bg.addEventListener('pointerdown',e=>{if(id!=null||e.button)return;id=e.pointerId;x0=e.clientX;y0=e.clientY;dx=0;on=false;bg._sw=0});
+  bg.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;dx=e.clientX-x0;if(!on&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(e.clientY-y0))on=true;if(on)im(Math.max(-70,Math.min(70,dx*.6)))});
+  const end=ok=>e=>{if(e.pointerId!==id)return;id=null;if(!on)return;on=false;bg._sw=Date.now();im(0);if(ok&&Math.abs(dx)>40)hzgStep(dx<0?1:-1)};
+  bg.addEventListener('pointerup',end(true));bg.addEventListener('pointercancel',end(false))}
+function hzgDvUI(){const G=HZG,bg=document.getElementById('hzgDv');if(!bg)return;const r=G&&hzgGet(G,G.view);if(!r){bg.remove();return}
+  const ix=G.list.indexOf(r),box=bg.querySelector('.hzbox'),me=hzgMine(r.id),rep=lsJ(HZG_REP,[]).includes(r.id),A=G.ask;
   box.innerHTML=`<div class="hzhead"><span></span><button class="iconbtn" type="button" data-hzg="dvx" aria-label="닫기">✕</button></div>
-    <img class="hzgbig" src="${hzgImg(r,G.vis)}" alt=""><div class="hzgdn"><b>${esc(r.name)}</b>${r.au?`<span class="muted">by ${esc(r.au)}</span>`:''}</div>
+    <div class="hzgpv"><button type="button" class="hzgar" data-hzgs="-1" aria-label="이전 헬멧"${ix>0?'':' disabled'}>‹</button><img class="hzgbig" src="${hzgImg(r,G.vis)}" alt="" draggable="false"><button type="button" class="hzgar" data-hzgs="1" aria-label="다음 헬멧"${ix>=0&&(ix<G.list.length-1||G.more)?'':' disabled'}>›</button></div><div class="hzgdn"><b>${esc(r.name)}</b>${r.au?`<span class="muted">by ${esc(r.au)}</span>`:''}</div>
     ${hzgOld?'':`<div class="hzgst big">${hzgLikeBtn(r,1)}${hzgUseTag(r,1)}</div>${me?'<p class="muted hzgnote">내가 만든 헬멧은 사용자수 집계에 들어가지 않아요</p>':''}`}
     ${G.mode==='edit'?`<button class="btn" type="button" data-hzgl="${r.id}">가져오기</button>`:`<button class="btn" type="button" data-hzgu="${r.id}">사용하기</button><button class="btn ghost" type="button" data-hzgk="${r.id}">보관함에 담기</button>`}
     <div class="hzglinks">${me?`${hzgOld?'':`<button type="button" class="hzglink" data-hzgn="${r.id}">이름 고치기</button>`}<button type="button" class="hzglink${A==='d'+r.id?' warn':''}" data-hzgd="${r.id}">${A==='d'+r.id?'지울까요?':'내 것 지우기'}</button>`
       :rep?'<span class="hzglink muted">신고함</span>':`<button type="button" class="hzglink${A==='r'+r.id?' warn':''}" data-hzgr="${r.id}">${A==='r'+r.id?'신고할까요?':'신고'}</button>`}</div>`}
 /* 좋아요: 누르자마자 바꾸고(통통 튀는 효과), 서버가 실패하면 되돌림 */
-async function hzgLike(id){const G=HZG,r=G&&G.list.find(x=>x.id===id);if(!r||G.lk)return;const a=lsJ(HZG_LIKE,[]),on=!a.includes(id);
+async function hzgLike(id){const G=HZG,r=G&&hzgGet(G,id);if(!r||G.lk)return;const a=lsJ(HZG_LIKE,[]),on=!a.includes(id);
   const set=v=>{const b=lsJ(HZG_LIKE,[]).filter(x=>x!==id);if(v)b.push(id);lsW(HZG_LIKE,b.slice(-2000))};
   G.lk=1;set(on);r.likes=Math.max(0,r.likes+(on?1:-1));hzgUI();if(on)document.querySelectorAll(`[data-hzgh="${id}"]`).forEach(b=>b.classList.add('pop'));
   try{const x=await fetch(hzgU('rpc/hz_like'),{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_id:id,p_on:on})});
@@ -3901,7 +3927,7 @@ async function hzgLike(id){const G=HZG,r=G&&G.list.find(x=>x.id===id);if(!r||G.l
   catch(e){set(!on);r.likes=Math.max(0,r.likes+(on?-1:1));toast('좋아요를 남기지 못했어요. 잠시 뒤 다시 해 주세요')}
   G.lk=0;if(HZG===G)hzgUI()}
 /* 원작자 이름 고치기: 올릴 때 받은 삭제 열쇠로 확인(hz_rename) */
-function hzgRename(id){const G=HZG,r=G&&G.list.find(x=>x.id===id),m=lsJ(HZG_MINE,[]).find(x=>x.id===id);if(!r||!m||!m.dk)return;
+function hzgRename(id){const G=HZG,r=G&&hzgGet(G,id),m=lsJ(HZG_MINE,[]).find(x=>x.id===id);if(!r||!m||!m.dk)return;
   hzgNameBox({title:'이름 고치기',ok:'고치기',img:hzgImg(r,G.vis),name:r.name,au:r.au},async(n,a)=>{
     try{const x=await fetch(hzgU('rpc/hz_rename'),{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_id:id,p_key:m.dk,p_name:n,p_author:a})});
       if(!x.ok||!(await x.json()))throw 0;r.name=n;r.au=a;toast('이름을 고쳤어요')}catch(e){toast('고치지 못했어요. 잠시 뒤 다시 해 주세요')}
@@ -3921,7 +3947,7 @@ async function hzgBackfill(){if(!rkNet()||lsGet('k2wc-hzg-bf'))return;
     lsSet('k2wc-hzg-bf','1')}catch(e){}}
 function hzgUseFlush(){if(!rkNet())return;lsJ(HZG_UQ,[]).forEach(g=>fetch(hzgU('rpc/hz_use'),{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_id:g})})
   .then(r=>{if(!r.ok)return;lsW(HZG_UQ,lsJ(HZG_UQ,[]).filter(x=>x!==g));const u=lsJ(HZG_USED,[]);if(!u.includes(g)){u.push(g);lsW(HZG_USED,u.slice(-1000))}}).catch(()=>{}))}
-async function hzgClick(e){const G=HZG,Z=HZ;if(!G)return;if(e.target===e.currentTarget){if(e.currentTarget.id==='hzgDv'){e.currentTarget.remove();G.view=null;G.ask=null;return}hzgClose();return}
+async function hzgClick(e){const G=HZG,Z=HZ;if(!G)return;if(Date.now()-(e.currentTarget._sw||0)<350)return;/* 밀고 난 뒤 따라오는 클릭 */if(e.target===e.currentTarget){if(e.currentTarget.id==='hzgDv'){e.currentTarget.remove();G.view=null;G.ask=null;return}hzgClose();return}
   const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   if(d.hzg==='close'){hzgClose();return}
   if(d.hzg==='dvx'){const b=document.getElementById('hzgDv');if(b)b.remove();G.view=null;G.ask=null;return}
@@ -3930,11 +3956,12 @@ async function hzgClick(e){const G=HZG,Z=HZ;if(!G)return;if(e.target===e.current
   if(d.hzg==='make'){hzgMake();return}
   if(d.hzgt){if(G.tab!==d.hzgt){G.tab=d.hzgt;lsSet(HZG_TABK,d.hzgt);G.busy=false;hzgLoad(true)}return}
   if(d.hzgv){hzgView(+d.hzgv);return}
+  if(d.hzgs){hzgStep(+d.hzgs);return}
   if(d.hzgh){hzgLike(+d.hzgh);return}
   if(d.hzgn){hzgRename(+d.hzgn);return}
-  if(d.hzgu){const r=G.list.find(x=>x.id==d.hzgu);if(r)hzgUse(r);return}
-  if(d.hzgk){const r=G.list.find(x=>x.id==d.hzgk);if(r)hzgKeep(r);return}
-  if(d.hzgl){const r=G.list.find(x=>x.id==d.hzgl);if(!r||!Z)return;hzPush();Z.pat=null;Z.fromG=1;Z.gid=r.id;Z.grid=hzGrid(r.dz);Z.base=HCOL.includes(r.b)?r.b:Z.base;Z.lg=r.lg;Z.lx=r.lx;Z.ly=r.ly;Z.ls=r.ls;
+  if(d.hzgu){const r=hzgGet(G,d.hzgu);if(r)hzgUse(r);return}
+  if(d.hzgk){const r=hzgGet(G,d.hzgk);if(r)hzgKeep(r);return}
+  if(d.hzgl){const r=hzgGet(G,d.hzgl);if(!r||!Z)return;hzPush();Z.pat=null;Z.fromG=1;Z.gid=r.id;Z.grid=hzGrid(r.dz);Z.base=HCOL.includes(r.b)?r.b:Z.base;Z.lg=r.lg;Z.lx=r.lx;Z.ly=r.ly;Z.ls=r.ls;
     if(!Z.lg&&Z.tool==='logo')Z.tool='pen';Z.ask=null;hzgClose();hzUI();toast('가져왔어요. 마음에 들면 저장을 눌러 주세요');return}
   if(d.hzgr){const id=+d.hzgr;if(G.ask!=='r'+id){G.ask='r'+id;hzgDvUI();return}G.ask=null;
     try{const r=await fetch(hzgU('rpc/hz_report'),{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_id:id})});
@@ -3942,7 +3969,7 @@ async function hzgClick(e){const G=HZG,Z=HZ;if(!G)return;if(e.target===e.current
     if(HZG===G)hzgUI();return}
   if(d.hzgd){const id=+d.hzgd;if(G.ask!=='d'+id){G.ask='d'+id;hzgDvUI();return}G.ask=null;const mine=lsJ(HZG_MINE,[]),m=mine.find(x=>x.id===id);
     try{if(!m||!m.dk)throw 0;const r=await fetch(hzgU('rpc/hz_delete'),{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_id:id,p_key:m.dk})});
-      if(!r.ok)throw 0;lsW(HZG_MINE,mine.filter(x=>x.id!==id));if(HZG===G)G.list=G.list.filter(x=>x.id!==id);toast('갤러리에서 지웠어요')}catch(x){toast('지우지 못했어요. 잠시 뒤 다시 해 주세요')}
+      if(!r.ok)throw 0;lsW(HZG_MINE,mine.filter(x=>x.id!==id));delete RKG[id];if(HZG===G){G.pin=null;G.list=G.list.filter(x=>x.id!==id)}toast('갤러리에서 지웠어요')}catch(x){toast('지우지 못했어요. 잠시 뒤 다시 해 주세요')}
     if(HZG===G)hzgUI();return}}
 const HZ_TOOLS=[['pen','붓'],['fill','채우기'],['erase','지우개']];
 const HZ_PRE=[['orig','기본 줄무늬'],['crown','크라운 띠'],['center','센터 줄'],['three','레이싱 3줄'],['chev','V자'],['check','체크 띠'],['bolt','번개'],['flame','불꽃'],['fade','도트 페이드'],['updown','위아래'],['star','별'],['stars','별 여러 개'],['two','반반'],['chin','턱 줄']];
@@ -4191,7 +4218,7 @@ function topNews(){const N=S.news;if(!N||!N.heads)return'';const out=[],nm=nextM
   const p=S.p,inF1=p.series==='F1'&&p.role==='race';
   // Red Bull's two-team ladder: tell it first
   const rbo=offAll().find(x=>x.rbRoute||x.feRoute||x.tag==='레드불 승격'||x.tag==='페라리 승격');
-  if(rbo)out.push({t:rbo.rbRoute?`레드불이 관심을 가져 ${joRo(tnm('racingbulls'))} 영입하고자 해요`:rbo.feRoute?`페라리가 경험을 쌓으라며 ${tnm(feTeam(S.year+1))} 시트를 마련해 줬어요`:rbo.tag==='페라리 승격'?`페라리가 ${tnm(feTeam())}에서의 활약을 보고 승격을 원해요`:`레드불이 ${tnm('racingbulls')}에서의 활약을 보고 승격을 원해요`,c:'tg'});
+  if(rbo)out.push({t:rbo.rbRoute?`레드불이 관심을 가져 ${joRo(tnm('racingbulls'))} 영입하고자 해요`:rbo.feRoute?`페라리가 경험을 쌓으라며 ${tnm(feTeam(S.year))} 시트를 마련해 줬어요`:rbo.tag==='페라리 승격'?`페라리가 ${tnm(feTeam())}에서의 활약을 보고 승격을 원해요`:`레드불이 ${tnm('racingbulls')}에서의 활약을 보고 승격을 원해요`,c:'tg'});
   // a faster team (expected machine rank ahead of mine) wants me for a race seat; before F1, any race seat
   const mr=mHide()?mSeen:mRank,myR=inF1&&p.team&&p.team.id?mr(p.team.id):99,
     want=[...new Set(offAll().filter(x=>x.kind==='f1'&&x.teamId&&!x.rbRoute&&!x.feRoute&&!/승격/.test(x.tag||'')&&(!inF1||x.teamId!==p.team.id)&&mr(x.teamId)<myR).map(x=>x.teamId))].sort((a,b)=>mr(a)-mr(b)).slice(0,2);
@@ -4233,7 +4260,7 @@ function offerGroup(x){const p=S.p;
   if(x.kind==='reserve')return{k:2,h:'F1 리저브',l:'F1'};
   if(x.kind==='junior'&&x.lg==='NXT'&&(p.series==='F3'||p.series==='F2'))return{k:19,h:'인디 NXT',l:'NXT'};
   if(x.kind==='junior'){const i=ORDER.indexOf(x.series),d=i-ORDER.indexOf(p.series),mv=!ORDER.includes(p.series)?'':d>=2?'월반':d===1?'승격':d===0?'잔류':'';
-    return{k:3+(9-i),h:x.series==='FRECA'?(hOld(S.year+1)&&S.year+1<2019?'포뮬러 르노급':STEP_LBL.FRECA):STEP_LBL[x.series]?SL(x.series,S.year+1):x.series,m:mv,l:x.series,o:Math.max(0,(LG_OF[x.series]||[]).indexOf(x.lg||x.series))}}
+    return{k:3+(9-i),h:x.series==='FRECA'?(hOld(S.year)&&S.year<2019?'포뮬러 르노급':STEP_LBL.FRECA):STEP_LBL[x.series]?SL(x.series,S.year):x.series,m:mv,l:x.series,lo:x.lg,o:Math.max(0,(LG_OF[x.series]||[]).indexOf(x.lg||x.series))}}
   if(x.kind==='alt'){const A=['WEC','INDY','SF','FE','GT3'],best=Math.max(...offAll().filter(y=>y.kind==='alt'&&y.altId===x.altId&&y.tag!=='잔류').map(y=>TIER_I.indexOf(y.tier)));
     return{k:20+(2-Math.max(0,best))*10+Math.max(0,A.indexOf(x.altId)),h:(altDef(x.altId)||{}).name||x.altId,l:x.altId,o:TIER_I.indexOf(x.tier)>=0?2-TIER_I.indexOf(x.tier):1}}
   return{k:99,h:''}}
@@ -4245,15 +4272,15 @@ function offersCard(){
     ${S.leaveNote?`<div class="leave${S.leaveLeg?' leg':''}">${S.leaveLeg?'🏆':'⚠'} ${withLogos(esc(S.leaveNote))}</div>`:''}
     ${(S.last&&S.last.ev||[]).filter(e=>typeof e==='string'&&ALERT_EV.test(e)&&!/조기 해지|재계약을 하지 않기로/.test(e)).map(e=>`<div class="leave${/옵션을 행사|탈출 조항/.test(e)?' info':''}">${/옵션을 행사|탈출 조항/.test(e)?'📄':'⚠'} ${withLogos(esc(e))}</div>`).join('')}
     ${topNews()}
-    <div class="list">${G.map(({i,g})=>{const x=offerOf(o[i]),cb=o[i].kind==='combo'?o[i]:null,hd=showH&&g.h&&g.k!==lastK?`<div class="ogh">${g.l&&!mix.has(g.k)?sLogo(g.l,12):''}${g.l2?sLogo(g.l2,12):''}<b>${esc(g.h)}</b>${g.m?' · '+g.m:''}</div>`:'';lastK=g.k;return hd+`<div class="offerrow"><button class="item" type="button" data-offer="${i}" aria-pressed="${sel===i}">
-      ${offerTeam(x)?bigLogo(offerTeam(x),46):x.kind==='junior'&&x.team&&JLOGO[x.team.name]?`<span style="width:46px;height:46px;border-radius:12px;overflow:hidden;flex:none"><img src="${JLOGO[x.team.name]}" alt="" style="width:100%;height:100%"></span>`:x.kind==='alt'&&contractInfo(x).logo?`<span style="width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none;overflow:hidden;background:#2B2E36"><img src="${contractInfo(x).logo}" alt="" style="${x.altId==='WEC'||x.altId==='SF'||x.altId==='FE'?'width:100%;height:100%;object-fit:cover':'width:86%;height:86%;object-fit:contain'}"></span>`:`<span class="dot">${x.kind==='retire'?'END':x.kind==='alt'?'ALT':x.lg&&slg(x.lg,null,S.year+1)?`<img src="${slg(x.lg,null,S.year+1)}" alt="${x.lg}" style="width:94%;height:auto">`:slg(x.lg,x.series,S.year+1)?`<img src="${slg(x.lg,x.series,S.year+1)}" alt="${x.series}" style="width:80%;height:auto">`:SL(x.series||'',S.year+1)}</span>`}
+    <div class="list">${G.map(({i,g})=>{const x=offerOf(o[i]),cb=o[i].kind==='combo'?o[i]:null,hd=showH&&g.h&&g.k!==lastK?`<div class="ogh">${g.l&&!mix.has(g.k)?sLogo(g.lo||g.l,12):''}${g.l2?sLogo(g.l2,12):''}<b>${esc(g.h)}</b>${g.m?' · '+g.m:''}</div>`:'';lastK=g.k;return hd+`<div class="offerrow"><button class="item" type="button" data-offer="${i}" aria-pressed="${sel===i}">
+      ${offerTeam(x)?bigLogo(offerTeam(x),46):x.kind==='junior'&&x.team&&JLOGO[x.team.name]?`<span style="width:46px;height:46px;border-radius:12px;overflow:hidden;flex:none"><img src="${JLOGO[x.team.name]}" alt="" style="width:100%;height:100%"></span>`:x.kind==='alt'&&contractInfo(x).logo?`<span style="width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none;overflow:hidden;background:#2B2E36"><img src="${contractInfo(x).logo}" alt="" style="${x.altId==='WEC'||x.altId==='SF'||x.altId==='FE'?'width:100%;height:100%;object-fit:cover':'width:86%;height:86%;object-fit:contain'}"></span>`:`<span class="dot">${x.kind==='retire'?'END':x.kind==='alt'?'ALT':x.lg&&slg(x.lg,null,S.year)?`<img src="${slg(x.lg,null,S.year)}" alt="${x.lg}" style="width:94%;height:auto">`:slg(x.lg,x.series,S.year)?`<img src="${slg(x.lg,x.series,S.year)}" alt="${x.series}" style="width:80%;height:auto">`:'🏁'}</span>`}
       <span class="body"><b>${esc(x.title)}</b>${offerTerms(x,(!showH||mix.has(g.k))&&offerLg(x)?sLogo(offerLg(x),11):'')}${x.tag?`<span style="color:var(--accent)">${esc(x.tag)}${x.tag==='월반'?`<span class="ibtn" role="button" tabindex="0" data-sheet="skip_${x.series}" aria-label="월반 설명">${ISVG}</span>`:x.academy?`<span class="ibtn" role="button" tabindex="0" data-sheet="acad_${x.academy}" aria-label="육성 계약 설명">${ISVG}</span>`:/^리저브/.test(x.tag)?`<span class="ibtn" role="button" tabindex="0" data-sheet="rsv_" aria-label="리저브 설명">${ISVG}</span>`:''}</span>`:''}</span><span class="tick"></span></button>
       ${offerTeam(x)?`<button class="infobtn" type="button" data-brief="${i}">팀 정보</button>`:''}</div>${cb?`<div class="cmode" role="group" aria-label="고르기">${[['combo','겸직'],['wec','WEC'],['rsv','리저브']].map(([m,l])=>`<button type="button" data-cmode="${i}:${m}" aria-pressed="${cb.mode===m}">${l}</button>`).join('')}</div>`:''}`}).join('')}</div>
     <button class="btn" type="button" id="chooseBtn" ${sel==null?'disabled':''}>이 진로로 갈게요</button></section>`;
 }
 function statusLine(NT){return NT.lines.find(l=>l.startsWith('슈퍼 라이선스')||l.startsWith('계약 ')||l.startsWith('리저브'))||''}
 function noticeTiles(o){const mv=o.prev&&o.pos?o.prev-o.pos:0,top=o.pos&&o.pos<=3;
-  return`<div class="nres">${sLogo(o.sid,20)}${o.year} ${esc(o.series)} 결과</div>
+  return`<div class="nres">${sLogo(o.sid,20,o.year)}${o.year} ${esc(o.series)} 결과</div>
   <div class="nhero${top?' top':''}"><div class="pos"><span class="pp">P</span><b>${o.pos??'–'}</b>${o.pos?`<small>/${o.field}</small>`:''}</div>
     <div class="side"><span class="lbl">최종 순위</span>${mv?`<span class="${mv>0?'up':'down'}">${mv>0?'▲':'▼'} ${Math.abs(mv)} <em>작년 ${o.prev}위</em></span>`:o.prev?`<span class="muted">작년과 같은 순위</span>`:''}</div></div>
   <div class="ntiles four"><div><b>${o.pts??0}</b><span>포인트</span></div><div class="${o.wins?'lead':''}"><b>${o.wins}</b><span>우승</span></div><div><b>${o.pod}</b><span>포디움</span></div><div><b>${o.poles??0}</b><span>폴 포지션</span></div></div>
@@ -4332,7 +4359,7 @@ function reactTab(){
   const N=S.news&&S.news.heads?S.news:null;
   return`<header class="top"><h1>반응</h1></header>
   ${X&&X.news&&X.news.length?`<section class="card"><h3 class="h3">기사</h3><div class="arts">${X.news.map(a=>`<div class="art"><b>${withLogos(esc(a.t))}</b></div>`).join('')}</div></section>`:''}
-  ${X?`<section class="card"><div class="eyebrow">${X.year} ${sLogo(X.sid)}${esc(X.series)} · 패독 분석가 J</div><h3 class="h3">전문가 분석</h3>
+  ${X?`<section class="card"><div class="eyebrow">${X.year} ${sLogo(X.sid,14,X.year)}${esc(X.series)} · 패독 분석가 J</div><h3 class="h3">전문가 분석</h3>
     <div class="newslist">${X.expert.map((l,i)=>`<div${i===X.expert.length-1?' style="border-left:3px solid var(--accent)"':''}>${esc(l).replace(/\n/g,'<br>')}</div>`).join('')}</div>${whyCard()}</section>
   <section class="card"><h3 class="h3">팬 반응</h3><div class="list">${(fanMore?X.fans:X.fans.slice(0,3)).map(f=>`<div class="item" style="cursor:default;align-items:flex-start"><span class="dot g" style="border-radius:50%;width:40px;height:40px">${esc(f.nick[0])}</span>
     <span class="body"><b>${esc(f.nick)}</b><span style="color:var(--fg);font-size:15px;margin:2px 0">${esc(f.txt)}</span><span>${f.plat} · ${f.ago} · ♥ ${f.likes}</span>${f.re?`<span class="freply">↳ <b>${esc(f.re.nick)}</b> ${esc(f.re.txt)}</span>`:''}</span></div>`).join('')}</div>
@@ -4402,7 +4429,7 @@ function recordsBody(){
   </tbody></table></div></section>`:''}
   <section class="card"><h3 class="h3">시즌별 기록</h3>${p.history.length?`<div class="list">${[...p.history].reverse().map(h=>`<div class="item" style="cursor:default">
     <span class="dot num yr" style="${h.color?`background:${h.color}`:''}">${h.year}</span>
-    <span class="body"><b>${sLogo(h.lk||h.sid)}${esc(h.series)} · ${h.pos?`${h.pos}위/${h.field}명`:'출전 없음'}${h.titled?' 🏆':''}</b><span>${h.age}세 · ${withLogos(esc(h.team))}${h.role==='reserve'?' 리저브':''}${h.dual&&teamDef(h.dual)?' · '+esc(teamDef(h.dual).name)+' 리저브 겸직':''} · ${h.wins}승 ${h.podiums}포디움 · OVR ${h.ovrAfter}</span></span></div>`).join('')}</div>`:'<p class="muted" style="margin:0">첫 시즌을 치르면 여기에 쌓여요.</p>'}</section>`;
+    <span class="body"><b>${sLogo(h.lk||h.sid,14,h.year)}${esc(h.series)} · ${h.pos?`${h.pos}위/${h.field}명`:'출전 없음'}${h.titled?' 🏆':''}</b><span>${h.age}세 · ${withLogos(esc(h.team))}${h.role==='reserve'?' 리저브':''}${h.dual&&teamDef(h.dual)?' · '+esc(teamDef(h.dual).name)+' 리저브 겸직':''} · ${h.wins}승 ${h.podiums}포디움 · OVR ${h.ovrAfter}</span></span></div>`).join('')}</div>`:'<p class="muted" style="margin:0">첫 시즌을 치르면 여기에 쌓여요.</p>'}</section>`;
 }
 
 /* ---------- career card ---------- */
@@ -4695,7 +4722,7 @@ function cerPage(i){const p=S.p,D=cerData(),T=p.tot,s=similarDriver();
       <p>${p.age}세 · ${D.first}–${D.last} · ${D.seasons}시즌</p>
       <div class="cbye">${bye.map((b,j)=>`<div style="animation-delay:${.9+j*.35}s">💬 ${esc(b)}</div>`).join('')}</div></div>`}
   if(i===1)return`<div class="cp c1"><div class="ck">THE ROAD</div><h2>${p.debutYear?'카트에서 F1까지':'걸어온 길'}</h2>
-      <div class="road">${D.steps.map((x,j)=>`<div class="rs${x.k==='F1'?' f1':''}" style="animation-delay:${.15+j*.18}s"><span class="rl">${sLogo(x.k,22)||'🏁'}</span><span class="rb"><b>${esc(x.name)}</b><span>${x.from}${x.to!==x.from?'–'+x.to:''} · ${x.ti?'<em>챔피언</em>':x.best?'최고 '+x.best+'위':'출전 없음'}</span></span></div>`).join('')}</div>
+      <div class="road">${D.steps.map((x,j)=>`<div class="rs${x.k==='F1'?' f1':''}" style="animation-delay:${.15+j*.18}s"><span class="rl">${sLogo(x.k,22,x.to)||'🏁'}</span><span class="rb"><b>${esc(x.name)}</b><span>${x.from}${x.to!==x.from?'–'+x.to:''} · ${x.ti?'<em>챔피언</em>':x.best?'최고 '+x.best+'위':'출전 없음'}</span></span></div>`).join('')}</div>
       ${p.debutYear?`<p>${p.debutYear-S.startYear+B.driver.start_age}세에 F1 데뷔</p>`:(p.f1No?`<p>F1 시트 제안을 ${p.f1No}번 받았지만<br>스스로 다른 길을 택했어요</p>`:p.history.some(h=>h.sid==='F2'&&h.titled)?`<p>F2 챔피언까지 올랐지만<br>F1 시트는 끝내 오지 않았어요</p>`:altFeat(p).length?`<p>F1의 문은 열리지 않았지만<br><b style="color:var(--gold)">${esc(altFeat(p)[0])}</b>${joRo(altFeat(p)[0]).slice(altFeat(p)[0].length)}<br>이름을 남겼어요</p>`:Math.max(0,...p.history.map(h=>LVL(h.sid)))>=3||p.history.some(h=>h.sid==='ALT')?`<p>F1의 문은 끝내 열리지 않았어요</p>`:p.history.every(h=>h.sid==='KART')?`<p>다른 진로를 찾아 떠나요<br>카트는 취미로 남았어요</p>`:`<p>짧았지만 꿈을 향해 달린 시간이었어요</p>`)}</div>`;
   if(i===2){const b=D.bestS;return`<div class="cp c2"><div class="ck">BY THE NUMBERS</div><h2>숫자로 보는 커리어</h2>
       ${(()=>{const A=p.history.filter(h=>h.sid==='ALT'&&h.starts>0);if(T.starts>0||!A.length)return`<div class="cnum"><div class="gold"><b data-n="${T.titles}">0</b><span>월드 챔피언</span></div><div><b data-n="${T.wins}">0</b><span>F1 우승</span></div><div><b data-n="${T.podiums}">0</b><span>포디움</span></div><div><b data-n="${T.poles}">0</b><span>폴</span></div><div><b data-n="${T.starts}">0</b><span>F1 출전</span></div><div><b data-n="${p.peak}">0</b><span>최고 OVR</span></div></div>`;
@@ -4772,7 +4799,7 @@ function roundName(r){const C=S.season.ctx;if(C.f1)return`R${r+1} · ${f1Tr(r)[0
 function roundLine(r,n){const C=S.season.ctx,T=f1Tr(r);const A=ALTCAL[C.sid]&&ALTCAL[C.sid][r%ALTCAL[C.sid].length];return`${r+1} / ${n}${C.f1?` · ${T[0]} GP · ${T[1]}`:A?` · ${A[0]} · ${A[1]}`:jrCal(C.sid)||LGD[C.sid]&&LGD[C.sid].cal?` · ${roundName(r)}`:' 라운드'}`}
 function progressView(){
   const C=S.season.ctx;
-  return`<section class="prog">${stepper()}<div class="eyebrow pgeb">${C.year} ${sLogo(C.sid)}· ${withLogos(esc(C.teamName))}${C.role==='reserve'?' 리저브':''}</div>
+  return`<section class="prog">${stepper()}<div class="eyebrow pgeb">${C.year} ${sLogo(C.sid,14,C.year)}· ${withLogos(esc(C.teamName))}${C.role==='reserve'?' 리저브':''}</div>
     <h2 class="h2" id="pHead">${C.role==='reserve'?'패독에서 기회를 기다리고 있어요':'시즌 개막을 앞두고 있어요'}</h2>
     <div class="progbar"><i id="pBar"></i></div><div class="muted num" id="pRound" style="font-size:15px">0 / ${S.season.races} 라운드</div>
     <div class="progrank"><b id="pRank">–</b><span class="muted" id="pPts">${esc(C.seriesName)}</span></div><div class="muted num" id="pGap" style="font-size:14px;min-height:20px;margin-top:4px"></div>
@@ -5087,7 +5114,7 @@ const NOTES=[
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
 // v3 sheet file from 2026-12-10 (the v2 file hit Google's size limit on 12-09 17:10 KST and stopped taking rows; tools/logs.py still reads it)
-const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.6',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.7',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
@@ -5216,7 +5243,8 @@ function rkPush(){if(!rkNet())return;rkDelFlush();rkHelmFlush();
       body={cid:h.cid,name:h.name,num:h.num,nat:h.nat,helmet:rkHelm(h.helmet),start_year:h.start,end_year:h.end,age:h.age,titles:h.titles,wins:h.wins,podiums:h.podiums,starts:h.starts,
         peak:h.peak??null,top:h.top,tro:h.tro||0,jr:h.jr||0,trophies:h.trs||[],earn:h.earn||0,ver:RK_VER},
       post0=b=>fetch(SB_URL,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(b)}),
-      post=b=>post0(b).then(r=>!r.ok&&r.status===400&&b.helmet&&b.helmet.dz?post0({...b,helmet:{...b.helmet,dz:undefined,lg:undefined,lx:undefined,ly:undefined,ls:undefined}}):r);// server refusing the drawing: colours only
+      post1=b=>post0(b).then(r=>!r.ok&&r.status===400&&b.helmet&&b.helmet.gid?post0({...b,helmet:{...b.helmet,gid:undefined}}):r),// server refusing the gallery number: without it
+      post=b=>post1(b).then(r=>!r.ok&&r.status===400&&b.helmet&&b.helmet.dz?post0({...b,helmet:{...b.helmet,gid:undefined,dz:undefined,lg:undefined,lx:undefined,ly:undefined,ls:undefined}}):r);// server refusing the drawing: colours only
     (dk?rkHash(dk).catch(()=>null):Promise.resolve(null))
     .then(dh=>dh?post({...body,del_hash:dh}).then(r=>!r.ok&&r.status===400?post(body).then(r2=>{if(r2.ok)rkMark(h.cid,{dkNo:1});return r2}):r):post(body))// server without the del_hash column yet: send without it
     .then(r=>{if(!r.ok&&r.status!==409)return;rkMark(h.cid,{sent:1});rkD={};if(hofOpen&&rkOn(rkTab))rkLoad(rkKey())}).catch(()=>{})})}
@@ -5237,9 +5265,9 @@ function rkLoad(t){if(rkBusy[t]||!rkNet())return;rkBusy[t]=true;rkErr[t]=false;c
   const q=g?'&or='+encodeURIComponent(`(${[...rkCs(g),...(g.r?[g.r]:[])].map(t=>`trophies.cs."${JSON.stringify([t]).replace(/"/g,'\\"')}"`).join(',')})`)+'&order=tro.desc,created_at.asc&limit=500':'&order=titles.desc,wins.desc,tro.desc,podiums.desc,jr.desc,peak.desc.nullslast,created_at.asc&limit=100';
   fetch(SB_URL+'?select=*&created_at=gte.'+from+'&start_year='+(hist?'lt.':'gte.')+RK_SPLIT+q,{headers:{apikey:SB_KEY}})
     .then(r=>r.ok?r.json():Promise.reject(r.status))
-    .then(d=>{rkD[t]={from,L:d.filter(r=>!badName(r.name)).map(r=>({cid:r.cid,name:r.name,num:r.num,nat:r.nat,helmet:rkDz(r.helmet),start:r.start_year,end:r.end_year,age:r.age,titles:r.titles,wins:r.wins,podiums:r.podiums,starts:r.starts,peak:r.peak,top:r.top,tro:r.tro,jr:r.jr,trs:r.trophies||[],at:Date.parse(r.created_at)||0}))};if(g)rkD[t].L=rkLgSort(rkD[t].L,lg)})
+    .then(d=>{rkD[t]={from,L:d.filter(r=>!badName(r.name)).map(r=>({cid:r.cid,name:r.name,num:r.num,nat:r.nat,helmet:rkDz(r.helmet),start:r.start_year,end:r.end_year,age:r.age,titles:r.titles,wins:r.wins,podiums:r.podiums,starts:r.starts,peak:r.peak,top:r.top,tro:r.tro,jr:r.jr,trs:r.trophies||[],at:Date.parse(r.created_at)||0}))};if(g)rkD[t].L=rkLgSort(rkD[t].L,lg);rkGalLoad(rkD[t].L)})
     .catch(()=>{rkErr[t]=true}).finally(()=>{rkBusy[t]=false;if(hofOpen)render()})}
-function rkOpen(){hofOpen=true;rkTab='week';rkLg='f1';rkEra='h';rkPush();if(rkNeed(rkKey()))rkLoad(rkKey())}
+function rkOpen(){hofOpen=true;rkTab='week';rkLg='f1';rkEra='h';rkPush();rkGalLoad(hofLoad());if(rkNeed(rkKey()))rkLoad(rkKey())}
 setTimeout(rkPush,2000);
 /* v2.0.4-d1 관리 페이지에서 '풀어 준' 커리어(x_ok): 표시된 내 커리어만 물어보고, 풀렸으면 표시를 지우고 랭킹에 다시 올림 */
 const SB_RPC=SB_URL.replace(/ranking$/,'rpc/'),sbRpc=(f,b)=>fetch(SB_RPC+f,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.ok?r.json():Promise.reject(r.status));
@@ -5319,8 +5347,8 @@ function hofSheet(H){H=H.filter(h=>rkHist(h)===(rkEra==='h'));
     side=g&&g.m?(m=>m.length?`<span class="rkwc etc">${m.map(([x,c])=>`<span class="t alt" aria-label="${x.cn} ${c}회"><img src="${TROPHY[x.tro]}" alt=""><b>${c}</b></span>`).join('')}</span>`:'')(g.m.map(x=>[x,rkCnt(h,x.c)]).filter(([,c])=>c))
       :g?((c,r)=>c||r?`<span class="rkwc">${c?`<span class="t alt" aria-label="${g.cn} ${c}회"><img src="${TROPHY[g.tro]}" alt=""><b>${c}</b></span>`:''}${r?`<span class="w">${g.rn} ${r}승</span>`:''}</span>`:'')(rkCnt(h,g.c),rkCnt(h,g.r))
       :h.titles||h.wins?`<span class="rkwc">${h.titles?`<span class="t" aria-label="월드 챔피언 ${h.titles}회"><img src="${TROPHY.F1}" alt=""><b>${h.titles}</b></span>`:''}${h.wins?`<span class="w">우승 ${h.wins}</span>`:''}</span>`:'';
-    const av=mine.has(h.cid)&&arc.has(h.cid);
-    return`<div class="row2${i<3?' p'+i:''}${all&&mine.has(h.cid)?' me':''}${av?' arc':''}"${av?` data-arc="${esc(h.cid)}" role="button" tabindex="0" aria-label="${esc(h.name)} 커리어 결산 보기"`:''}><span class="rk${i<3?' m'+i:''}">${i+1}</span>${hzOn(h.helmet)?`<span class="rkhz" data-hzv="${i}" role="button" tabindex="0" aria-label="${esc(h.name)} 헬멧 크게 보기">${helmet(h.helmet,h.num,40)}<i class="rkzm" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="4.2"/><path d="M9.7 9.7 14 14"/></svg></i></span>`:helmet(h.helmet,h.num,40)}
+    const av=mine.has(h.cid)&&arc.has(h.cid),go=rkOrig(h);
+    return`<div class="row2${i<3?' p'+i:''}${all&&mine.has(h.cid)?' me':''}${av?' arc':''}"${av?` data-arc="${esc(h.cid)}" role="button" tabindex="0" aria-label="${esc(h.name)} 커리어 결산 보기"`:''}><span class="rk${i<3?' m'+i:''}">${i+1}</span>${hzOn(h.helmet)?`<span class="rkhz" data-hzv="${i}" role="button" tabindex="0" aria-label="${esc(h.name)} 헬멧 크게 보기${go?', 갤러리 헬멧':''}">${helmet(h.helmet,h.num,40)}${go?'<i class="rkzm gal" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2.5 2.5h4.6v4.6H2.5zM8.9 2.5h4.6v4.6H8.9zM2.5 8.9h4.6v4.6H2.5zM8.9 8.9h4.6v4.6H8.9z"/></svg></i>':''}<i class="rkzm" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="4.2"/><path d="M9.7 9.7 14 14"/></svg></i></span>`:helmet(h.helmet,h.num,40)}
       <span style="flex:1;min-width:0"><span class="rkn"><b>${esc(h.name)}</b>${h.at?`<i>${rkAgo(h.at)}</i>`:''}</span>
       <span class="muted rkmeta">${esc(ser)}${h.top==='포뮬러 1'||h.podiums?` · 포디움 ${h.podiums}`:''}${h.peak?` · OVR ${h.peak}`:''} · ${h.age}세${h.start&&h.start<HY?` · ${h.start} 시작`:''}</span>
       ${tr.length||g&&h.titles?`<div class="chips rkch">${g&&h.titles?`<span class="chip f1">F1 월챔${h.titles>1?` ×${h.titles}`:''}</span>`:''}${tr.map(([t,n])=>`<span class="chip ${t==='트리플 크라운'?'gold':'silver'}">${esc(rkShort(t))}${n>1?` ×${n}`:''}</span>`).join('')}</div>`:''}</span>${side}${all?'':`<button class="rkdel" type="button" data-rkdel="${esc(h.cid)}" aria-label="${esc(h.name)} 기록 삭제">삭제</button>`}</div>${!all&&rkDel===h.cid?`<div class="rkdelc"><span>${esc(h.name)} 기록을 지울까요? ${h.sent&&!rkSrvDel(h)?'예전에 올린 기록이라 전체 랭킹에서는 지워지지 않고, 이 기기에서만 지워져요.':h.sent?'전체 랭킹에서도 지워지고, 되돌릴 수 없어요.':'되돌릴 수 없어요.'}</span><span class="rkdelb"><button class="btn ghost" type="button" id="rkDelNo">취소</button><button class="btn" type="button" id="rkDelYes" style="background:var(--bad)">삭제</button></span></div>`:''}`};
@@ -5579,7 +5607,7 @@ function celebrate(R,done){
     <div class="trophy">${avatarWin(pAv(p),p.helmet,f1?220:190,f1?'F1':R.sid==='ALT'?R.lk:trK(R.sid,R.year||S.year),p.num,true)}</div>
     <div class="wow">${f1?'와! 월드 챔피언이다!':`와! 챔피언이다!`}</div>
     ${f1?'<div class="wcen">WORLD CHAMPION</div>':''}
-    <div class="csub">${R.year} ${sLogo(R.lk||R.sid,18)}${esc(R.series)} 챔피언 · <b>${esc(p.name)}</b></div>
+    <div class="csub">${R.year} ${sLogo(R.lk||R.sid,18,R.year)}${esc(R.series)} 챔피언 · <b>${esc(p.name)}</b></div>
     ${f1?`<div class="cnth">${p.tot.titles>1?`통산 ${p.tot.titles}번째 월드 타이틀`:'생애 첫 월드 타이틀'}</div>`:''}
     <div class="cst"><span><b>${R.wins}</b>우승</span><span><b>${R.podiums}</b>포디움</span><span><b>${R.poles||0}</b>폴</span><span><b>${R.points}</b>포인트</span></div>
     <button class="btn" type="button">시즌 결과 보기</button></div>`;
@@ -5801,9 +5829,9 @@ function sheetView(){
     <div class="row"><span>아무도 안 오면</span>${hasClause()?'<span class="up">손해 없음</span>':effChips({rep:-4,fans:-3})}</div></div>
     <p class="muted" style="margin:0;font-size:12px;text-align:center">선택 사항이에요 · 안 해도 돼요</p>
     <button class="btn" type="button" id="xferYes">이적을 요청한다</button><button class="btn ghost" type="button" id="xferNo">${chain?'요청 안 하고 다음':'뒤로'}</button></section></div>`;
-  if(sheet==='f1st'&&S.f1sum&&S.f1sum.all){const F=S.f1sum;return`<div class="sheet" id="sheetBg"><section class="card" style="max-height:85vh;overflow:auto"><div class="eyebrow">${F.year} ${sLogo('F1')}</div><h3 class="h2">드라이버 순위</h3>
+  if(sheet==='f1st'&&S.f1sum&&S.f1sum.all){const F=S.f1sum;return`<div class="sheet" id="sheetBg"><section class="card" style="max-height:85vh;overflow:auto"><div class="eyebrow">${F.year} ${sLogo('F1',14,F.year)}</div><h3 class="h2">드라이버 순위</h3>
     <table class="tbl"><tbody>${F.all.map((e,i)=>`<tr class="${e.me?'me':''}"><td class="num" style="width:24px">${i+1}</td><td>${f1Lg(e,22)}${esc(e.name)}</td><td class="r num">${e.pts}</td></tr>`).join('')}</tbody></table><button class="btn" type="button" id="closeSheet">닫기</button></section></div>`}
-  if(sheet==='stand'&&S.last&&S.last.standings)return`<div class="sheet" id="sheetBg"><section class="card" style="max-height:85vh;overflow:auto"><div class="eyebrow">${S.last.rec.year} ${sLogo(S.last.rec.lk||S.last.rec.sid)}${esc(S.last.rec.series)}</div><h3 class="h2">최종 순위</h3>
+  if(sheet==='stand'&&S.last&&S.last.standings)return`<div class="sheet" id="sheetBg"><section class="card" style="max-height:85vh;overflow:auto"><div class="eyebrow">${S.last.rec.year} ${sLogo(S.last.rec.lk||S.last.rec.sid,14,S.last.rec.year)}${esc(S.last.rec.series)}</div><h3 class="h2">최종 순위</h3>
     <div style="overflow-x:auto"><table class="tbl"><tbody>${standRows()}</tbody></table></div><button class="btn" type="button" id="closeSheet">닫기</button></section></div>`;
   if(sheet&&sheet.type==='tbrief')return`<div class="sheet" id="sheetBg"><section class="card" style="max-height:85vh;overflow:auto">${briefHead()}${teamBrief(sheet.id,S.offers.find(o=>o.teamId===sheet.id)||null)}
       <button class="btn" type="button" id="closeSheet">닫기</button></section></div>`;
