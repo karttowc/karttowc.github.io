@@ -292,7 +292,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .hzglk[aria-pressed="true"],.hzgitem button.hzglk[aria-pressed="true"]{color:var(--bad)}.hzglk[aria-pressed="true"] svg{fill:currentColor}.hzglk.pop svg{animation:hzpop .22s ease-out}@keyframes hzpop{50%{transform:scale(1.35)}}
 .hzgst.big{gap:14px}.hzgst.big .hzgic{font-size:14px}.hzgst.big svg{width:17px;height:17px}.hzgst.big .hzglk{padding:7px 14px;background:var(--surface-2)}
 .hzgtabs button{display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:14px}.hzgtabs svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.hzgdv{gap:10px}.hzgdv .hzgbig{width:150px}.hzgdn{display:flex;flex-direction:column;align-items:center;gap:2px}.hzgdn b{font-size:18px}.hzgdn span{font-size:14px}
+.hzgdv{gap:10px}.hzgdv .hzgbig{width:150px}#hzgDv,.hzgdv{touch-action:pan-y}.hzgpv{display:flex;align-items:center;justify-content:space-between}.hzgpv .hzgbig{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.hzgar{width:44px;height:64px;font-size:30px;line-height:1;background:none;border:0;color:var(--fg);padding:0}.hzgar:disabled{opacity:.2}.hzgin{animation:hzgin .18s ease-out}@keyframes hzgin{from{transform:translateX(var(--hzdx));opacity:0}}@media (prefers-reduced-motion:reduce){.hzgin{animation:none}}.hzgdv .hzgdn{min-height:46px}.hzgdn{display:flex;flex-direction:column;align-items:center;gap:2px}.hzgdn b{font-size:18px}.hzgdn span{font-size:14px}
 .hzglinks{display:flex;justify-content:center;gap:18px}.hzglinks .hzglink{border:0;background:none;color:var(--muted);font-size:13px;padding:4px 2px;cursor:pointer}.hzglinks .hzglink.warn{color:var(--bad);font-weight:600}
 .hzfoot{display:flex;flex-direction:column;gap:8px;margin-top:4px}.hzoff{padding:12px;font-size:15px}
 .htabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:var(--surface-2);border-radius:12px}
@@ -5362,7 +5362,8 @@ async function hzgLoad(fresh){const G=HZG;if(!G||G.busy)return;G.busy=true;G.err
     if(!r.ok){G.err=r.status===404?'갤러리를 준비하고 있어요. 조금만 기다려 주세요.':'불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'}
     else{const a=await r.json();if(HZG!==G)return;const have=new Set(G.list.map(x=>x.id));G.list=G.list.concat(a.map(hzgOk).filter(x=>x&&!have.has(x.id)));G.more=a.length===HZG_N}}
   catch(e){if(HZG===G)G.err='불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'}
-  G.busy=false;hzgUI()}
+  G.busy=false;hzgUI();
+  if(G.wait){const w=G.wait;G.wait=0;if(G.view===w){if(G.err)toast(G.err);else hzgStep(1)}}}
 const hzgMine=id=>lsJ(HZG_MINE,[]).some(m=>m.id===id);
 function hzgLikeBtn(r,big){const on=lsJ(HZG_LIKE,[]).includes(r.id);
   return`<button type="button" class="hzgic hzglk" data-hzgh="${r.id}" aria-pressed="${on}" aria-label="좋아요 ${r.likes}${on?', 누름':''}">${HZG_IC.heart}<span>${r.likes}</span>${big?'<i>좋아요</i>':''}</button>`}
@@ -5381,12 +5382,23 @@ function hzgUI(){const box=document.querySelector('#hzgBg .hzbox'),G=HZG;if(!box
 /* 크게 보는 창: by 만든 사람, 좋아요·쓴 사람, 사용하기·담기(편집 창에선 가져오기), 내 것이면 이름 고치기·지우기, 아니면 신고 */
 function hzgView(id){const G=HZG;if(!G)return;G.view=id;G.ask=null;let bg=document.getElementById('hzgDv');
   if(!bg){bg=document.createElement('div');bg.className='hzbg hzgbg';bg.id='hzgDv';bg.innerHTML='<section class="hzbox hzgnm hzgdv" role="dialog" aria-modal="true" aria-label="헬멧 크게 보기"></section>';
-    bg.addEventListener('click',hzgClick);document.body.appendChild(bg)}
+    bg.addEventListener('click',hzgClick);hzgSwipe(bg);document.body.appendChild(bg)}
   hzgDvUI()}
+/* 좌우로 넘기기(v2.0.7-d1): 목록 순서대로 앞뒤 헬멧. 끝에서 4개 안이면 다음 30개를 미리 받고, 끝에서 기다리는 중이면(G.wait) 받은 뒤 넘김 */
+function hzgStep(n){const G=HZG;if(!G||G.view==null)return;const i=G.list.findIndex(x=>x.id===G.view),r=i<0?null:G.list[i+n];if(i<0)return;
+  if(!r){if(n>0&&G.more){G.wait=G.view;if(!G.busy)hzgLoad(false)}return}
+  G.view=r.id;G.ask=null;G.wait=0;if(n>0&&i+n>=G.list.length-4&&G.more&&!G.busy&&!G.err)hzgLoad(false);
+  hzgDvUI();const im=document.querySelector('#hzgDv .hzgbig');if(im){im.style.setProperty('--hzdx',n*60+'px');im.classList.add('hzgin')}
+  const c=document.querySelector(`#hzgBg [data-hzgv="${r.id}"]`);if(c)c.scrollIntoView({block:'nearest'})}
+function hzgSwipe(bg){let id=null,x0=0,y0=0,dx=0,on=false;const im=v=>{const e=bg.querySelector('.hzgbig');if(e)e.style.transform=v?`translateX(${v}px)`:''};
+  bg.addEventListener('pointerdown',e=>{if(id!=null||e.button)return;id=e.pointerId;x0=e.clientX;y0=e.clientY;dx=0;on=false;bg._sw=0});
+  bg.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;dx=e.clientX-x0;if(!on&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(e.clientY-y0))on=true;if(on)im(Math.max(-70,Math.min(70,dx*.6)))});
+  const end=ok=>e=>{if(e.pointerId!==id)return;id=null;if(!on)return;on=false;bg._sw=Date.now();im(0);if(ok&&Math.abs(dx)>40)hzgStep(dx<0?1:-1)};
+  bg.addEventListener('pointerup',end(true));bg.addEventListener('pointercancel',end(false))}
 function hzgDvUI(){const G=HZG,bg=document.getElementById('hzgDv');if(!bg)return;const r=G&&G.list.find(x=>x.id===G.view);if(!r){bg.remove();return}
-  const box=bg.querySelector('.hzbox'),me=hzgMine(r.id),rep=lsJ(HZG_REP,[]).includes(r.id),A=G.ask;
+  const ix=G.list.indexOf(r),box=bg.querySelector('.hzbox'),me=hzgMine(r.id),rep=lsJ(HZG_REP,[]).includes(r.id),A=G.ask;
   box.innerHTML=`<div class="hzhead"><span></span><button class="iconbtn" type="button" data-hzg="dvx" aria-label="닫기">✕</button></div>
-    <img class="hzgbig" src="${hzgImg(r,G.vis)}" alt=""><div class="hzgdn"><b>${esc(r.name)}</b>${r.au?`<span class="muted">by ${esc(r.au)}</span>`:''}</div>
+    <div class="hzgpv"><button type="button" class="hzgar" data-hzgs="-1" aria-label="이전 헬멧"${ix?'':' disabled'}>‹</button><img class="hzgbig" src="${hzgImg(r,G.vis)}" alt="" draggable="false"><button type="button" class="hzgar" data-hzgs="1" aria-label="다음 헬멧"${ix<G.list.length-1||G.more?'':' disabled'}>›</button></div><div class="hzgdn"><b>${esc(r.name)}</b>${r.au?`<span class="muted">by ${esc(r.au)}</span>`:''}</div>
     ${hzgOld?'':`<div class="hzgst big">${hzgLikeBtn(r,1)}${hzgUseTag(r,1)}</div>${me?'<p class="muted hzgnote">내가 만든 헬멧은 사용자수 집계에 들어가지 않아요</p>':''}`}
     ${G.mode==='edit'?`<button class="btn" type="button" data-hzgl="${r.id}">가져오기</button>`:`<button class="btn" type="button" data-hzgu="${r.id}">사용하기</button><button class="btn ghost" type="button" data-hzgk="${r.id}">보관함에 담기</button>`}
     <div class="hzglinks">${me?`${hzgOld?'':`<button type="button" class="hzglink" data-hzgn="${r.id}">이름 고치기</button>`}<button type="button" class="hzglink${A==='d'+r.id?' warn':''}" data-hzgd="${r.id}">${A==='d'+r.id?'지울까요?':'내 것 지우기'}</button>`
@@ -5420,7 +5432,7 @@ async function hzgBackfill(){if(!rkNet()||lsGet('k2wc-hzg-bf'))return;
     lsSet('k2wc-hzg-bf','1')}catch(e){}}
 function hzgUseFlush(){if(!rkNet())return;lsJ(HZG_UQ,[]).forEach(g=>fetch(hzgU('rpc/hz_use'),{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_id:g})})
   .then(r=>{if(!r.ok)return;lsW(HZG_UQ,lsJ(HZG_UQ,[]).filter(x=>x!==g));const u=lsJ(HZG_USED,[]);if(!u.includes(g)){u.push(g);lsW(HZG_USED,u.slice(-1000))}}).catch(()=>{}))}
-async function hzgClick(e){const G=HZG,Z=HZ;if(!G)return;if(e.target===e.currentTarget){if(e.currentTarget.id==='hzgDv'){e.currentTarget.remove();G.view=null;G.ask=null;return}hzgClose();return}
+async function hzgClick(e){const G=HZG,Z=HZ;if(!G)return;if(Date.now()-(e.currentTarget._sw||0)<350)return;/* 밀고 난 뒤 따라오는 클릭 */if(e.target===e.currentTarget){if(e.currentTarget.id==='hzgDv'){e.currentTarget.remove();G.view=null;G.ask=null;return}hzgClose();return}
   const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   if(d.hzg==='close'){hzgClose();return}
   if(d.hzg==='dvx'){const b=document.getElementById('hzgDv');if(b)b.remove();G.view=null;G.ask=null;return}
@@ -5429,6 +5441,7 @@ async function hzgClick(e){const G=HZG,Z=HZ;if(!G)return;if(e.target===e.current
   if(d.hzg==='make'){hzgMake();return}
   if(d.hzgt){if(G.tab!==d.hzgt){G.tab=d.hzgt;lsSet(HZG_TABK,d.hzgt);G.busy=false;hzgLoad(true)}return}
   if(d.hzgv){hzgView(+d.hzgv);return}
+  if(d.hzgs){hzgStep(+d.hzgs);return}
   if(d.hzgh){hzgLike(+d.hzgh);return}
   if(d.hzgn){hzgRename(+d.hzgn);return}
   if(d.hzgu){const r=G.list.find(x=>x.id==d.hzgu);if(r)hzgUse(r);return}
@@ -6586,7 +6599,7 @@ const NOTES=[
  {v:'1.0.0',d:'2026.11.2',t:'정식 공개!',items:['카트에서 F4·FRECA·F3·F2를 거쳐 F1 월드 챔피언까지, 실제 F1 팀·드라이버와 함께하는 커리어 게임입니다','훈련 프로그램 6가지, 프리시즌 결정, 레이스 중 사건, 휴식기 도전이 있습니다','F1 시트를 못 받아도 WEC·인디카·포뮬러E·슈퍼포뮬러·DTM에서 커리어를 이어갈 수 있습니다','르망 24시·인디 500에 도전해 트리플 크라운을 노릴 수 있습니다','은퇴식, 커리어 결산 카드, 전체 랭킹이 있습니다']},
  {d:'2026.11.2',t:'개발자의 말',dev:true,info:true}];
 // v3 sheet file from 2026-12-10 (the v2 file hit Google's size limit on 12-09 17:10 KST and stopped taking rows; tools/logs.py still reads it)
-const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.6',KEYL='k2wc-log-v1';
+const LOG_URL='https://script.google.com/macros/s/AKfycbyX4SNr2nLxr47Ot3Dm4FgiSl8-VbTGa_XwUGHV86p1vHwZopyYtp8_YzRZRMiO9wAxPA/exec',LOG_V2=true,LOG_VER='2.0.7-d1',KEYL='k2wc-log-v1';
 const noteKey=()=>NOTES[0].id||NOTES[0].v;
 // thank-you pill on the title screen until `to`; shines until first opened (`k`)
 const BAN={k:'k2wc-ban-10d',to:Date.UTC(2026,10,15,15),t:'🏁 공개 10일, 고맙습니다'};
